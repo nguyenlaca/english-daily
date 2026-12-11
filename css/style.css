@@ -214,6 +214,9 @@ h1, h2, h3 { line-height: 1.25; margin: 0 0 .4em; }
 .seg { display: flex; background: var(--card); border-radius: 12px; padding: 4px; box-shadow: var(--shadow); margin-bottom: 14px; }
 .seg-btn { flex: 1; border: 0; background: transparent; font: inherit; font-weight: 600; padding: 10px; border-radius: 9px; cursor: pointer; color: var(--muted); }
 .seg-btn.active { background: var(--primary-soft); color: var(--primary); }
+.lv-seg .seg-btn { padding: 8px 4px; line-height: 1.25; }
+.lv-seg .seg-btn .cnt { display: block; font-size: .78rem; font-weight: 500; opacity: .85; }
+.lv-seg .seg-btn.locked { opacity: .55; }
 .speak-card { text-align: center; }
 .say-en { font-size: 1.5rem; font-weight: 800; margin: 8px 0 2px; }
 .say-vi { color: var(--muted); }

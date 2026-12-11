@@ -94,6 +94,25 @@
     if (!p[sk + 'Done']) { p[sk + 'Done'] = true; save(); addXP(20, '✅ Hoàn thành kỹ năng!'); refreshTabs(t); }
   }
 
+  // ---------------- Cấp độ từ vựng ----------------
+  const LEVELS = [
+    { n: 1, name: 'Cơ bản' },
+    { n: 2, name: 'Mở rộng' },
+    { n: 3, name: 'Nâng cao' }
+  ];
+  const UNLOCK = 0.8; // thuộc ≥ 80% (8/10 từ) của cấp trước thì mở khóa cấp sau
+  const lvOf = w => w.level || 1; // từ không có "level" được coi là cấp 1 (tương thích dữ liệu cũ)
+  const lvName = n => (LEVELS.find(L => L.n === n) || LEVELS[0]).name;
+  const wordsAt = (t, n) => t.vocab.filter(w => lvOf(w) === n);
+  const knownAt = (t, n) => wordsAt(t, n).filter(w => S.known[w.en]).length;
+  const needAt = (t, n) => Math.ceil(wordsAt(t, n).length * UNLOCK); // số từ cần thuộc ở cấp n để mở cấp n+1
+  function levelOpen(t, n) {
+    if (n <= 1) return true;
+    return wordsAt(t, n - 1).length > 0 && levelOpen(t, n - 1) && knownAt(t, n - 1) >= needAt(t, n - 1);
+  }
+  const topicLevels = t => LEVELS.filter(L => wordsAt(t, L.n).length > 0);
+  const openWords = t => t.vocab.filter(w => levelOpen(t, lvOf(w))); // từ thuộc các cấp đã mở khóa
+
   function updateHeader() {
     $('#streak').textContent = shownStreak();
     $('#xp').textContent = S.xp;
@@ -306,7 +325,24 @@
   // ----- 📚 Từ vựng -----
   function paneVocab(t, pane) {
     let i = 0, flipped = false;
-    const words = t.vocab;
+    const levels = topicLevels(t);
+    let lv = tp(t.id).vocabLevel;
+    if (!levels.some(L => L.n === lv) || !levelOpen(t, lv)) lv = levels.length ? levels[0].n : 1;
+    let words = wordsAt(t, lv);
+    const levelBar = () => levels.length < 2 ? '' : `<div class="seg lv-seg">${levels.map(L => {
+      const open = levelOpen(t, L.n);
+      const tip = open ? '' : `Thuộc ít nhất ${needAt(t, L.n - 1)}/${wordsAt(t, L.n - 1).length} từ cấp ${lvName(L.n - 1)} để mở khóa`;
+      return `<button class="seg-btn ${L.n === lv ? 'active' : ''} ${open ? '' : 'locked'}" data-lv="${L.n}" title="${esc(tip)}">${open ? '' : '🔒 '}${L.name}<span class="cnt">${knownAt(t, L.n)}/${wordsAt(t, L.n).length}</span></button>`;
+    }).join('')}</div>`;
+    const setLevel = n => { lv = n; tp(t.id).vocabLevel = n; save(); words = wordsAt(t, lv); i = 0; flipped = false; draw(); };
+    function bindLevels() {
+      $$('.lv-seg .seg-btn', pane).forEach(b => b.onclick = () => {
+        const n = +b.dataset.lv;
+        if (!levelOpen(t, n)) { toast(`🔒 Thuộc ít nhất ${needAt(t, n - 1)}/${wordsAt(t, n - 1).length} từ cấp “${lvName(n - 1)}” để mở khóa`, 2600); return; }
+        if (n !== lv) setLevel(n);
+      });
+    }
+    const nextLevel = () => levels.find(L => L.n === lv + 1);
     const list = () => `<div class="card"><h3>📋 Danh sách từ</h3><table class="vlist">${words.map(w => `
       <tr><td>${esc(w.en)} ${S.known[w.en] ? '<span class="known-mark" title="Đã thuộc">✓</span>' : ''}<div class="ipa">${esc(w.ipa || '')}</div></td>
       <td>${esc(w.vi)}</td><td style="text-align:right"><button class="mini" data-say="${esc(w.en)}">🔊</button></td></tr>`).join('')}</table></div>`;
@@ -314,14 +350,21 @@
       if (i >= words.length) {
         markDone(t, 'vocab');
         const k = words.filter(w => S.known[w.en]).length;
-        pane.innerHTML = `<div class="card center done-card"><div class="emoji">🎉</div><h2>Bạn đã học xong ${words.length} từ!</h2>
-          <p class="muted">Đã thuộc ${k}/${words.length} từ. ${k < words.length ? 'Học lại để nhớ những từ còn lại nhé.' : 'Tuyệt vời!'}</p>
-          <div class="row center"><button class="btn" id="again">🔁 Học lại</button>${nextSkillLink(t, 'vocab')}</div></div>${list()}`;
+        const nx = nextLevel();
+        const nxOpen = !!nx && levelOpen(t, nx.n);
+        const lvNote = !nx ? '' : nxOpen
+          ? `<p>🔓 Cấp <b>${nx.name}</b> đã mở khóa!</p>`
+          : `<p class="muted small">🔒 Thuộc ít nhất ${needAt(t, lv)}/${words.length} từ để mở khóa cấp <b>${nx.name}</b>.</p>`;
+        pane.innerHTML = `${levelBar()}<div class="card center done-card"><div class="emoji">🎉</div><h2>Bạn đã học xong ${words.length} từ${levels.length > 1 ? ` cấp ${lvName(lv)}` : ''}!</h2>
+          <p class="muted">Đã thuộc ${k}/${words.length} từ. ${k < words.length ? 'Học lại để nhớ những từ còn lại nhé.' : 'Tuyệt vời!'}</p>${lvNote}
+          <div class="row center"><button class="btn" id="again">🔁 Học lại</button>${nxOpen ? `<button class="btn" id="nextLv">Học cấp ${nx.name} →</button>` : ''}${nextSkillLink(t, 'vocab')}</div></div>${list()}`;
         $('#again').onclick = () => { i = 0; flipped = false; draw(); };
+        if (nxOpen) $('#nextLv').onclick = () => setLevel(nx.n);
+        bindLevels();
         return;
       }
       const w = words[i];
-      pane.innerHTML = `
+      pane.innerHTML = `${levelBar()}
         <div class="card">
           <div class="q-top"><span class="muted small">${i + 1}/${words.length}</span><div class="bar thin"><i style="width:${i / words.length * 100}%"></i></div></div>
           <p class="muted small center">👆 Chạm vào thẻ để xem nghĩa</p>
@@ -338,9 +381,12 @@
       $('#card').onclick = () => { flipped = !flipped; $('#card').classList.toggle('flipped', flipped); };
       $('#no').onclick = () => { S.known[w.en] = false; save(); i++; flipped = false; draw(); };
       $('#yes').onclick = () => {
+        const nx = nextLevel(), wasOpen = !!nx && levelOpen(t, nx.n);
         if (!S.known[w.en]) { S.known[w.en] = true; addXP(1); } else save();
+        if (nx && !wasOpen && levelOpen(t, nx.n)) toast(`🔓 Đã mở khóa cấp “${nx.name}”!`, 2600);
         i++; flipped = false; draw();
       };
+      bindLevels();
       speak(w.en);
     }
     draw();
@@ -486,9 +532,10 @@
     $('#startQ').onclick = () => {
       stopAll();
       runQuiz($('#quizBox'), () => {
-        const vq = sample(t.vocab, 5).map(w => ({
+        const vw = openWords(t); // chỉ hỏi từ ở các cấp đã mở khóa
+        const vq = sample(vw, 5).map(w => ({
           type: 'mcq', prompt: 'Nghe và chọn nghĩa đúng', audio: w.en,
-          options: shuffle([w.vi, ...sample(t.vocab.filter(x => x !== w), 3).map(x => x.vi)]),
+          options: shuffle([w.vi, ...sample(vw.filter(x => x !== w), 3).map(x => x.vi)]),
           correct: w.vi, reveal: `<b>${esc(w.en)}</b> = ${esc(w.vi)}`
         }));
         const dq = sample(t.phrases, 3).map(p => ({ type: 'type', prompt: 'Nghe và gõ lại câu bạn nghe được', audio: p.en, answers: [p.en], reveal: p.vi }));
@@ -741,7 +788,7 @@
       <div class="topic-title"><span class="big-icon">⚡</span><div><h1>Ôn tập nhanh</h1><div class="muted">10 câu trộn từ các chủ đề bạn đã học: ${pool.map(t => t.icon).join(' ')}</div></div></div>
       <div class="card" id="rv"></div>`;
     runQuiz($('#rv'), () => {
-      const words = pool.flatMap(t => t.vocab);
+      const words = pool.flatMap(openWords); // từ ở mọi cấp đã mở khóa
       // ưu tiên từ chưa thuộc
       const ordered = shuffle(words).sort((a, b) => (S.known[a.en] ? 1 : 0) - (S.known[b.en] ? 1 : 0));
       const pick = ordered.slice(0, 8);

@@ -1,7 +1,8 @@
 /*
  * Nội dung bài học. Muốn thêm chủ đề mới: copy một khối { ... } và sửa lại.
  * group: 'travel' (du lịch) hoặc 'basic' (nền tảng)
- * vocab: từ vựng | phrases: câu thông dụng (dùng cho Nghe/Nói/Viết)
+ * vocab: từ vựng, mỗi từ có level: 1 (Cơ bản), 2 (Mở rộng, A2), 3 (Nâng cao, B1); thiếu level = cấp 1
+ * phrases: câu thông dụng (dùng cho Nghe/Nói/Viết)
  * dialogue: hội thoại | reading: bài đọc + câu hỏi (a = vị trí đáp án đúng, bắt đầu từ 0)
  * writing: câu tiếng Việt cần dịch, en = các đáp án chấp nhận được
  * journal: đề bài viết tự do
@@ -11,16 +12,38 @@ window.TOPICS = [
   {
     id: 'greetings', group: 'basic', icon: '👋', name: 'Chào hỏi & Làm quen', en: 'Greetings & Introductions',
     vocab: [
-      { en: 'hello', ipa: '/həˈloʊ/', vi: 'xin chào' },
-      { en: 'name', ipa: '/neɪm/', vi: 'tên' },
-      { en: 'meet', ipa: '/miːt/', vi: 'gặp' },
-      { en: 'nice', ipa: '/naɪs/', vi: 'tốt, dễ chịu' },
-      { en: 'country', ipa: '/ˈkʌntri/', vi: 'đất nước' },
-      { en: 'friend', ipa: '/frend/', vi: 'bạn bè' },
-      { en: 'job', ipa: '/dʒɑːb/', vi: 'công việc' },
-      { en: 'thank you', ipa: '/ˈθæŋk juː/', vi: 'cảm ơn' },
-      { en: 'sorry', ipa: '/ˈsɑːri/', vi: 'xin lỗi' },
-      { en: 'goodbye', ipa: '/ɡʊdˈbaɪ/', vi: 'tạm biệt' }
+      { en: 'hello', ipa: '/həˈloʊ/', vi: 'xin chào', level: 1 },
+      { en: 'name', ipa: '/neɪm/', vi: 'tên', level: 1 },
+      { en: 'meet', ipa: '/miːt/', vi: 'gặp', level: 1 },
+      { en: 'nice', ipa: '/naɪs/', vi: 'tốt, dễ chịu', level: 1 },
+      { en: 'country', ipa: '/ˈkʌntri/', vi: 'đất nước', level: 1 },
+      { en: 'friend', ipa: '/frend/', vi: 'bạn bè', level: 1 },
+      { en: 'job', ipa: '/dʒɑːb/', vi: 'công việc', level: 1 },
+      { en: 'thank you', ipa: '/ˈθæŋk juː/', vi: 'cảm ơn', level: 1 },
+      { en: 'sorry', ipa: '/ˈsɑːri/', vi: 'xin lỗi', level: 1 },
+      { en: 'goodbye', ipa: '/ɡʊdˈbaɪ/', vi: 'tạm biệt', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'introduce', ipa: '/ˌɪntrəˈduːs/', vi: 'giới thiệu', level: 2 },
+      { en: 'surname', ipa: '/ˈsɜːrneɪm/', vi: 'họ', level: 2 },
+      { en: 'age', ipa: '/eɪdʒ/', vi: 'tuổi', level: 2 },
+      { en: 'hometown', ipa: '/ˈhoʊmtaʊn/', vi: 'quê nhà', level: 2 },
+      { en: 'married', ipa: '/ˈmærid/', vi: 'đã kết hôn', level: 2 },
+      { en: 'single', ipa: '/ˈsɪŋɡəl/', vi: 'độc thân', level: 2 },
+      { en: 'hobby', ipa: '/ˈhɑːbi/', vi: 'sở thích', level: 2 },
+      { en: 'neighbor', ipa: '/ˈneɪbər/', vi: 'hàng xóm', level: 2 },
+      { en: 'colleague', ipa: '/ˈkɑːliːɡ/', vi: 'đồng nghiệp', level: 2 },
+      { en: 'welcome', ipa: '/ˈwelkəm/', vi: 'chào mừng', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: "How's it going?", ipa: '/haʊz ɪt ˈɡoʊɪŋ/', vi: 'Dạo này thế nào?', level: 3 },
+      { en: 'get to know', ipa: '/ɡet tə noʊ/', vi: 'làm quen, tìm hiểu (ai đó)', level: 3 },
+      { en: 'keep in touch', ipa: '/kiːp ɪn tʌtʃ/', vi: 'giữ liên lạc', level: 3 },
+      { en: 'catch up', ipa: '/kætʃ ʌp/', vi: 'hàn huyên, kể chuyện cho nhau nghe', level: 3 },
+      { en: 'grow up', ipa: '/ɡroʊ ʌp/', vi: 'lớn lên', level: 3 },
+      { en: 'be into', ipa: '/bi ˈɪntuː/', vi: 'thích, mê (cái gì)', level: 3 },
+      { en: 'make friends', ipa: '/meɪk frendz/', vi: 'kết bạn', level: 3 },
+      { en: 'small talk', ipa: '/ˈsmɔːl tɔːk/', vi: 'chuyện xã giao', level: 3 },
+      { en: 'long time no see', ipa: '/lɔːŋ taɪm noʊ siː/', vi: 'lâu rồi không gặp', level: 3 },
+      { en: 'run into', ipa: '/rʌn ˈɪntuː/', vi: 'tình cờ gặp', level: 3 }
     ],
     phrases: [
       { en: 'Hello, my name is Lan.', vi: 'Xin chào, tên tôi là Lan.' },
@@ -30,7 +53,10 @@ window.TOPICS = [
       { en: 'How are you today?', vi: 'Hôm nay bạn thế nào?' },
       { en: "I'm fine, thank you. And you?", vi: 'Tôi khỏe, cảm ơn. Còn bạn?' },
       { en: 'What do you do?', vi: 'Bạn làm nghề gì?' },
-      { en: 'See you later!', vi: 'Hẹn gặp lại!' }
+      { en: 'See you later!', vi: 'Hẹn gặp lại!' },
+      { en: "Long time no see! How's it going?", vi: 'Lâu rồi không gặp! Dạo này thế nào?' },
+      { en: 'Let me introduce my colleague, Minh.', vi: 'Để tôi giới thiệu đồng nghiệp của tôi, Minh.' },
+      { en: "Let's keep in touch!", vi: 'Mình giữ liên lạc nhé!' }
     ],
     dialogue: [
       { s: 'Tom', en: "Hi! I'm Tom. What's your name?", vi: 'Chào! Tôi là Tom. Bạn tên gì?' },
@@ -61,16 +87,38 @@ window.TOPICS = [
   {
     id: 'numbers', group: 'basic', icon: '🔢', name: 'Số, giờ & ngày', en: 'Numbers, Time & Days',
     vocab: [
-      { en: 'number', ipa: '/ˈnʌmbər/', vi: 'số' },
-      { en: 'time', ipa: '/taɪm/', vi: 'thời gian, giờ' },
-      { en: "o'clock", ipa: '/əˈklɑːk/', vi: 'giờ đúng' },
-      { en: 'half past', ipa: '/hæf pæst/', vi: 'rưỡi (… giờ 30)' },
-      { en: 'minute', ipa: '/ˈmɪnɪt/', vi: 'phút' },
-      { en: 'today', ipa: '/təˈdeɪ/', vi: 'hôm nay' },
-      { en: 'tomorrow', ipa: '/təˈmɑːroʊ/', vi: 'ngày mai' },
-      { en: 'yesterday', ipa: '/ˈjestərdeɪ/', vi: 'hôm qua' },
-      { en: 'week', ipa: '/wiːk/', vi: 'tuần' },
-      { en: 'month', ipa: '/mʌnθ/', vi: 'tháng' }
+      { en: 'number', ipa: '/ˈnʌmbər/', vi: 'số', level: 1 },
+      { en: 'time', ipa: '/taɪm/', vi: 'thời gian, giờ', level: 1 },
+      { en: "o'clock", ipa: '/əˈklɑːk/', vi: 'giờ đúng', level: 1 },
+      { en: 'half past', ipa: '/hæf pæst/', vi: 'rưỡi (… giờ 30)', level: 1 },
+      { en: 'minute', ipa: '/ˈmɪnɪt/', vi: 'phút', level: 1 },
+      { en: 'today', ipa: '/təˈdeɪ/', vi: 'hôm nay', level: 1 },
+      { en: 'tomorrow', ipa: '/təˈmɑːroʊ/', vi: 'ngày mai', level: 1 },
+      { en: 'yesterday', ipa: '/ˈjestərdeɪ/', vi: 'hôm qua', level: 1 },
+      { en: 'week', ipa: '/wiːk/', vi: 'tuần', level: 1 },
+      { en: 'month', ipa: '/mʌnθ/', vi: 'tháng', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'hour', ipa: '/ˈaʊər/', vi: 'giờ, tiếng đồng hồ', level: 2 },
+      { en: 'quarter', ipa: '/ˈkwɔːrtər/', vi: 'mười lăm phút; một phần tư', level: 2 },
+      { en: 'weekend', ipa: '/ˈwiːkend/', vi: 'cuối tuần', level: 2 },
+      { en: 'morning', ipa: '/ˈmɔːrnɪŋ/', vi: 'buổi sáng', level: 2 },
+      { en: 'afternoon', ipa: '/ˌæftərˈnuːn/', vi: 'buổi chiều', level: 2 },
+      { en: 'evening', ipa: '/ˈiːvnɪŋ/', vi: 'buổi tối', level: 2 },
+      { en: 'date', ipa: '/deɪt/', vi: 'ngày (trong tháng)', level: 2 },
+      { en: 'year', ipa: '/jɪr/', vi: 'năm', level: 2 },
+      { en: 'early', ipa: '/ˈɜːrli/', vi: 'sớm', level: 2 },
+      { en: 'late', ipa: '/leɪt/', vi: 'muộn, trễ', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'on time', ipa: '/ɑːn taɪm/', vi: 'đúng giờ', level: 3 },
+      { en: 'in advance', ipa: '/ɪn ədˈvæns/', vi: 'trước (đặt trước, báo trước)', level: 3 },
+      { en: 'the day after tomorrow', ipa: '/ðə deɪ ˈæftər təˈmɑːroʊ/', vi: 'ngày kia', level: 3 },
+      { en: 'a quarter to', ipa: '/ə ˈkwɔːrtər tuː/', vi: 'kém mười lăm (… giờ)', level: 3 },
+      { en: 'run late', ipa: '/rʌn leɪt/', vi: 'bị trễ', level: 3 },
+      { en: 'make an appointment', ipa: '/meɪk ən əˈpɔɪntmənt/', vi: 'đặt lịch hẹn', level: 3 },
+      { en: 'reschedule', ipa: '/ˌriːˈskedʒuːl/', vi: 'dời lịch', level: 3 },
+      { en: 'in a hurry', ipa: '/ɪn ə ˈhɜːri/', vi: 'đang vội', level: 3 },
+      { en: 'time zone', ipa: '/ˈtaɪm zoʊn/', vi: 'múi giờ', level: 3 },
+      { en: 'from time to time', ipa: '/frəm taɪm tə taɪm/', vi: 'thỉnh thoảng', level: 3 }
     ],
     phrases: [
       { en: 'What time is it?', vi: 'Mấy giờ rồi?' },
@@ -80,7 +128,10 @@ window.TOPICS = [
       { en: 'Today is Monday.', vi: 'Hôm nay là thứ Hai.' },
       { en: 'How old are you?', vi: 'Bạn bao nhiêu tuổi?' },
       { en: "I'm thirty years old.", vi: 'Tôi ba mươi tuổi.' },
-      { en: 'See you tomorrow.', vi: 'Hẹn gặp bạn ngày mai.' }
+      { en: 'See you tomorrow.', vi: 'Hẹn gặp bạn ngày mai.' },
+      { en: "Sorry, I'm running late.", vi: 'Xin lỗi, tôi đang bị trễ.' },
+      { en: "I'd like to make an appointment for the day after tomorrow.", vi: 'Tôi muốn đặt lịch hẹn vào ngày kia.' },
+      { en: 'We should book in advance.', vi: 'Chúng ta nên đặt trước.' }
     ],
     dialogue: [
       { s: 'Anna', en: 'Excuse me, what time is it?', vi: 'Xin lỗi, mấy giờ rồi ạ?' },
@@ -92,7 +143,7 @@ window.TOPICS = [
     ],
     reading: {
       title: "Minh's week",
-      text: 'Every day, Minh gets up at six o\'clock. He has breakfast at half past six and goes to work at seven. He works from Monday to Friday. On Saturday, he plays football with his friends. On Sunday, he stays at home and watches movies. Next month, he will go to Bangkok for one week.',
+      text: "Every day, Minh gets up at six o'clock. He has breakfast at half past six and goes to work at seven. He works from Monday to Friday. On Saturday, he plays football with his friends. On Sunday, he stays at home and watches movies. Next month, he will go to Bangkok for one week.",
       vi: 'Mỗi ngày, Minh dậy lúc sáu giờ. Anh ấy ăn sáng lúc sáu giờ rưỡi và đi làm lúc bảy giờ. Anh làm việc từ thứ Hai đến thứ Sáu. Thứ Bảy, anh đá bóng với bạn bè. Chủ nhật, anh ở nhà xem phim. Tháng sau, anh sẽ đi Bangkok một tuần.',
       questions: [
         { q: 'What time does Minh get up?', options: ['6:00', '6:30', '7:00'], a: 0 },
@@ -111,16 +162,38 @@ window.TOPICS = [
   {
     id: 'daily', group: 'basic', icon: '☀️', name: 'Sinh hoạt hằng ngày', en: 'Daily Routine',
     vocab: [
-      { en: 'wake up', ipa: '/weɪk ʌp/', vi: 'thức dậy' },
-      { en: 'brush teeth', ipa: '/brʌʃ tiːθ/', vi: 'đánh răng' },
-      { en: 'take a shower', ipa: '/teɪk ə ˈʃaʊər/', vi: 'tắm (vòi sen)' },
-      { en: 'cook', ipa: '/kʊk/', vi: 'nấu ăn' },
-      { en: 'go to work', ipa: '/ɡoʊ tə wɜːrk/', vi: 'đi làm' },
-      { en: 'lunch', ipa: '/lʌntʃ/', vi: 'bữa trưa' },
-      { en: 'dinner', ipa: '/ˈdɪnər/', vi: 'bữa tối' },
-      { en: 'exercise', ipa: '/ˈeksərsaɪz/', vi: 'tập thể dục' },
-      { en: 'relax', ipa: '/rɪˈlæks/', vi: 'thư giãn' },
-      { en: 'go to bed', ipa: '/ɡoʊ tə bed/', vi: 'đi ngủ' }
+      { en: 'wake up', ipa: '/weɪk ʌp/', vi: 'thức dậy', level: 1 },
+      { en: 'brush teeth', ipa: '/brʌʃ tiːθ/', vi: 'đánh răng', level: 1 },
+      { en: 'take a shower', ipa: '/teɪk ə ˈʃaʊər/', vi: 'tắm (vòi sen)', level: 1 },
+      { en: 'cook', ipa: '/kʊk/', vi: 'nấu ăn', level: 1 },
+      { en: 'go to work', ipa: '/ɡoʊ tə wɜːrk/', vi: 'đi làm', level: 1 },
+      { en: 'lunch', ipa: '/lʌntʃ/', vi: 'bữa trưa', level: 1 },
+      { en: 'dinner', ipa: '/ˈdɪnər/', vi: 'bữa tối', level: 1 },
+      { en: 'exercise', ipa: '/ˈeksərsaɪz/', vi: 'tập thể dục', level: 1 },
+      { en: 'relax', ipa: '/rɪˈlæks/', vi: 'thư giãn', level: 1 },
+      { en: 'go to bed', ipa: '/ɡoʊ tə bed/', vi: 'đi ngủ', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'get dressed', ipa: '/ɡet drest/', vi: 'mặc quần áo', level: 2 },
+      { en: 'have breakfast', ipa: '/hæv ˈbrekfəst/', vi: 'ăn sáng', level: 2 },
+      { en: 'do the laundry', ipa: '/duː ðə ˈlɔːndri/', vi: 'giặt đồ', level: 2 },
+      { en: 'clean the house', ipa: '/kliːn ðə haʊs/', vi: 'dọn nhà', level: 2 },
+      { en: 'go shopping', ipa: '/ɡoʊ ˈʃɑːpɪŋ/', vi: 'đi mua sắm', level: 2 },
+      { en: 'take a nap', ipa: '/teɪk ə næp/', vi: 'chợp mắt, ngủ trưa', level: 2 },
+      { en: 'watch TV', ipa: '/wɑːtʃ ˌtiːˈviː/', vi: 'xem tivi', level: 2 },
+      { en: 'wash the dishes', ipa: '/wɑːʃ ðə ˈdɪʃɪz/', vi: 'rửa bát', level: 2 },
+      { en: 'usually', ipa: '/ˈjuːʒuəli/', vi: 'thường thường', level: 2 },
+      { en: 'free time', ipa: '/friː taɪm/', vi: 'thời gian rảnh', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'get up', ipa: '/ɡet ʌp/', vi: 'ra khỏi giường, dậy', level: 3 },
+      { en: 'stay up late', ipa: '/steɪ ʌp leɪt/', vi: 'thức khuya', level: 3 },
+      { en: 'sleep in', ipa: '/sliːp ɪn/', vi: 'ngủ nướng', level: 3 },
+      { en: 'grab a bite', ipa: '/ɡræb ə baɪt/', vi: 'ăn vội chút gì đó', level: 3 },
+      { en: 'commute', ipa: '/kəˈmjuːt/', vi: 'đi lại (đi làm) hằng ngày', level: 3 },
+      { en: 'run errands', ipa: '/rʌn ˈerəndz/', vi: 'chạy việc vặt', level: 3 },
+      { en: 'take out the trash', ipa: '/teɪk aʊt ðə træʃ/', vi: 'đổ rác', level: 3 },
+      { en: 'work out', ipa: '/wɜːrk aʊt/', vi: 'tập thể hình', level: 3 },
+      { en: 'daily routine', ipa: '/ˈdeɪli ruːˈtiːn/', vi: 'thói quen hằng ngày', level: 3 },
+      { en: 'chill out', ipa: '/tʃɪl aʊt/', vi: 'thư giãn, xả hơi', level: 3 }
     ],
     phrases: [
       { en: 'I usually wake up at six.', vi: 'Tôi thường thức dậy lúc sáu giờ.' },
@@ -128,7 +201,10 @@ window.TOPICS = [
       { en: 'What do you do in your free time?', vi: 'Bạn làm gì lúc rảnh?' },
       { en: 'I like listening to music.', vi: 'Tôi thích nghe nhạc.' },
       { en: "I'm tired today.", vi: 'Hôm nay tôi mệt.' },
-      { en: 'I go to bed at eleven.', vi: 'Tôi đi ngủ lúc mười một giờ.' }
+      { en: 'I go to bed at eleven.', vi: 'Tôi đi ngủ lúc mười một giờ.' },
+      { en: 'I usually get dressed after breakfast.', vi: 'Tôi thường mặc quần áo sau bữa sáng.' },
+      { en: 'I sometimes stay up late on the weekend.', vi: 'Thỉnh thoảng cuối tuần tôi thức khuya.' },
+      { en: 'I work out three times a week.', vi: 'Tôi tập thể hình ba lần một tuần.' }
     ],
     dialogue: [
       { s: 'Jack', en: 'What do you usually do in the morning?', vi: 'Buổi sáng bạn thường làm gì?' },
@@ -140,7 +216,7 @@ window.TOPICS = [
     ],
     reading: {
       title: "Thu's day",
-      text: 'Thu is a teacher in Can Tho. On weekdays, she wakes up at half past five. She goes jogging in the park and then has breakfast with her family. She goes to school by bicycle. In the afternoon, she comes home, cooks dinner and helps her son with his homework. In the evening, she relaxes and studies English for thirty minutes. She goes to bed at ten o\'clock.',
+      text: "Thu is a teacher in Can Tho. On weekdays, she wakes up at half past five. She goes jogging in the park and then has breakfast with her family. She goes to school by bicycle. In the afternoon, she comes home, cooks dinner and helps her son with his homework. In the evening, she relaxes and studies English for thirty minutes. She goes to bed at ten o'clock.",
       vi: 'Thu là giáo viên ở Cần Thơ. Vào ngày thường, cô dậy lúc năm giờ rưỡi. Cô chạy bộ trong công viên rồi ăn sáng cùng gia đình. Cô đến trường bằng xe đạp. Buổi chiều, cô về nhà, nấu bữa tối và giúp con trai làm bài tập. Buổi tối, cô thư giãn và học tiếng Anh ba mươi phút. Cô đi ngủ lúc mười giờ.',
       questions: [
         { q: 'How does Thu go to school?', options: ['By bus', 'By bicycle', 'On foot'], a: 1 },
@@ -161,16 +237,38 @@ window.TOPICS = [
   {
     id: 'airport', group: 'travel', icon: '✈️', name: 'Ở sân bay', en: 'At the Airport',
     vocab: [
-      { en: 'passport', ipa: '/ˈpæspɔːrt/', vi: 'hộ chiếu' },
-      { en: 'flight', ipa: '/flaɪt/', vi: 'chuyến bay' },
-      { en: 'ticket', ipa: '/ˈtɪkɪt/', vi: 'vé' },
-      { en: 'luggage', ipa: '/ˈlʌɡɪdʒ/', vi: 'hành lý' },
-      { en: 'gate', ipa: '/ɡeɪt/', vi: 'cổng ra máy bay' },
-      { en: 'boarding pass', ipa: '/ˈbɔːrdɪŋ pæs/', vi: 'thẻ lên máy bay' },
-      { en: 'check in', ipa: '/tʃek ɪn/', vi: 'làm thủ tục' },
-      { en: 'delayed', ipa: '/dɪˈleɪd/', vi: 'bị hoãn, bị trễ' },
-      { en: 'window seat', ipa: '/ˈwɪndoʊ siːt/', vi: 'ghế cạnh cửa sổ' },
-      { en: 'customs', ipa: '/ˈkʌstəmz/', vi: 'hải quan' }
+      { en: 'passport', ipa: '/ˈpæspɔːrt/', vi: 'hộ chiếu', level: 1 },
+      { en: 'flight', ipa: '/flaɪt/', vi: 'chuyến bay', level: 1 },
+      { en: 'ticket', ipa: '/ˈtɪkɪt/', vi: 'vé', level: 1 },
+      { en: 'luggage', ipa: '/ˈlʌɡɪdʒ/', vi: 'hành lý', level: 1 },
+      { en: 'gate', ipa: '/ɡeɪt/', vi: 'cổng ra máy bay', level: 1 },
+      { en: 'boarding pass', ipa: '/ˈbɔːrdɪŋ pæs/', vi: 'thẻ lên máy bay', level: 1 },
+      { en: 'check in', ipa: '/tʃek ɪn/', vi: 'làm thủ tục', level: 1 },
+      { en: 'delayed', ipa: '/dɪˈleɪd/', vi: 'bị hoãn, bị trễ', level: 1 },
+      { en: 'window seat', ipa: '/ˈwɪndoʊ siːt/', vi: 'ghế cạnh cửa sổ', level: 1 },
+      { en: 'customs', ipa: '/ˈkʌstəmz/', vi: 'hải quan', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'departure', ipa: '/dɪˈpɑːrtʃər/', vi: 'sự khởi hành, chuyến đi', level: 2 },
+      { en: 'arrival', ipa: '/əˈraɪvəl/', vi: 'sự đến nơi, chuyến đến', level: 2 },
+      { en: 'terminal', ipa: '/ˈtɜːrmɪnəl/', vi: 'nhà ga (sân bay)', level: 2 },
+      { en: 'carry-on bag', ipa: '/ˈkæri ɑːn bæɡ/', vi: 'hành lý xách tay', level: 2 },
+      { en: 'aisle seat', ipa: '/aɪl siːt/', vi: 'ghế cạnh lối đi', level: 2 },
+      { en: 'security check', ipa: '/sɪˈkjʊrəti tʃek/', vi: 'kiểm tra an ninh', level: 2 },
+      { en: 'baggage claim', ipa: '/ˈbæɡɪdʒ kleɪm/', vi: 'khu nhận hành lý', level: 2 },
+      { en: 'visa', ipa: '/ˈviːzə/', vi: 'thị thực (visa)', level: 2 },
+      { en: 'passenger', ipa: '/ˈpæsɪndʒər/', vi: 'hành khách', level: 2 },
+      { en: 'cancel', ipa: '/ˈkænsəl/', vi: 'hủy', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'take off', ipa: '/teɪk ɔːf/', vi: 'cất cánh', level: 3 },
+      { en: 'land', ipa: '/lænd/', vi: 'hạ cánh', level: 3 },
+      { en: 'layover', ipa: '/ˈleɪoʊvər/', vi: 'chặng dừng chờ nối chuyến', level: 3 },
+      { en: 'connecting flight', ipa: '/kəˈnektɪŋ flaɪt/', vi: 'chuyến bay nối', level: 3 },
+      { en: 'miss a flight', ipa: '/mɪs ə flaɪt/', vi: 'lỡ chuyến bay', level: 3 },
+      { en: 'overweight baggage', ipa: '/ˌoʊvərˈweɪt ˈbæɡɪdʒ/', vi: 'hành lý quá cân', level: 3 },
+      { en: 'duty-free', ipa: '/ˌduːti ˈfriː/', vi: 'miễn thuế', level: 3 },
+      { en: 'jet lag', ipa: '/ˈdʒet læɡ/', vi: 'mệt do lệch múi giờ', level: 3 },
+      { en: 'fasten your seatbelt', ipa: '/ˈfæsən jʊr ˈsiːtbelt/', vi: 'thắt dây an toàn', level: 3 },
+      { en: 'pick someone up', ipa: '/pɪk ˈsʌmwʌn ʌp/', vi: 'đón ai đó', level: 3 }
     ],
     phrases: [
       { en: 'Can I see your passport, please?', vi: 'Cho tôi xem hộ chiếu của bạn được không?' },
@@ -180,7 +278,10 @@ window.TOPICS = [
       { en: 'I have one bag to check in.', vi: 'Tôi có một túi cần ký gửi.' },
       { en: 'How long will you stay here?', vi: 'Bạn sẽ ở đây bao lâu?' },
       { en: "I'm staying for five days.", vi: 'Tôi sẽ ở năm ngày.' },
-      { en: "I'm here on holiday.", vi: 'Tôi đến đây để đi nghỉ.' }
+      { en: "I'm here on holiday.", vi: 'Tôi đến đây để đi nghỉ.' },
+      { en: 'Where is the baggage claim?', vi: 'Khu nhận hành lý ở đâu?' },
+      { en: 'I have a layover in Singapore.', vi: 'Tôi có một chặng dừng nối chuyến ở Singapore.' },
+      { en: 'Can I take this carry-on bag on the plane?', vi: 'Tôi có thể mang túi xách tay này lên máy bay không?' }
     ],
     dialogue: [
       { s: 'Staff', en: 'Good morning. Can I see your passport and ticket, please?', vi: 'Chào buổi sáng. Cho tôi xem hộ chiếu và vé của bạn nhé.' },
@@ -213,16 +314,38 @@ window.TOPICS = [
   {
     id: 'hotel', group: 'travel', icon: '🏨', name: 'Ở khách sạn', en: 'At the Hotel',
     vocab: [
-      { en: 'reservation', ipa: '/ˌrezərˈveɪʃn/', vi: 'sự đặt phòng (trước)' },
-      { en: 'single room', ipa: '/ˈsɪŋɡl ruːm/', vi: 'phòng đơn' },
-      { en: 'double room', ipa: '/ˈdʌbl ruːm/', vi: 'phòng đôi' },
-      { en: 'key', ipa: '/kiː/', vi: 'chìa khóa' },
-      { en: 'reception', ipa: '/rɪˈsepʃn/', vi: 'quầy lễ tân' },
-      { en: 'breakfast', ipa: '/ˈbrekfəst/', vi: 'bữa sáng' },
-      { en: 'towel', ipa: '/ˈtaʊəl/', vi: 'khăn tắm' },
-      { en: 'check out', ipa: '/tʃek aʊt/', vi: 'trả phòng' },
-      { en: 'floor', ipa: '/flɔːr/', vi: 'tầng' },
-      { en: 'air conditioner', ipa: '/ˈer kənˌdɪʃənər/', vi: 'máy lạnh, điều hòa' }
+      { en: 'reservation', ipa: '/ˌrezərˈveɪʃn/', vi: 'sự đặt phòng (trước)', level: 1 },
+      { en: 'single room', ipa: '/ˈsɪŋɡl ruːm/', vi: 'phòng đơn', level: 1 },
+      { en: 'double room', ipa: '/ˈdʌbl ruːm/', vi: 'phòng đôi', level: 1 },
+      { en: 'key', ipa: '/kiː/', vi: 'chìa khóa', level: 1 },
+      { en: 'reception', ipa: '/rɪˈsepʃn/', vi: 'quầy lễ tân', level: 1 },
+      { en: 'breakfast', ipa: '/ˈbrekfəst/', vi: 'bữa sáng', level: 1 },
+      { en: 'towel', ipa: '/ˈtaʊəl/', vi: 'khăn tắm', level: 1 },
+      { en: 'check out', ipa: '/tʃek aʊt/', vi: 'trả phòng', level: 1 },
+      { en: 'floor', ipa: '/flɔːr/', vi: 'tầng', level: 1 },
+      { en: 'air conditioner', ipa: '/ˈer kənˌdɪʃənər/', vi: 'máy lạnh, điều hòa', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'available', ipa: '/əˈveɪləbəl/', vi: 'còn trống, có sẵn', level: 2 },
+      { en: 'book', ipa: '/bʊk/', vi: 'đặt (phòng, vé)', level: 2 },
+      { en: 'lobby', ipa: '/ˈlɑːbi/', vi: 'sảnh', level: 2 },
+      { en: 'elevator', ipa: '/ˈeləveɪtər/', vi: 'thang máy', level: 2 },
+      { en: 'pillow', ipa: '/ˈpɪloʊ/', vi: 'gối', level: 2 },
+      { en: 'blanket', ipa: '/ˈblæŋkɪt/', vi: 'chăn', level: 2 },
+      { en: 'deposit', ipa: '/dɪˈpɑːzɪt/', vi: 'tiền đặt cọc', level: 2 },
+      { en: 'room service', ipa: '/ˈruːm ˌsɜːrvɪs/', vi: 'dịch vụ phục vụ tại phòng', level: 2 },
+      { en: 'swimming pool', ipa: '/ˈswɪmɪŋ puːl/', vi: 'hồ bơi', level: 2 },
+      { en: 'hair dryer', ipa: '/ˈher ˌdraɪər/', vi: 'máy sấy tóc', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'fully booked', ipa: '/ˈfʊli bʊkt/', vi: 'hết phòng', level: 3 },
+      { en: 'wake-up call', ipa: '/ˈweɪk ʌp kɔːl/', vi: 'cuộc gọi báo thức', level: 3 },
+      { en: 'late check-out', ipa: '/leɪt ˈtʃek aʊt/', vi: 'trả phòng muộn', level: 3 },
+      { en: 'out of order', ipa: '/aʊt əv ˈɔːrdər/', vi: 'bị hỏng', level: 3 },
+      { en: 'complimentary', ipa: '/ˌkɑːmplɪˈmentəri/', vi: 'miễn phí (đi kèm)', level: 3 },
+      { en: 'amenities', ipa: '/əˈmenətiz/', vi: 'tiện nghi', level: 3 },
+      { en: 'upgrade', ipa: '/ˈʌpɡreɪd/', vi: 'nâng hạng (phòng)', level: 3 },
+      { en: 'settle in', ipa: '/ˈsetəl ɪn/', vi: 'ổn định chỗ ở', level: 3 },
+      { en: 'housekeeping', ipa: '/ˈhaʊskiːpɪŋ/', vi: 'bộ phận dọn phòng', level: 3 },
+      { en: 'extend my stay', ipa: '/ɪkˈstend maɪ steɪ/', vi: 'ở thêm (gia hạn phòng)', level: 3 }
     ],
     phrases: [
       { en: 'I have a reservation under the name Nguyen.', vi: 'Tôi đã đặt phòng dưới tên Nguyễn.' },
@@ -232,7 +355,10 @@ window.TOPICS = [
       { en: 'Could I have an extra towel, please?', vi: 'Cho tôi xin thêm một khăn tắm được không?' },
       { en: "The air conditioner doesn't work.", vi: 'Máy lạnh không hoạt động.' },
       { en: 'What time is check-out?', vi: 'Mấy giờ phải trả phòng?' },
-      { en: 'Can I leave my luggage here?', vi: 'Tôi có thể gửi hành lý ở đây không?' }
+      { en: 'Can I leave my luggage here?', vi: 'Tôi có thể gửi hành lý ở đây không?' },
+      { en: 'Do you have any rooms available?', vi: 'Bạn còn phòng trống không?' },
+      { en: 'Could I have a wake-up call at six?', vi: 'Cho tôi cuộc gọi báo thức lúc sáu giờ được không?' },
+      { en: 'The elevator is out of order.', vi: 'Thang máy bị hỏng rồi.' }
     ],
     dialogue: [
       { s: 'Receptionist', en: 'Good evening. Welcome to Sea View Hotel.', vi: 'Chào buổi tối. Chào mừng đến khách sạn Sea View.' },
@@ -246,7 +372,7 @@ window.TOPICS = [
     ],
     reading: {
       title: 'A hotel by the sea',
-      text: 'Nam and his wife stay at a small hotel near the beach. Their room is on the fourth floor and it has a beautiful sea view. Breakfast is free, and they love the fresh fruit. On the second night, the air conditioner stops working. Nam calls reception, and a man comes to fix it in ten minutes. On the last day, they check out at eleven o\'clock and leave their luggage at the hotel until the evening.',
+      text: "Nam and his wife stay at a small hotel near the beach. Their room is on the fourth floor and it has a beautiful sea view. Breakfast is free, and they love the fresh fruit. On the second night, the air conditioner stops working. Nam calls reception, and a man comes to fix it in ten minutes. On the last day, they check out at eleven o'clock and leave their luggage at the hotel until the evening.",
       vi: 'Nam và vợ ở một khách sạn nhỏ gần biển. Phòng của họ ở tầng bốn và có view biển rất đẹp. Bữa sáng miễn phí, và họ rất thích trái cây tươi. Đêm thứ hai, máy lạnh ngừng chạy. Nam gọi lễ tân, và một người đàn ông đến sửa trong mười phút. Ngày cuối, họ trả phòng lúc mười một giờ và gửi hành lý ở khách sạn đến tối.',
       questions: [
         { q: 'What is special about their room?', options: ['It is very big', 'It has a sea view', 'It is very cheap'], a: 1 },
@@ -265,16 +391,38 @@ window.TOPICS = [
   {
     id: 'directions', group: 'travel', icon: '🗺️', name: 'Hỏi đường', en: 'Asking for Directions',
     vocab: [
-      { en: 'turn left', ipa: '/tɜːrn left/', vi: 'rẽ trái' },
-      { en: 'turn right', ipa: '/tɜːrn raɪt/', vi: 'rẽ phải' },
-      { en: 'go straight', ipa: '/ɡoʊ streɪt/', vi: 'đi thẳng' },
-      { en: 'corner', ipa: '/ˈkɔːrnər/', vi: 'góc đường' },
-      { en: 'near', ipa: '/nɪr/', vi: 'gần' },
-      { en: 'far', ipa: '/fɑːr/', vi: 'xa' },
-      { en: 'opposite', ipa: '/ˈɑːpəzɪt/', vi: 'đối diện' },
-      { en: 'next to', ipa: '/nekst tə/', vi: 'bên cạnh' },
-      { en: 'traffic lights', ipa: '/ˈtræfɪk laɪts/', vi: 'đèn giao thông' },
-      { en: 'map', ipa: '/mæp/', vi: 'bản đồ' }
+      { en: 'turn left', ipa: '/tɜːrn left/', vi: 'rẽ trái', level: 1 },
+      { en: 'turn right', ipa: '/tɜːrn raɪt/', vi: 'rẽ phải', level: 1 },
+      { en: 'go straight', ipa: '/ɡoʊ streɪt/', vi: 'đi thẳng', level: 1 },
+      { en: 'corner', ipa: '/ˈkɔːrnər/', vi: 'góc đường', level: 1 },
+      { en: 'near', ipa: '/nɪr/', vi: 'gần', level: 1 },
+      { en: 'far', ipa: '/fɑːr/', vi: 'xa', level: 1 },
+      { en: 'opposite', ipa: '/ˈɑːpəzɪt/', vi: 'đối diện', level: 1 },
+      { en: 'next to', ipa: '/nekst tə/', vi: 'bên cạnh', level: 1 },
+      { en: 'traffic lights', ipa: '/ˈtræfɪk laɪts/', vi: 'đèn giao thông', level: 1 },
+      { en: 'map', ipa: '/mæp/', vi: 'bản đồ', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'street', ipa: '/striːt/', vi: 'con phố, con đường', level: 2 },
+      { en: 'intersection', ipa: '/ˈɪntərsekʃən/', vi: 'ngã tư', level: 2 },
+      { en: 'block', ipa: '/blɑːk/', vi: 'dãy nhà (khoảng giữa hai ngã tư)', level: 2 },
+      { en: 'behind', ipa: '/bɪˈhaɪnd/', vi: 'phía sau', level: 2 },
+      { en: 'in front of', ipa: '/ɪn ˈfrʌnt əv/', vi: 'phía trước', level: 2 },
+      { en: 'between', ipa: '/bɪˈtwiːn/', vi: 'ở giữa', level: 2 },
+      { en: 'bridge', ipa: '/brɪdʒ/', vi: 'cây cầu', level: 2 },
+      { en: 'square', ipa: '/skwer/', vi: 'quảng trường', level: 2 },
+      { en: 'address', ipa: '/ˈædres/', vi: 'địa chỉ', level: 2 },
+      { en: 'north', ipa: '/nɔːrθ/', vi: 'phía bắc', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'get lost', ipa: '/ɡet lɔːst/', vi: 'bị lạc', level: 3 },
+      { en: 'head towards', ipa: '/hed tɔːrdz/', vi: 'đi về phía', level: 3 },
+      { en: 'take the second left', ipa: '/teɪk ðə ˈsekənd left/', vi: 'rẽ trái ở ngã thứ hai', level: 3 },
+      { en: 'across from', ipa: '/əˈkrɔːs frəm/', vi: 'ở bên kia đường, đối diện', level: 3 },
+      { en: 'walking distance', ipa: '/ˈwɔːkɪŋ ˌdɪstəns/', vi: 'khoảng cách đi bộ được', level: 3 },
+      { en: 'landmark', ipa: '/ˈlændmɑːrk/', vi: 'địa điểm dễ nhận ra', level: 3 },
+      { en: 'go past', ipa: '/ɡoʊ pæst/', vi: 'đi qua (khỏi)', level: 3 },
+      { en: 'around the corner', ipa: '/əˈraʊnd ðə ˈkɔːrnər/', vi: 'ngay gần, ngay khúc quanh', level: 3 },
+      { en: 'dead end', ipa: '/ˌded ˈend/', vi: 'ngõ cụt', level: 3 },
+      { en: 'shortcut', ipa: '/ˈʃɔːrtkʌt/', vi: 'đường tắt', level: 3 }
     ],
     phrases: [
       { en: 'Excuse me, how do I get to the train station?', vi: 'Xin lỗi, làm sao để đến ga tàu?' },
@@ -283,7 +431,10 @@ window.TOPICS = [
       { en: "It's next to the bank.", vi: 'Nó ở cạnh ngân hàng.' },
       { en: 'Can you show me on the map?', vi: 'Bạn chỉ giúp tôi trên bản đồ được không?' },
       { en: 'Is there a pharmacy near here?', vi: 'Gần đây có hiệu thuốc không?' },
-      { en: "I'm lost.", vi: 'Tôi bị lạc.' }
+      { en: "I'm lost.", vi: 'Tôi bị lạc.' },
+      { en: 'Is it within walking distance?', vi: 'Có đi bộ tới được không?' },
+      { en: 'Go past the bridge and turn right.', vi: 'Đi qua cây cầu rồi rẽ phải.' },
+      { en: "It's just around the corner.", vi: 'Nó ở ngay gần đây thôi.' }
     ],
     dialogue: [
       { s: 'You', en: 'Excuse me, how do I get to the museum?', vi: 'Xin lỗi, làm sao để đến bảo tàng ạ?' },
@@ -316,16 +467,38 @@ window.TOPICS = [
   {
     id: 'transport', group: 'travel', icon: '🚕', name: 'Phương tiện đi lại', en: 'Getting Around',
     vocab: [
-      { en: 'taxi', ipa: '/ˈtæksi/', vi: 'xe taxi' },
-      { en: 'bus stop', ipa: '/ˈbʌs stɑːp/', vi: 'trạm xe buýt' },
-      { en: 'train', ipa: '/treɪn/', vi: 'tàu hỏa' },
-      { en: 'platform', ipa: '/ˈplætfɔːrm/', vi: 'sân ga' },
-      { en: 'one-way ticket', ipa: '/ˌwʌn weɪ ˈtɪkɪt/', vi: 'vé một chiều' },
-      { en: 'return ticket', ipa: '/rɪˈtɜːrn ˈtɪkɪt/', vi: 'vé khứ hồi' },
-      { en: 'fare', ipa: '/fer/', vi: 'giá vé, cước xe' },
-      { en: 'driver', ipa: '/ˈdraɪvər/', vi: 'tài xế' },
-      { en: 'rent', ipa: '/rent/', vi: 'thuê' },
-      { en: 'traffic', ipa: '/ˈtræfɪk/', vi: 'giao thông, kẹt xe' }
+      { en: 'taxi', ipa: '/ˈtæksi/', vi: 'xe taxi', level: 1 },
+      { en: 'bus stop', ipa: '/ˈbʌs stɑːp/', vi: 'trạm xe buýt', level: 1 },
+      { en: 'train', ipa: '/treɪn/', vi: 'tàu hỏa', level: 1 },
+      { en: 'platform', ipa: '/ˈplætfɔːrm/', vi: 'sân ga', level: 1 },
+      { en: 'one-way ticket', ipa: '/ˌwʌn weɪ ˈtɪkɪt/', vi: 'vé một chiều', level: 1 },
+      { en: 'return ticket', ipa: '/rɪˈtɜːrn ˈtɪkɪt/', vi: 'vé khứ hồi', level: 1 },
+      { en: 'fare', ipa: '/fer/', vi: 'giá vé, cước xe', level: 1 },
+      { en: 'driver', ipa: '/ˈdraɪvər/', vi: 'tài xế', level: 1 },
+      { en: 'rent', ipa: '/rent/', vi: 'thuê', level: 1 },
+      { en: 'traffic', ipa: '/ˈtræfɪk/', vi: 'giao thông, kẹt xe', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'ticket office', ipa: '/ˈtɪkɪt ˌɔːfɪs/', vi: 'phòng vé', level: 2 },
+      { en: 'motorbike', ipa: '/ˈmoʊtərbaɪk/', vi: 'xe máy', level: 2 },
+      { en: 'station', ipa: '/ˈsteɪʃən/', vi: 'nhà ga, bến', level: 2 },
+      { en: 'schedule', ipa: '/ˈskedʒuːl/', vi: 'lịch chạy, lịch trình', level: 2 },
+      { en: 'seat', ipa: '/siːt/', vi: 'chỗ ngồi', level: 2 },
+      { en: 'get on', ipa: '/ɡet ɑːn/', vi: 'lên (xe, tàu)', level: 2 },
+      { en: 'get off', ipa: '/ɡet ɔːf/', vi: 'xuống (xe, tàu)', level: 2 },
+      { en: 'ferry', ipa: '/ˈferi/', vi: 'phà', level: 2 },
+      { en: 'helmet', ipa: '/ˈhelmɪt/', vi: 'mũ bảo hiểm', level: 2 },
+      { en: 'subway', ipa: '/ˈsʌbweɪ/', vi: 'tàu điện ngầm', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'rush hour', ipa: '/ˈrʌʃ ˌaʊər/', vi: 'giờ cao điểm', level: 3 },
+      { en: 'traffic jam', ipa: '/ˈtræfɪk dʒæm/', vi: 'kẹt xe', level: 3 },
+      { en: 'catch the bus', ipa: '/kætʃ ðə bʌs/', vi: 'bắt (kịp) xe buýt', level: 3 },
+      { en: 'miss the train', ipa: '/mɪs ðə treɪn/', vi: 'lỡ tàu', level: 3 },
+      { en: 'pull over', ipa: '/pʊl ˈoʊvər/', vi: 'tấp vào lề', level: 3 },
+      { en: 'drop off', ipa: '/drɑːp ɔːf/', vi: 'thả (khách) xuống', level: 3 },
+      { en: 'keep the change', ipa: '/kiːp ðə tʃeɪndʒ/', vi: 'khỏi thối lại', level: 3 },
+      { en: 'ride-hailing app', ipa: '/ˈraɪd ˌheɪlɪŋ æp/', vi: 'ứng dụng gọi xe', level: 3 },
+      { en: 'fill up the tank', ipa: '/fɪl ʌp ðə tæŋk/', vi: 'đổ đầy bình xăng', level: 3 },
+      { en: 'give someone a ride', ipa: '/ɡɪv ˈsʌmwʌn ə raɪd/', vi: 'cho ai đó đi nhờ', level: 3 }
     ],
     phrases: [
       { en: 'Please take me to this address.', vi: 'Làm ơn đưa tôi đến địa chỉ này.' },
@@ -334,7 +507,10 @@ window.TOPICS = [
       { en: 'A return ticket to Hue, please.', vi: 'Cho tôi một vé khứ hồi đi Huế.' },
       { en: 'Which platform does the train leave from?', vi: 'Tàu khởi hành ở sân ga nào?' },
       { en: 'Where can I rent a motorbike?', vi: 'Tôi có thể thuê xe máy ở đâu?' },
-      { en: 'Could you stop here, please?', vi: 'Làm ơn dừng ở đây.' }
+      { en: 'Could you stop here, please?', vi: 'Làm ơn dừng ở đây.' },
+      { en: 'Where do I get off for the old town?', vi: 'Tôi xuống ở đâu để đến phố cổ?' },
+      { en: 'Could you pull over here, please?', vi: 'Anh tấp vào lề ở đây giúp tôi được không?' },
+      { en: 'Keep the change.', vi: 'Khỏi thối lại nhé.' }
     ],
     dialogue: [
       { s: 'You', en: 'Hello. Please take me to the Grand Hotel.', vi: 'Xin chào. Làm ơn đưa tôi đến khách sạn Grand.' },
@@ -368,16 +544,38 @@ window.TOPICS = [
   {
     id: 'restaurant', group: 'travel', icon: '🍜', name: 'Nhà hàng & Quán ăn', en: 'Eating Out',
     vocab: [
-      { en: 'menu', ipa: '/ˈmenjuː/', vi: 'thực đơn' },
-      { en: 'order', ipa: '/ˈɔːrdər/', vi: 'gọi món' },
-      { en: 'bill', ipa: '/bɪl/', vi: 'hóa đơn tính tiền' },
-      { en: 'table', ipa: '/ˈteɪbl/', vi: 'bàn' },
-      { en: 'spicy', ipa: '/ˈspaɪsi/', vi: 'cay' },
-      { en: 'vegetarian', ipa: '/ˌvedʒəˈteriən/', vi: 'ăn chay, món chay' },
-      { en: 'delicious', ipa: '/dɪˈlɪʃəs/', vi: 'ngon' },
-      { en: 'waiter', ipa: '/ˈweɪtər/', vi: 'người phục vụ' },
-      { en: 'dessert', ipa: '/dɪˈzɜːrt/', vi: 'món tráng miệng' },
-      { en: 'drink', ipa: '/drɪŋk/', vi: 'đồ uống; uống' }
+      { en: 'menu', ipa: '/ˈmenjuː/', vi: 'thực đơn', level: 1 },
+      { en: 'order', ipa: '/ˈɔːrdər/', vi: 'gọi món', level: 1 },
+      { en: 'bill', ipa: '/bɪl/', vi: 'hóa đơn tính tiền', level: 1 },
+      { en: 'table', ipa: '/ˈteɪbl/', vi: 'bàn', level: 1 },
+      { en: 'spicy', ipa: '/ˈspaɪsi/', vi: 'cay', level: 1 },
+      { en: 'vegetarian', ipa: '/ˌvedʒəˈteriən/', vi: 'ăn chay, món chay', level: 1 },
+      { en: 'delicious', ipa: '/dɪˈlɪʃəs/', vi: 'ngon', level: 1 },
+      { en: 'waiter', ipa: '/ˈweɪtər/', vi: 'người phục vụ', level: 1 },
+      { en: 'dessert', ipa: '/dɪˈzɜːrt/', vi: 'món tráng miệng', level: 1 },
+      { en: 'drink', ipa: '/drɪŋk/', vi: 'đồ uống; uống', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'appetizer', ipa: '/ˈæpɪtaɪzər/', vi: 'món khai vị', level: 2 },
+      { en: 'main course', ipa: '/ˌmeɪn ˈkɔːrs/', vi: 'món chính', level: 2 },
+      { en: 'fork', ipa: '/fɔːrk/', vi: 'cái nĩa', level: 2 },
+      { en: 'spoon', ipa: '/spuːn/', vi: 'cái thìa', level: 2 },
+      { en: 'chopsticks', ipa: '/ˈtʃɑːpstɪks/', vi: 'đôi đũa', level: 2 },
+      { en: 'napkin', ipa: '/ˈnæpkɪn/', vi: 'khăn ăn', level: 2 },
+      { en: 'salty', ipa: '/ˈsɔːlti/', vi: 'mặn', level: 2 },
+      { en: 'sweet', ipa: '/swiːt/', vi: 'ngọt', level: 2 },
+      { en: 'tip', ipa: '/tɪp/', vi: 'tiền boa', level: 2 },
+      { en: 'glass', ipa: '/ɡlæs/', vi: 'cái ly', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'book a table', ipa: '/bʊk ə ˈteɪbəl/', vi: 'đặt bàn', level: 3 },
+      { en: 'takeout', ipa: '/ˈteɪkaʊt/', vi: 'đồ ăn mang về', level: 3 },
+      { en: 'allergic to', ipa: '/əˈlɜːrdʒɪk tuː/', vi: 'dị ứng với', level: 3 },
+      { en: 'well-done', ipa: '/ˌwel ˈdʌn/', vi: 'chín kỹ (thịt)', level: 3 },
+      { en: 'split the bill', ipa: '/splɪt ðə bɪl/', vi: 'chia tiền', level: 3 },
+      { en: "It's on me", ipa: '/ɪts ɑːn miː/', vi: 'để tôi trả', level: 3 },
+      { en: 'house special', ipa: '/ˈhaʊs ˌspeʃəl/', vi: 'món đặc biệt của quán', level: 3 },
+      { en: 'go easy on', ipa: '/ɡoʊ ˈiːzi ɑːn/', vi: 'cho ít (gia vị…)', level: 3 },
+      { en: 'leave out', ipa: '/liːv aʊt/', vi: 'bỏ ra, đừng cho vào', level: 3 },
+      { en: 'service charge', ipa: '/ˈsɜːrvɪs tʃɑːrdʒ/', vi: 'phí phục vụ', level: 3 }
     ],
     phrases: [
       { en: 'A table for two, please.', vi: 'Cho một bàn hai người.' },
@@ -386,7 +584,10 @@ window.TOPICS = [
       { en: 'Is this dish spicy?', vi: 'Món này có cay không?' },
       { en: 'What do you recommend?', vi: 'Bạn gợi ý món gì?' },
       { en: 'Could we have the bill, please?', vi: 'Cho chúng tôi tính tiền.' },
-      { en: 'Can I pay by card?', vi: 'Tôi trả bằng thẻ được không?' }
+      { en: 'Can I pay by card?', vi: 'Tôi trả bằng thẻ được không?' },
+      { en: 'Can I book a table for tonight?', vi: 'Tôi có thể đặt bàn cho tối nay không?' },
+      { en: "I'm allergic to peanuts.", vi: 'Tôi bị dị ứng với đậu phộng.' },
+      { en: "Let's split the bill.", vi: 'Mình chia tiền nhé.' }
     ],
     dialogue: [
       { s: 'Waiter', en: 'Good evening. A table for two?', vi: 'Chào buổi tối. Bàn cho hai người phải không ạ?' },
@@ -400,7 +601,7 @@ window.TOPICS = [
     ],
     reading: {
       title: 'Dinner with a friend',
-      text: 'On Saturday evening, Mai and her friend go to an Italian restaurant. The waiter gives them the menu and some water. Mai orders a mushroom pizza because she is vegetarian. Her friend orders spaghetti with chicken. The food is delicious, but the pizza is very big, so Mai can\'t finish it. For dessert, they share a chocolate cake. Finally, they ask for the bill and pay by card.',
+      text: "On Saturday evening, Mai and her friend go to an Italian restaurant. The waiter gives them the menu and some water. Mai orders a mushroom pizza because she is vegetarian. Her friend orders spaghetti with chicken. The food is delicious, but the pizza is very big, so Mai can't finish it. For dessert, they share a chocolate cake. Finally, they ask for the bill and pay by card.",
       vi: 'Tối thứ Bảy, Mai và bạn đi ăn ở một nhà hàng Ý. Người phục vụ đưa thực đơn và nước. Mai gọi pizza nấm vì cô ăn chay. Bạn cô gọi mì spaghetti gà. Đồ ăn rất ngon, nhưng pizza quá to nên Mai ăn không hết. Tráng miệng, họ ăn chung một bánh sô-cô-la. Cuối cùng, họ gọi tính tiền và trả bằng thẻ.',
       questions: [
         { q: 'Why does Mai order a mushroom pizza?', options: ['She is vegetarian', 'It is cheap', 'The waiter recommends it'], a: 0 },
@@ -419,16 +620,38 @@ window.TOPICS = [
   {
     id: 'shopping', group: 'travel', icon: '🛍️', name: 'Mua sắm', en: 'Shopping',
     vocab: [
-      { en: 'price', ipa: '/praɪs/', vi: 'giá' },
-      { en: 'cheap', ipa: '/tʃiːp/', vi: 'rẻ' },
-      { en: 'expensive', ipa: '/ɪkˈspensɪv/', vi: 'đắt' },
-      { en: 'size', ipa: '/saɪz/', vi: 'kích cỡ' },
-      { en: 'try on', ipa: '/traɪ ɑːn/', vi: 'mặc thử' },
-      { en: 'discount', ipa: '/ˈdɪskaʊnt/', vi: 'giảm giá' },
-      { en: 'cash', ipa: '/kæʃ/', vi: 'tiền mặt' },
-      { en: 'receipt', ipa: '/rɪˈsiːt/', vi: 'biên lai, hóa đơn' },
-      { en: 'souvenir', ipa: '/ˌsuːvəˈnɪr/', vi: 'quà lưu niệm' },
-      { en: 'fitting room', ipa: '/ˈfɪtɪŋ ruːm/', vi: 'phòng thử đồ' }
+      { en: 'price', ipa: '/praɪs/', vi: 'giá', level: 1 },
+      { en: 'cheap', ipa: '/tʃiːp/', vi: 'rẻ', level: 1 },
+      { en: 'expensive', ipa: '/ɪkˈspensɪv/', vi: 'đắt', level: 1 },
+      { en: 'size', ipa: '/saɪz/', vi: 'kích cỡ', level: 1 },
+      { en: 'try on', ipa: '/traɪ ɑːn/', vi: 'mặc thử', level: 1 },
+      { en: 'discount', ipa: '/ˈdɪskaʊnt/', vi: 'giảm giá', level: 1 },
+      { en: 'cash', ipa: '/kæʃ/', vi: 'tiền mặt', level: 1 },
+      { en: 'receipt', ipa: '/rɪˈsiːt/', vi: 'biên lai, hóa đơn', level: 1 },
+      { en: 'souvenir', ipa: '/ˌsuːvəˈnɪr/', vi: 'quà lưu niệm', level: 1 },
+      { en: 'fitting room', ipa: '/ˈfɪtɪŋ ruːm/', vi: 'phòng thử đồ', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'market', ipa: '/ˈmɑːrkɪt/', vi: 'chợ', level: 2 },
+      { en: 'salesperson', ipa: '/ˈseɪlzpɜːrsən/', vi: 'nhân viên bán hàng', level: 2 },
+      { en: 'color', ipa: '/ˈkʌlər/', vi: 'màu sắc', level: 2 },
+      { en: 'medium', ipa: '/ˈmiːdiəm/', vi: 'cỡ vừa', level: 2 },
+      { en: 'bag', ipa: '/bæɡ/', vi: 'cái túi', level: 2 },
+      { en: 'credit card', ipa: '/ˈkredɪt kɑːrd/', vi: 'thẻ tín dụng', level: 2 },
+      { en: 'change', ipa: '/tʃeɪndʒ/', vi: 'tiền thối lại', level: 2 },
+      { en: 'sale', ipa: '/seɪl/', vi: 'đợt giảm giá', level: 2 },
+      { en: 'gift', ipa: '/ɡɪft/', vi: 'quà tặng', level: 2 },
+      { en: 'shopping mall', ipa: '/ˈʃɑːpɪŋ mɔːl/', vi: 'trung tâm thương mại', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'bargain', ipa: '/ˈbɑːrɡən/', vi: 'mặc cả; món hời', level: 3 },
+      { en: 'rip-off', ipa: '/ˈrɪp ɔːf/', vi: 'giá cắt cổ', level: 3 },
+      { en: 'out of stock', ipa: '/aʊt əv stɑːk/', vi: 'hết hàng', level: 3 },
+      { en: 'refund', ipa: '/ˈriːfʌnd/', vi: 'hoàn tiền', level: 3 },
+      { en: 'exchange', ipa: '/ɪksˈtʃeɪndʒ/', vi: 'đổi (hàng)', level: 3 },
+      { en: 'look for', ipa: '/lʊk fɔːr/', vi: 'tìm kiếm', level: 3 },
+      { en: 'it suits you', ipa: '/ɪt suːts juː/', vi: 'hợp với bạn đấy', level: 3 },
+      { en: 'window shopping', ipa: '/ˈwɪndoʊ ˌʃɑːpɪŋ/', vi: 'ngắm đồ (không mua)', level: 3 },
+      { en: 'gift wrap', ipa: '/ˈɡɪft ræp/', vi: 'gói quà', level: 3 },
+      { en: 'buy one get one free', ipa: '/baɪ wʌn ɡet wʌn friː/', vi: 'mua một tặng một', level: 3 }
     ],
     phrases: [
       { en: 'How much is this?', vi: 'Cái này bao nhiêu tiền?' },
@@ -437,7 +660,10 @@ window.TOPICS = [
       { en: "It's too expensive.", vi: 'Đắt quá.' },
       { en: 'Can you give me a discount?', vi: 'Bạn bớt giá cho tôi được không?' },
       { en: "I'm just looking, thanks.", vi: 'Tôi chỉ xem thôi, cảm ơn.' },
-      { en: "I'll take it.", vi: 'Tôi lấy cái này.' }
+      { en: "I'll take it.", vi: 'Tôi lấy cái này.' },
+      { en: 'Can I get a refund?', vi: 'Tôi có được hoàn tiền không?' },
+      { en: 'Sorry, this one is out of stock.', vi: 'Xin lỗi, mẫu này hết hàng rồi.' },
+      { en: 'Do you accept credit cards?', vi: 'Ở đây có nhận thẻ tín dụng không?' }
     ],
     dialogue: [
       { s: 'Seller', en: 'Hi! Can I help you?', vi: 'Chào bạn! Tôi giúp gì được không?' },
@@ -471,16 +697,38 @@ window.TOPICS = [
   {
     id: 'sightseeing', group: 'travel', icon: '📸', name: 'Tham quan', en: 'Sightseeing',
     vocab: [
-      { en: 'museum', ipa: '/mjuˈziːəm/', vi: 'bảo tàng' },
-      { en: 'beach', ipa: '/biːtʃ/', vi: 'bãi biển' },
-      { en: 'temple', ipa: '/ˈtempl/', vi: 'đền, chùa' },
-      { en: 'tour', ipa: '/tʊr/', vi: 'chuyến tham quan' },
-      { en: 'guide', ipa: '/ɡaɪd/', vi: 'hướng dẫn viên' },
-      { en: 'view', ipa: '/vjuː/', vi: 'quang cảnh' },
-      { en: 'entrance fee', ipa: '/ˈentrəns fiː/', vi: 'phí vào cửa' },
-      { en: 'take a photo', ipa: '/teɪk ə ˈfoʊtoʊ/', vi: 'chụp ảnh' },
-      { en: 'open', ipa: '/ˈoʊpən/', vi: 'mở cửa' },
-      { en: 'closed', ipa: '/kloʊzd/', vi: 'đóng cửa' }
+      { en: 'museum', ipa: '/mjuˈziːəm/', vi: 'bảo tàng', level: 1 },
+      { en: 'beach', ipa: '/biːtʃ/', vi: 'bãi biển', level: 1 },
+      { en: 'temple', ipa: '/ˈtempl/', vi: 'đền, chùa', level: 1 },
+      { en: 'tour', ipa: '/tʊr/', vi: 'chuyến tham quan', level: 1 },
+      { en: 'guide', ipa: '/ɡaɪd/', vi: 'hướng dẫn viên', level: 1 },
+      { en: 'view', ipa: '/vjuː/', vi: 'quang cảnh', level: 1 },
+      { en: 'entrance fee', ipa: '/ˈentrəns fiː/', vi: 'phí vào cửa', level: 1 },
+      { en: 'take a photo', ipa: '/teɪk ə ˈfoʊtoʊ/', vi: 'chụp ảnh', level: 1 },
+      { en: 'open', ipa: '/ˈoʊpən/', vi: 'mở cửa', level: 1 },
+      { en: 'closed', ipa: '/kloʊzd/', vi: 'đóng cửa', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'pagoda', ipa: '/pəˈɡoʊdə/', vi: 'chùa', level: 2 },
+      { en: 'old town', ipa: '/ˌoʊld ˈtaʊn/', vi: 'phố cổ', level: 2 },
+      { en: 'waterfall', ipa: '/ˈwɔːtərfɔːl/', vi: 'thác nước', level: 2 },
+      { en: 'island', ipa: '/ˈaɪlənd/', vi: 'hòn đảo', level: 2 },
+      { en: 'mountain', ipa: '/ˈmaʊntən/', vi: 'núi', level: 2 },
+      { en: 'statue', ipa: '/ˈstætʃuː/', vi: 'bức tượng', level: 2 },
+      { en: 'palace', ipa: '/ˈpæləs/', vi: 'cung điện', level: 2 },
+      { en: 'tourist', ipa: '/ˈtʊrɪst/', vi: 'khách du lịch', level: 2 },
+      { en: 'opening hours', ipa: '/ˈoʊpənɪŋ ˌaʊərz/', vi: 'giờ mở cửa', level: 2 },
+      { en: 'camera', ipa: '/ˈkæmərə/', vi: 'máy ảnh', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'sightseeing', ipa: '/ˈsaɪtsiːɪŋ/', vi: 'việc tham quan', level: 3 },
+      { en: 'must-see', ipa: '/ˈmʌst siː/', vi: 'nơi nhất định phải đến xem', level: 3 },
+      { en: 'tourist trap', ipa: '/ˈtʊrɪst træp/', vi: 'chỗ chặt chém khách du lịch', level: 3 },
+      { en: 'off the beaten track', ipa: '/ɔːf ðə ˈbiːtən træk/', vi: 'ít người biết, hoang sơ', level: 3 },
+      { en: 'breathtaking', ipa: '/ˈbreθteɪkɪŋ/', vi: 'đẹp ngoạn mục', level: 3 },
+      { en: 'day trip', ipa: '/ˈdeɪ trɪp/', vi: 'chuyến đi trong ngày', level: 3 },
+      { en: 'dress code', ipa: '/ˈdres koʊd/', vi: 'quy định trang phục', level: 3 },
+      { en: 'guided tour', ipa: '/ˌɡaɪdɪd ˈtʊr/', vi: 'tour có hướng dẫn viên', level: 3 },
+      { en: 'look around', ipa: '/lʊk əˈraʊnd/', vi: 'đi xem quanh', level: 3 },
+      { en: 'historic site', ipa: '/hɪˈstɔːrɪk saɪt/', vi: 'di tích lịch sử', level: 3 }
     ],
     phrases: [
       { en: 'What time does the museum open?', vi: 'Bảo tàng mấy giờ mở cửa?' },
@@ -489,7 +737,10 @@ window.TOPICS = [
       { en: 'Can I take photos here?', vi: 'Tôi chụp ảnh ở đây được không?' },
       { en: 'What do you recommend to see here?', vi: 'Ở đây bạn gợi ý nên xem gì?' },
       { en: 'Is there a tour in English?', vi: 'Có tour bằng tiếng Anh không?' },
-      { en: 'The view is amazing!', vi: 'Cảnh đẹp tuyệt vời!' }
+      { en: 'The view is amazing!', vi: 'Cảnh đẹp tuyệt vời!' },
+      { en: 'Is there a dress code for the pagoda?', vi: 'Vào chùa có quy định trang phục không?' },
+      { en: 'What are the must-see places here?', vi: 'Ở đây có những nơi nào nhất định phải đi?' },
+      { en: 'The view from the mountain is breathtaking.', vi: 'Cảnh nhìn từ trên núi đẹp ngoạn mục.' }
     ],
     dialogue: [
       { s: 'You', en: 'Hi. What time does the museum close?', vi: 'Chào bạn. Bảo tàng mấy giờ đóng cửa?' },
@@ -503,7 +754,7 @@ window.TOPICS = [
     ],
     reading: {
       title: 'Ha Long Bay',
-      text: 'Ha Long Bay is one of the most famous places in Vietnam. Every year, millions of tourists come to see its beautiful limestone islands. Most visitors take a boat tour. On the tour, you can swim, go kayaking and visit caves. The best time to visit is from March to May or from September to November, when the weather is nice. Don\'t forget your camera, because the view is amazing!',
+      text: "Ha Long Bay is one of the most famous places in Vietnam. Every year, millions of tourists come to see its beautiful limestone islands. Most visitors take a boat tour. On the tour, you can swim, go kayaking and visit caves. The best time to visit is from March to May or from September to November, when the weather is nice. Don't forget your camera, because the view is amazing!",
       vi: 'Vịnh Hạ Long là một trong những nơi nổi tiếng nhất Việt Nam. Mỗi năm, hàng triệu du khách đến ngắm những hòn đảo đá vôi tuyệt đẹp. Hầu hết du khách đi tour bằng thuyền. Trong tour, bạn có thể bơi, chèo thuyền kayak và thăm hang động. Thời điểm đẹp nhất để đến là từ tháng Ba đến tháng Năm hoặc từ tháng Chín đến tháng Mười Một, khi thời tiết dễ chịu. Đừng quên máy ảnh, vì cảnh ở đây tuyệt đẹp!',
       questions: [
         { q: 'What do most visitors do?', options: ['Take a boat tour', 'Climb mountains', 'Go shopping'], a: 0 },
@@ -522,16 +773,38 @@ window.TOPICS = [
   {
     id: 'emergency', group: 'travel', icon: '🆘', name: 'Tình huống khẩn cấp', en: 'Problems & Emergencies',
     vocab: [
-      { en: 'help', ipa: '/help/', vi: 'giúp đỡ' },
-      { en: 'police', ipa: '/pəˈliːs/', vi: 'cảnh sát' },
-      { en: 'hospital', ipa: '/ˈhɑːspɪtl/', vi: 'bệnh viện' },
-      { en: 'pharmacy', ipa: '/ˈfɑːrməsi/', vi: 'hiệu thuốc' },
-      { en: 'lost', ipa: '/lɔːst/', vi: 'bị mất; bị lạc' },
-      { en: 'stolen', ipa: '/ˈstoʊlən/', vi: 'bị đánh cắp' },
-      { en: 'sick', ipa: '/sɪk/', vi: 'ốm, bệnh' },
-      { en: 'headache', ipa: '/ˈhedeɪk/', vi: 'đau đầu' },
-      { en: 'embassy', ipa: '/ˈembəsi/', vi: 'đại sứ quán' },
-      { en: 'insurance', ipa: '/ɪnˈʃʊrəns/', vi: 'bảo hiểm' }
+      { en: 'help', ipa: '/help/', vi: 'giúp đỡ', level: 1 },
+      { en: 'police', ipa: '/pəˈliːs/', vi: 'cảnh sát', level: 1 },
+      { en: 'hospital', ipa: '/ˈhɑːspɪtl/', vi: 'bệnh viện', level: 1 },
+      { en: 'pharmacy', ipa: '/ˈfɑːrməsi/', vi: 'hiệu thuốc', level: 1 },
+      { en: 'lost', ipa: '/lɔːst/', vi: 'bị mất; bị lạc', level: 1 },
+      { en: 'stolen', ipa: '/ˈstoʊlən/', vi: 'bị đánh cắp', level: 1 },
+      { en: 'sick', ipa: '/sɪk/', vi: 'ốm, bệnh', level: 1 },
+      { en: 'headache', ipa: '/ˈhedeɪk/', vi: 'đau đầu', level: 1 },
+      { en: 'embassy', ipa: '/ˈembəsi/', vi: 'đại sứ quán', level: 1 },
+      { en: 'insurance', ipa: '/ɪnˈʃʊrəns/', vi: 'bảo hiểm', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'doctor', ipa: '/ˈdɑːktər/', vi: 'bác sĩ', level: 2 },
+      { en: 'ambulance', ipa: '/ˈæmbjələns/', vi: 'xe cứu thương', level: 2 },
+      { en: 'fever', ipa: '/ˈfiːvər/', vi: 'sốt', level: 2 },
+      { en: 'medicine', ipa: '/ˈmedəsən/', vi: 'thuốc', level: 2 },
+      { en: 'hurt', ipa: '/hɜːrt/', vi: 'đau, bị thương', level: 2 },
+      { en: 'accident', ipa: '/ˈæksɪdənt/', vi: 'tai nạn', level: 2 },
+      { en: 'wallet', ipa: '/ˈwɑːlɪt/', vi: 'cái ví', level: 2 },
+      { en: 'fire', ipa: '/ˈfaɪər/', vi: 'đám cháy, lửa', level: 2 },
+      { en: 'dangerous', ipa: '/ˈdeɪndʒərəs/', vi: 'nguy hiểm', level: 2 },
+      { en: 'stomachache', ipa: '/ˈstʌməkeɪk/', vi: 'đau bụng', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'emergency exit', ipa: '/ɪˈmɜːrdʒənsi ˈeɡzɪt/', vi: 'lối thoát hiểm', level: 3 },
+      { en: 'feel dizzy', ipa: '/fiːl ˈdɪzi/', vi: 'thấy chóng mặt', level: 3 },
+      { en: 'food poisoning', ipa: '/ˈfuːd ˌpɔɪzənɪŋ/', vi: 'ngộ độc thực phẩm', level: 3 },
+      { en: 'prescription', ipa: '/prɪˈskrɪpʃən/', vi: 'đơn thuốc', level: 3 },
+      { en: 'break down', ipa: '/breɪk daʊn/', vi: '(xe) bị hỏng, chết máy', level: 3 },
+      { en: 'file a report', ipa: '/faɪl ə rɪˈpɔːrt/', vi: 'làm đơn trình báo', level: 3 },
+      { en: 'pass out', ipa: '/pæs aʊt/', vi: 'ngất xỉu', level: 3 },
+      { en: 'sprain my ankle', ipa: '/spreɪn maɪ ˈæŋkəl/', vi: 'bị bong gân mắt cá chân', level: 3 },
+      { en: 'pickpocket', ipa: '/ˈpɪkpɑːkɪt/', vi: 'kẻ móc túi', level: 3 },
+      { en: 'run out of', ipa: '/rʌn aʊt əv/', vi: 'hết, cạn (tiền, pin…)', level: 3 }
     ],
     phrases: [
       { en: 'Help! Please call the police!', vi: 'Cứu với! Làm ơn gọi cảnh sát!' },
@@ -540,7 +813,10 @@ window.TOPICS = [
       { en: "I don't feel well.", vi: 'Tôi thấy không khỏe.' },
       { en: 'Where is the nearest hospital?', vi: 'Bệnh viện gần nhất ở đâu?' },
       { en: 'I need a doctor.', vi: 'Tôi cần bác sĩ.' },
-      { en: 'Can you speak more slowly, please?', vi: 'Bạn nói chậm hơn được không?' }
+      { en: 'Can you speak more slowly, please?', vi: 'Bạn nói chậm hơn được không?' },
+      { en: 'Please call an ambulance!', vi: 'Làm ơn gọi xe cứu thương!' },
+      { en: 'I think I have food poisoning.', vi: 'Tôi nghĩ mình bị ngộ độc thực phẩm.' },
+      { en: 'I feel dizzy and I have a fever.', vi: 'Tôi thấy chóng mặt và bị sốt.' }
     ],
     dialogue: [
       { s: 'You', en: 'Excuse me, can you help me? I lost my bag.', vi: 'Xin lỗi, bạn giúp tôi được không? Tôi bị mất túi.' },
