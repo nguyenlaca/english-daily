@@ -113,14 +113,14 @@ h1, h2, h3 { line-height: 1.25; margin: 0 0 .4em; }
 .topic-card {
   background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
   padding: 16px; display: flex; flex-direction: column; gap: 6px;
-  border: 2px solid transparent; transition: transform .12s, border-color .15s;
+  border: 2px solid transparent; min-width: 0; overflow: hidden; transition: transform .12s, border-color .15s;
 }
 .topic-card:hover { transform: translateY(-2px); border-color: #dcc3a2; }
 .topic-card .ic { font-size: 2rem; }
 .topic-card .t { font-weight: 700; }
 .topic-card .s { font-size: .85rem; color: var(--muted); }
-.topic-card .dots { display: flex; gap: 4px; font-size: .8rem; margin-top: 4px; }
-.dot { padding: 1px 6px; border-radius: 6px; background: #efe3d1; color: #a8927b; }
+.topic-card .dots { display: flex; flex-wrap: wrap; gap: 4px; font-size: .78rem; margin-top: 4px; }
+.dot { padding: 1px 6px; white-space: nowrap; border-radius: 6px; background: #efe3d1; color: #a8927b; }
 .dot.on { background: var(--good-soft); color: var(--good); }
 .topic-card.travel { background: linear-gradient(180deg, var(--card) 70%, #f5e8d5); }
 
