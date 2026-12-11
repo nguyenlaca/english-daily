@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Daily – Học tiếng Anh mỗi ngày</title>
+  <meta name="description" content="Học tiếng Anh mỗi ngày: nghe, nói, đọc, viết theo chủ đề, ưu tiên tiếng Anh du lịch.">
+  <meta name="theme-color" content="#0e7490">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌏</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand"><span class="logo">🌏</span><span>English <b>Daily</b></span></a>
+    <div class="stats">
+      <span class="stat" title="Chuỗi ngày học liên tiếp">🔥 <b id="streak">0</b></span>
+      <span class="stat" title="Tổng điểm kinh nghiệm">⭐ <b id="xp">0</b></span>
+      <button class="icon-btn" id="openSettings" title="Cài đặt" aria-label="Cài đặt">⚙️</button>
+    </div>
+  </header>
+
+  <main id="app" class="container"></main>
+
+  <footer class="footer">Mỗi ngày 15 phút — đều đặn sẽ giỏi 💪 · Tiến độ được lưu trên trình duyệt của bạn</footer>
+
+  <dialog id="settings">
+    <form method="dialog" class="settings-form">
+      <h2>⚙️ Cài đặt</h2>
+      <label>Giọng đọc
+        <select id="voiceSel"></select>
+      </label>
+      <label>Tốc độ đọc: <b id="rateVal">0.9</b>
+        <input type="range" id="rate" min="0.5" max="1.2" step="0.05">
+      </label>
+      <label>Mục tiêu mỗi ngày
+        <select id="goalSel">
+          <option value="30">30 XP – Nhẹ nhàng (~10 phút)</option>
+          <option value="50">50 XP – Vừa phải (~15 phút)</option>
+          <option value="100">100 XP – Chăm chỉ (~30 phút)</option>
+        </select>
+      </label>
+      <div class="row">
+        <button type="button" class="btn" id="testVoice">🔊 Thử giọng</button>
+      </div>
+
+      <div class="backup-box">
+        <h3>💾 Sao lưu tiến độ học</h3>
+        <p class="muted small" id="backupInfo"></p>
+        <div class="row">
+          <button type="button" class="btn primary" id="exportFile">⬇️ Tải file sao lưu</button>
+          <button type="button" class="btn" id="importFileBtn">⬆️ Khôi phục từ file</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+        <details>
+          <summary class="small">📱 Chuyển sang máy khác bằng mã (không cần file)</summary>
+          <div class="row">
+            <button type="button" class="btn small" id="copyCode">📋 Sao chép mã sao lưu</button>
+          </div>
+          <textarea class="text-in code-in" id="codeIn" placeholder="Dán mã sao lưu vào đây rồi bấm Khôi phục…"></textarea>
+          <div class="row"><button type="button" class="btn small" id="importCode">⬆️ Khôi phục từ mã</button></div>
+        </details>
+      </div>
+
+      <div class="row">
+        <button type="button" class="btn danger" id="resetAll">🗑️ Xóa toàn bộ tiến độ</button>
+      </div>
+      <p class="muted small">Mẹo: dùng Chrome hoặc Edge để phần <b>Nói</b> (nhận giọng nói) hoạt động tốt nhất. Trên điện thoại, nên cài thêm giọng tiếng Anh trong cài đặt máy.</p>
+      <div class="row end"><button class="btn primary" value="close">Xong</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
