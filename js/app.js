@@ -817,8 +817,9 @@
 
   // ---------------- 🔤 Bảng chữ cái ----------------
   const ABC = (window.ALPHABET || []).map(([L, ipa, word, icon, vi]) => ({ L, ipa, word, icon, vi }));
-  // Đọc tên chữ cái: riêng "A" viết thành "ay" để máy không đọc nhầm thành mạo từ "a"
-  const letterSay = L => (L === 'A' ? 'ay' : L);
+  // Đọc tên chữ cái: dùng chữ thường để máy không đọc thành "capital B";
+  // riêng "a" viết thành "ay" để máy không đọc nhầm thành mạo từ "a"
+  const letterSay = L => (L.toUpperCase() === 'A' ? 'ay' : L.toLowerCase());
   const spellSay = word => word.toUpperCase().replace(/[^A-Z]/g, '').split('').map(letterSay).join(', ');
   // Những nhóm chữ người Việt hay nhầm khi nghe
   const ABC_CONFUSE = [['A', 'E', 'I'], ['E', 'I', 'Y'], ['G', 'J'], ['B', 'P', 'V'], ['K', 'Q', 'C'], ['M', 'N'], ['S', 'X', 'F'], ['R', 'A', 'O'], ['U', 'W', 'Q'], ['T', 'D', 'Z']];
@@ -857,9 +858,9 @@
         <table class="vlist">
           <tr><td><b>A · E · I</b></td><td>A đọc <b>/eɪ/</b> (“ây”), E đọc <b>/iː/</b> (“i”), I đọc <b>/aɪ/</b> (“ai”) – khác hẳn tiếng Việt.</td><td style="text-align:right"><button class="mini" data-say="${spellSay('AEI')}">🔊</button></td></tr>
           <tr><td><b>G · J</b></td><td>G là <b>/dʒiː/</b> (“chi”), J là <b>/dʒeɪ/</b> (“chây”).</td><td style="text-align:right"><button class="mini" data-say="${spellSay('GJ')}">🔊</button></td></tr>
-          <tr><td><b>H</b></td><td>Đọc <b>/eɪtʃ/</b> (“ây-ch”), không phải “hát”.</td><td style="text-align:right"><button class="mini" data-say="H">🔊</button></td></tr>
-          <tr><td><b>R</b></td><td>Đọc <b>/ɑːr/</b> (“a-r”), không phải “rờ”.</td><td style="text-align:right"><button class="mini" data-say="R">🔊</button></td></tr>
-          <tr><td><b>W</b></td><td>Đọc <b>/ˈdʌbəl juː/</b> (“đáp-bồ-diu”).</td><td style="text-align:right"><button class="mini" data-say="W">🔊</button></td></tr>
+          <tr><td><b>H</b></td><td>Đọc <b>/eɪtʃ/</b> (“ây-ch”), không phải “hát”.</td><td style="text-align:right"><button class="mini" data-say="${letterSay('H')}">🔊</button></td></tr>
+          <tr><td><b>R</b></td><td>Đọc <b>/ɑːr/</b> (“a-r”), không phải “rờ”.</td><td style="text-align:right"><button class="mini" data-say="${letterSay('R')}">🔊</button></td></tr>
+          <tr><td><b>W</b></td><td>Đọc <b>/ˈdʌbəl juː/</b> (“đáp-bồ-diu”).</td><td style="text-align:right"><button class="mini" data-say="${letterSay('W')}">🔊</button></td></tr>
           <tr><td><b>Y · Z</b></td><td>Y là <b>/waɪ/</b> (“oai”); Z giọng Mỹ là <b>/ziː/</b> (“zi”).</td><td style="text-align:right"><button class="mini" data-say="${spellSay('YZ')}">🔊</button></td></tr>
         </table>
         <p class="muted small">💡 Khi đánh vần qua điện thoại, người bản xứ hay nói “B as in boy”, “D as in dog” để khỏi nhầm.</p>
