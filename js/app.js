@@ -62,7 +62,7 @@
 
   // ---------------- Lưu tiến độ ----------------
   const KEY = 'englishDaily.v1';
-  const fresh = () => ({ xp: 0, streak: 0, lastStudy: null, today: { date: null, xp: 0 }, goal: 50, topics: {}, known: {}, journal: {}, settings: { rate: 0.9, voice: '' } });
+  const fresh = () => ({ xp: 0, streak: 0, lastStudy: null, today: { date: null, xp: 0 }, goal: 50, topics: {}, known: {}, journal: {}, srs: {}, settings: { rate: 0.9, voice: '' } });
   let S = (() => {
     try { const d = JSON.parse(localStorage.getItem(KEY)); return d ? Object.assign(fresh(), d) : fresh(); } catch (e) { return fresh(); }
   })();
@@ -80,7 +80,7 @@
     const out = Object.assign(n, data);
     out.settings = Object.assign(fresh().settings, data.settings || {});
     out.today = Object.assign({ date: null, xp: 0 }, data.today || {});
-    ['topics', 'known', 'journal'].forEach(k => { if (!out[k] || typeof out[k] !== 'object') out[k] = {}; });
+    ['topics', 'known', 'journal', 'srs'].forEach(k => { if (!out[k] || typeof out[k] !== 'object') out[k] = {}; });
     return out;
   }
   // Gộp tiến độ của 2 máy: không mất phần đã học ở máy nào.
@@ -118,6 +118,11 @@
     m.journal = Object.assign({}, older.journal, newer.journal);
     [a.journal || {}, b.journal || {}].forEach(j => Object.keys(j).forEach(id => {
       if (String(j[id] || '').length > String(m.journal[id] || '').length) m.journal[id] = j[id];
+    }));
+    // Lịch ôn tập: mỗi từ lấy bản được ôn gần nhất (t lớn hơn)
+    m.srs = {};
+    [a.srs || {}, b.srs || {}].forEach(r => Object.keys(r).forEach(w => {
+      if (r[w] && (!m.srs[w] || (r[w].t || 0) > (m.srs[w].t || 0))) m.srs[w] = r[w];
     }));
     m.lastBackup = [a.lastBackup, b.lastBackup].filter(Boolean).sort().pop() || null;
     m.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
@@ -265,10 +270,13 @@
   // ---------------- Router ----------------
   function route() {
     stopAll();
+    $$('.big-view').forEach(e => e.remove());
     const h = location.hash.replace(/^#\/?/, '').split('/');
     if (h[0] === 'topic' && byId[h[1]]) renderTopic(byId[h[1]], h[2] || 'vocab');
     else if (h[0] === 'review') renderReview();
     else if (h[0] === 'alphabet') renderAlphabet();
+    else if (h[0] === 'srs') renderSrs();
+    else if (h[0] === 'phrasebook') renderPhrasebook();
     else renderHome();
     window.scrollTo(0, 0);
   }
@@ -312,6 +320,13 @@
       </div>
     </section>
 
+    ${srsHomeCard()}
+
+    <a class="card pb-entry" href="#/phrasebook">
+      <span class="pb-entry-ic">🔎</span>
+      <div><b>Sổ tay du lịch</b><div class="muted small">Gõ “đau bụng”, “hết pin”, “nói chậm”… ra ngay câu tiếng Anh để nói hoặc giơ màn hình cho người nước ngoài xem. Dùng được cả khi không có mạng.</div></div>
+    </a>
+
     <section class="card tip">
       <div>
         <div class="label">💬 Câu du lịch của ngày</div>
@@ -346,6 +361,8 @@
         <li><b>✍️ Viết</b> – dịch câu, sắp xếp câu và viết nhật ký ngắn.</li>
       </ol>
       <p class="muted small">Mới học lại? Đi theo thứ tự: Bảng chữ cái → Chào hỏi → Số & giờ → Gia đình → Sinh hoạt → Đồ ăn, rồi tới các chủ đề du lịch (xen kẽ các chủ đề nền tảng còn lại). Nút “Học tiếp” sẽ tự gợi ý cho bạn.</p>
+      <p class="muted small">🧠 Mỗi ngày mở “Ôn tập hôm nay” để ôn lại các từ sắp quên — chỉ vài phút mà nhớ rất lâu.</p>
+      <p class="muted small">🔎 Đi du lịch: dùng “Sổ tay” để tra nhanh câu cần nói, kể cả khi không có mạng.</p>
       <p class="muted small">💾 Sao lưu / khôi phục tiến độ: bấm ⚙️ ở góc trên bên phải.</p>
     </section>`;
     const bn = $('#bkNow');
@@ -439,9 +456,10 @@
           </div>
         </div>${list()}`;
       $('#card').onclick = () => { flipped = !flipped; $('#card').classList.toggle('flipped', flipped); };
-      $('#no').onclick = () => { S.known[w.en] = false; save(); i++; flipped = false; draw(); };
+      $('#no').onclick = () => { S.known[w.en] = false; srsForgot(w.en); save(); i++; flipped = false; draw(); };
       $('#yes').onclick = () => {
         const nx = nextLevel(), wasOpen = !!nx && levelOpen(t, nx.n);
+        srsAdd(w.en);
         if (!S.known[w.en]) { S.known[w.en] = true; addXP(1); } else save();
         if (nx && !wasOpen && levelOpen(t, nx.n)) toast(`🔓 Đã mở khóa cấp “${nx.name}”!`, 2600);
         i++; flipped = false; draw();
@@ -884,6 +902,228 @@
     }, '⚡ Ôn tập');
   }
 
+  // ---------------- 🧠 Ôn tập ngắt quãng (kiểu Anki) ----------------
+  // Mỗi từ đã học có lịch ôn riêng: S.srs[en] = { due: 'YYYY-MM-DD', step, t, lapses }.
+  // Nhớ → khoảng cách tăng dần 1 → 3 → 7 → 21 → 60 → 120 ngày. Quên → ôn lại từ đầu (ngày mai).
+  const SRS_DAYS = [1, 3, 7, 21, 60, 120];
+  const SRS_MAX = 20; // tối đa số từ mỗi lượt ôn
+  const WORDS = {};
+  TOPICS.forEach(t => t.vocab.forEach(w => { if (!WORDS[w.en]) WORDS[w.en] = { w, t }; }));
+  const dayAfter = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+  const fmtDay = iso => { const [y, m, d] = iso.split('-'); return `${d}/${m}`; };
+  const inDays = n => n <= 0 ? 'hôm nay' : n === 1 ? 'ngày mai' : n < 30 ? `${n} ngày` : n < 365 ? `${Math.round(n / 30)} tháng` : 'hơn 1 năm';
+
+  // Từ đã thuộc từ trước khi có tính năng này: tự xếp lịch, rải đều trong 7 ngày để không bị dồn một lúc.
+  // (t = 0 để lịch ôn thật trên máy khác luôn được ưu tiên khi đồng bộ)
+  function srsMigrate() {
+    let i = 0;
+    Object.keys(S.known).forEach(en => {
+      if (S.known[en] && WORDS[en] && !S.srs[en]) { S.srs[en] = { due: dayAfter(i % 7), step: 0, t: 0, lapses: 0 }; i++; }
+    });
+    return i;
+  }
+  function srsAdd(en) {
+    if (!S.srs[en]) S.srs[en] = { due: dayAfter(1), step: 0, t: Date.now(), lapses: 0 };
+  }
+  function srsForgot(en) {
+    const r = S.srs[en];
+    S.srs[en] = { due: dayAfter(1), step: 0, t: Date.now(), lapses: (r ? r.lapses || 0 : 0) + (r ? 1 : 0) };
+  }
+  // Khoảng cách (ngày) nếu chấm điểm: 0 = Quên, 1 = Nhớ, 2 = Dễ
+  function srsNextStep(r, grade) { return grade === 0 ? 0 : Math.min(SRS_DAYS.length - 1, (r.step || 0) + grade); }
+  function srsRate(en, grade) {
+    const r = S.srs[en] || { step: 0, lapses: 0 };
+    const step = srsNextStep(r, grade);
+    S.srs[en] = { due: dayAfter(grade === 0 ? 1 : SRS_DAYS[step]), step, t: Date.now(), lapses: (r.lapses || 0) + (grade === 0 ? 1 : 0) };
+  }
+  function srsDue() {
+    const today = ymd(new Date());
+    return Object.keys(S.srs).filter(en => WORDS[en] && S.srs[en].due <= today)
+      .sort((a, b) => S.srs[a].due.localeCompare(S.srs[b].due) || (S.srs[b].lapses || 0) - (S.srs[a].lapses || 0));
+  }
+  function srsNextDate() {
+    const today = ymd(new Date());
+    return Object.keys(S.srs).filter(en => WORDS[en]).map(en => S.srs[en].due).filter(d => d > today).sort()[0] || null;
+  }
+  function srsHomeCard() {
+    if (srsMigrate()) save();
+    const total = Object.keys(S.srs).filter(en => WORDS[en]).length;
+    if (!total) return '';
+    const due = srsDue().length;
+    if (!due) {
+      const nx = srsNextDate();
+      return `<section class="card srs-card done"><div class="srs-ic">🧠</div>
+        <div><b>Hôm nay đã ôn xong! 🎉</b><div class="muted small">${total} từ đang trong lịch ôn${nx ? ` · Lần ôn tới: ${fmtDay(nx)}` : ''}</div></div></section>`;
+    }
+    return `<a class="card srs-card" href="#/srs"><div class="srs-ic">🧠</div>
+      <div class="srs-txt"><b>Hôm nay cần ôn: ${due} từ</b><div class="muted small">Ôn đúng lúc sắp quên giúp nhớ lâu hơn. Mất khoảng ${Math.max(1, Math.round(Math.min(due, SRS_MAX) * 8 / 60))} phút.</div></div>
+      <span class="btn primary small">Ôn ngay →</span></a>`;
+  }
+
+  function renderSrs() {
+    if (srsMigrate()) save();
+    const head = `<a class="back" href="#/">← Trang chủ</a>
+      <div class="topic-title"><span class="big-icon">🧠</span><div><h1>Ôn tập hôm nay</h1><div class="muted">Nghe từ, tự nhớ nghĩa rồi bấm “Hiện nghĩa” để kiểm tra.</div></div></div>`;
+    const queue = srsDue().slice(0, SRS_MAX);
+    if (!queue.length) {
+      const nx = srsNextDate();
+      app.innerHTML = head + `<div class="card center">
+        <div class="big-emoji">🎉</div><h2>Hôm nay không còn từ nào cần ôn</h2>
+        <p class="muted">${nx ? `Lần ôn tới: <b>${fmtDay(nx)}</b>.` : 'Hãy học thêm từ mới: bấm “✅ Đã thuộc” ở phần 📚 Từ vựng, từ đó sẽ tự vào lịch ôn.'}</p>
+        <div class="row center"><a class="btn primary" href="#/">🏠 Trang chủ</a></div></div>`;
+      return;
+    }
+    const firstTry = new Set(queue), requeued = new Set();
+    let i = 0, shown = false, good = 0, again = 0;
+    const left = srsDue().length - queue.length;
+    function draw() {
+      if (i >= queue.length) return finish();
+      const en = queue[i], { w, t } = WORDS[en], r = S.srs[en] || { step: 0 };
+      const retry = requeued.has(en); // lần ôn lại trong cùng lượt sau khi đã quên: nhớ ra thì vẫn hẹn ngày mai
+      const lbl = g => inDays(g === 0 || retry ? 1 : SRS_DAYS[srsNextStep(r, g)]);
+      app.innerHTML = head + `<div class="card srs-box">
+        <div class="q-top"><span class="muted small">${i + 1}/${queue.length}</span><div class="bar thin"><i style="width:${i / queue.length * 100}%"></i></div></div>
+        <div class="srs-word">${esc(w.en)}</div>
+        <div class="ipa center">${esc(w.ipa || '')}</div>
+        <div class="muted small center">${t.icon} ${esc(t.name)}${(r.lapses || 0) >= 2 ? ' · <span class="srs-hard">từ hay quên</span>' : ''}</div>
+        <div class="row center">${sayBtns(w.en)}</div>
+        ${shown ? `<div class="srs-mean">${esc(w.vi)}</div>
+          <p class="muted small center">Bạn nhớ từ này thế nào?</p>
+          <div class="srs-grade">
+            <button class="btn warn" data-g="0">😕 Quên<small>${lbl(0)}</small></button>
+            <button class="btn good" data-g="1">🙂 Nhớ<small>${lbl(1)}</small></button>
+            <button class="btn" data-g="2">😎 Dễ<small>${lbl(2)}</small></button>
+          </div>`
+        : `<div class="row center"><button class="btn primary" id="srsShow">👀 Hiện nghĩa</button></div>`}
+      </div>`;
+      if (!shown) { $('#srsShow').onclick = () => { shown = true; draw(); }; speak(w.en); return; }
+      $$('[data-g]').forEach(b => b.onclick = () => {
+        const g = +b.dataset.g;
+        if (g === 0 || !retry) srsRate(en, g);
+        if (g === 0) {
+          again++;
+          if (!requeued.has(en)) { requeued.add(en); queue.push(en); } // ôn lại thêm 1 lần cuối lượt
+          save();
+        } else if (firstTry.has(en)) { good++; firstTry.delete(en); addXP(1); }
+        else save();
+        firstTry.delete(en);
+        i++; shown = false; draw();
+      });
+    }
+    function finish() {
+      addXP(5, '🧠 Ôn tập xong!');
+      const nx = srsNextDate();
+      app.innerHTML = head + `<div class="card center">
+        <div class="big-emoji">🧠✨</div><h2>Xong lượt ôn hôm nay!</h2>
+        <p>Nhớ ngay: <b>${good}</b> từ · Cần ôn lại: <b>${again}</b> lần</p>
+        <p class="muted small">${left > 0 ? `Còn ${left} từ đến hạn — bấm “Ôn tiếp” nếu bạn còn sức.` : nx ? `Lần ôn tới: ${fmtDay(nx)}. Những từ bạn quên sẽ quay lại vào ngày mai.` : ''}</p>
+        <div class="row center">${left > 0 ? '<button class="btn" id="srsMore">🔁 Ôn tiếp</button>' : ''}<a class="btn primary" href="#/">🏠 Trang chủ</a></div></div>`;
+      const m = $('#srsMore'); if (m) m.onclick = renderSrs;
+    }
+    draw();
+  }
+
+  // ---------------- 🔎 Sổ tay du lịch (tra nhanh) ----------------
+  // Bỏ dấu để gõ "dau bung" hay "đau bụng" đều ra; "Wi-Fi" = "wifi".
+  const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd')
+    .replace(/[-'’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  let PB = null;
+  function pbIndex() {
+    if (PB) return PB;
+    const seen = new Set(); PB = [];
+    const add = (kind, t, en, vi, ipa) => {
+      const k = en.toLowerCase(); if (seen.has(k)) return; seen.add(k);
+      PB.push({ kind, t, en, vi, ipa, f: fold(en + ' ' + vi), fv: fold(vi), fe: fold(en) });
+    };
+    TOPICS.forEach(t => t.phrases.forEach(p => add('phrase', t, p.en, p.vi)));
+    (window.PHRASEBOOK || []).forEach(p => add('phrase', byId[p.tag] || null, p.en, p.vi));
+    TOPICS.forEach(t => t.dialogue.forEach(d => add('line', t, d.en, d.vi)));
+    TOPICS.forEach(t => t.vocab.forEach(w => add('word', t, w.en, w.vi, w.ipa)));
+    return PB;
+  }
+  const PB_SUGGEST = ['nói chậm', 'không hiểu', 'đau bụng', 'bác sĩ', 'hết pin', 'wifi', 'nhà vệ sinh', 'bao nhiêu tiền', 'lạc đường', 'tính tiền', 'dị ứng', 'mất hộ chiếu'];
+  function pbSearch(q, topic) {
+    const all = pbIndex();
+    const words = fold(q).split(' ').filter(Boolean);
+    let res = all.filter(x => (!topic || (x.t && x.t.id === topic)) && words.every(w => x.f.includes(w)));
+    if (!words.length && !topic) return [];
+    const fq = fold(q);
+    // Gõ có dấu ("đau") thì câu đúng dấu xếp trước câu chỉ giống khi bỏ dấu ("đâu")
+    const raw = q.toLowerCase().normalize('NFC').split(/\s+/).filter(Boolean);
+    const exact = x => { const t = (x.en + ' ' + x.vi).toLowerCase().normalize('NFC'); return raw.every(w => t.includes(w)); };
+    const kindRank = { phrase: 0, line: 1, word: 2 };
+    const score = x => (exact(x) ? 0 : 20) + (fq && (x.fv.includes(fq) || x.fe.includes(fq)) ? 0 : 10) + kindRank[x.kind] * 3 + x.en.length / 200;
+    return res.map(x => [score(x), x]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
+  }
+  function renderPhrasebook() {
+    const topics = TOPICS.filter(t => t.group === 'travel');
+    let q = sessionStorage.getItem('pbQ') || '', topic = sessionStorage.getItem('pbT') || '';
+    app.innerHTML = `
+      <a class="back" href="#/">← Trang chủ</a>
+      <div class="topic-title"><span class="big-icon">🔎</span><div><h1>Sổ tay du lịch</h1><div class="muted">Gõ tiếng Việt (có dấu hay không dấu đều được) hoặc tiếng Anh.</div></div></div>
+      <div class="pb-search card">
+        <input id="pbQ" type="search" placeholder="Ví dụ: đau bụng, hết pin, nói chậm…" autocomplete="off" enterkeyhint="search" value="${esc(q)}">
+        <button class="pb-clear" id="pbClear" aria-label="Xóa" title="Xóa"${q ? '' : ' hidden'}>✕</button>
+      </div>
+      <div class="pb-topics">${topics.map(t => `<button class="chip pb-topic${topic === t.id ? ' on' : ''}" data-t="${t.id}">${t.icon} ${esc(t.name)}</button>`).join('')}</div>
+      <div id="pbRes"></div>
+      <p class="muted small center pb-off">📴 Trang này dùng được cả khi không có mạng (sau khi đã mở web một lần). Mẹo: cài web lên màn hình chính trong ⚙️ Cài đặt.</p>`;
+    const inp = $('#pbQ');
+    function show() {
+      sessionStorage.setItem('pbQ', q); sessionStorage.setItem('pbT', topic);
+      $('#pbClear').hidden = !q;
+      $$('.pb-topic').forEach(b => b.classList.toggle('on', b.dataset.t === topic));
+      const box = $('#pbRes');
+      if (!q.trim() && !topic) {
+        box.innerHTML = `<div class="card"><div class="label">💡 Thử tìm</div><div class="pb-sug">${PB_SUGGEST.map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+          <p class="muted small">Hoặc chọn một tình huống ở trên để xem tất cả câu hay dùng.</p></div>`;
+        $$('[data-q]', box).forEach(b => b.onclick = () => { q = b.dataset.q; inp.value = q; show(); });
+        return;
+      }
+      const res = pbSearch(q, topic).slice(0, 80);
+      if (!res.length) {
+        box.innerHTML = `<div class="card center"><p>Chưa có câu nào khớp với “${esc(q)}”.</p><p class="muted small">Thử từ khóa ngắn hơn, ví dụ “đau”, “tiền”, “phòng”, “xe”.</p></div>`;
+        return;
+      }
+      const kindName = { phrase: 'Câu', line: 'Hội thoại', word: 'Từ' };
+      box.innerHTML = `<p class="muted small">${res.length} kết quả</p>` + res.map((x, k) => `
+        <div class="pb-item ${x.kind}">
+          <div class="pb-en">${esc(x.en)}${x.ipa ? ` <span class="ipa">${esc(x.ipa)}</span>` : ''}</div>
+          <div class="pb-vi">${esc(x.vi)}</div>
+          <div class="pb-foot">
+          <div class="pb-meta">${kindName[x.kind]}${x.t ? ` · ${x.t.icon} ${esc(x.t.name)}` : ''}</div>
+          <div class="pb-act">
+            <button class="btn round" data-say="${esc(x.en)}" title="Nghe">🔊</button>
+            <button class="btn round" data-say="${esc(x.en)}" data-slow="1" title="Nghe chậm">🐢</button>
+            <button class="btn round" data-big="${k}" title="Phóng to cho người nước ngoài xem">🔍</button>
+          </div>
+          </div>
+        </div>`).join('');
+      $$('[data-big]', box).forEach(b => b.onclick = () => showBig(res[+b.dataset.big]));
+    }
+    let tm;
+    inp.oninput = () => { q = inp.value; clearTimeout(tm); tm = setTimeout(show, 120); };
+    $('#pbClear').onclick = () => { q = ''; inp.value = ''; show(); inp.focus(); };
+    $$('.pb-topic').forEach(b => b.onclick = () => { topic = topic === b.dataset.t ? '' : b.dataset.t; show(); });
+    show();
+    if (!q && matchMedia('(hover: hover)').matches) inp.focus();
+  }
+  // Màn hình chữ to để giơ cho người nước ngoài đọc
+  function showBig(x) {
+    const ov = document.createElement('div');
+    ov.className = 'big-view';
+    ov.innerHTML = `<button class="sheet-x big-x" aria-label="Đóng">✕</button>
+      <div class="big-en">${esc(x.en)}</div>
+      <div class="big-vi">${esc(x.vi)}</div>
+      <div class="row center"><button class="btn round big" data-say="${esc(x.en)}">🔊</button><button class="btn round" data-say="${esc(x.en)}" data-slow="1">🐢</button></div>
+      <p class="muted small">Chạm ra ngoài hoặc ✕ để đóng</p>`;
+    const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    ov.onclick = e => { if (!e.target.closest('[data-say]')) close(); };
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(ov);
+  }
+
   // ---------------- 🔤 Bảng chữ cái ----------------
   const ABC = (window.ALPHABET || []).map(([L, ipa, word, icon, vi]) => ({ L, ipa, word, icon, vi }));
   // Đọc tên chữ cái: dùng chữ thường để máy không đọc thành "capital B";
@@ -1036,6 +1276,7 @@
     $('#goalSel').value = String(S.goal);
     $('#codeIn').value = '';
     backupInfo();
+    installInfo();
     $('#settings').showModal();
   }
   $('#openSettings').onclick = openSettings;
@@ -1108,6 +1349,35 @@
   window.EnglishDailyBackup = { exportFile, open: openSettings };
 
   // ---------------- Cổng nối cho phần đồng bộ tài khoản (js/sync.js) ----------------
+  // ---------------- 📲 Cài lên màn hình chính + dùng khi không có mạng ----------------
+  let installEvt = null;
+  const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function installInfo() {
+    const box = $('#installInfo'), btn = $('#installBtn'); if (!box) return;
+    let html;
+    if (!('serviceWorker' in navigator)) html = 'Trình duyệt này chưa hỗ trợ dùng khi không có mạng.';
+    else if (navigator.serviceWorker.controller) html = '✅ Web đã được lưu sẵn trên máy: mất mạng vẫn mở và học được.';
+    else html = '⏳ Đang lưu web vào máy để dùng khi không có mạng (tải lại trang một lần là xong).';
+    if (isStandalone()) html += '<br>📲 Bạn đang dùng bản đã cài trên màn hình chính.';
+    else if (isIOS) html += '<br>📲 <b>Cài trên iPhone:</b> mở web bằng <b>Safari</b> → bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên ↑) → chọn <b>“Thêm vào MH chính”</b> → <b>Thêm</b>. Biểu tượng sẽ nằm trên màn hình như một ứng dụng.';
+    else if (!installEvt) html += '<br>📲 Để cài: mở menu trình duyệt (⋮) → <b>“Cài đặt ứng dụng”</b> hoặc <b>“Thêm vào màn hình chính”</b>.';
+    box.innerHTML = html;
+    btn.hidden = !installEvt || isStandalone();
+  }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; installInfo(); });
+  window.addEventListener('appinstalled', () => { installEvt = null; installInfo(); toast('📲 Đã cài English Daily lên máy!', 2600); });
+  $('#installBtn').onclick = async () => {
+    if (!installEvt) return;
+    installEvt.prompt();
+    try { await installEvt.userChoice; } catch (e) { /* ignore */ }
+    installEvt = null; installInfo();
+  };
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* ignore */ }));
+  }
+  window.addEventListener('offline', () => toast('📴 Mất mạng – bạn vẫn học tiếp được. Tiến độ sẽ đồng bộ khi có mạng lại.', 3200));
+
   window.EnglishDailyApp = {
     getState: () => JSON.parse(JSON.stringify(S)),
     // Thay tiến độ bằng bản đã gộp từ máy chủ, không làm gián đoạn bài đang làm

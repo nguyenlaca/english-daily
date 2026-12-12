@@ -1715,3 +1715,50 @@ window.ALPHABET = [
   ['Y', '/waɪ/', 'yellow', '💛', 'màu vàng'],
   ['Z', '/ziː/', 'zoo', '🦁', 'sở thú']
 ];
+
+// ---------------- Sổ tay du lịch: câu bổ sung ----------------
+// Chỉ dùng trong trang "🔎 Sổ tay" (tra nhanh), không nằm trong bài học.
+// tag = id chủ đề gần nhất (để hiện biểu tượng). Không trùng với câu trong các chủ đề.
+window.PHRASEBOOK = [
+  { tag: 'emergency', en: "I have a stomachache.", vi: "Tôi bị đau bụng." },
+  { tag: 'emergency', en: "I have a headache.", vi: "Tôi bị đau đầu." },
+  { tag: 'emergency', en: "I have a toothache.", vi: "Tôi bị đau răng." },
+  { tag: 'emergency', en: "I have a sore throat.", vi: "Tôi bị đau họng." },
+  { tag: 'emergency', en: "I have diarrhea.", vi: "Tôi bị tiêu chảy." },
+  { tag: 'emergency', en: "I'm allergic to seafood.", vi: "Tôi bị dị ứng hải sản." },
+  { tag: 'emergency', en: "I need some medicine for a cold.", vi: "Tôi cần thuốc cảm." },
+  { tag: 'emergency', en: "I cut my finger.", vi: "Tôi bị đứt tay." },
+  { tag: 'emergency', en: "I lost my phone.", vi: "Tôi bị mất điện thoại." },
+  { tag: 'emergency', en: "I left my bag in the taxi.", vi: "Tôi để quên túi trên taxi." },
+  { tag: 'emergency', en: "Where is the Vietnamese embassy?", vi: "Đại sứ quán Việt Nam ở đâu?" },
+  { tag: 'emergency', en: "Please help me.", vi: "Làm ơn giúp tôi với." },
+  { tag: 'phone', en: "Where can I charge my phone?", vi: "Tôi có thể sạc điện thoại ở đâu?" },
+  { tag: 'phone', en: "My phone is almost out of battery.", vi: "Điện thoại tôi sắp hết pin." },
+  { tag: 'phone', en: "Do you have a phone charger?", vi: "Bạn có cục sạc điện thoại không?" },
+  { tag: 'phone', en: "Is there free Wi-Fi here?", vi: "Ở đây có Wi-Fi miễn phí không?" },
+  { tag: 'phone', en: "The Wi-Fi doesn't work.", vi: "Wi-Fi không vào được." },
+  { tag: 'phone', en: "Can I use your phone?", vi: "Tôi mượn điện thoại của bạn được không?" },
+  { tag: 'directions', en: "Can I walk there?", vi: "Tôi đi bộ tới đó được không?" },
+  { tag: 'transport', en: "Please stop here.", vi: "Làm ơn dừng ở đây." },
+  { tag: 'transport', en: "Please turn on the meter.", vi: "Làm ơn bật đồng hồ tính tiền." },
+  { tag: 'transport', en: "Does this bus go to the airport?", vi: "Xe buýt này có đi sân bay không?" },
+  { tag: 'restaurant', en: "I'm vegetarian.", vi: "Tôi ăn chay." },
+  { tag: 'restaurant', en: "Not spicy, please.", vi: "Làm ơn đừng cho cay." },
+  { tag: 'restaurant', en: "No ice, please.", vi: "Làm ơn không cho đá." },
+  { tag: 'restaurant', en: "Can I have some water, please?", vi: "Cho tôi xin ít nước." },
+  { tag: 'restaurant', en: "Can I get this to go?", vi: "Cho tôi mang món này về." },
+  { tag: 'money', en: "Where is the nearest ATM?", vi: "Cây ATM gần nhất ở đâu?" },
+  { tag: 'money', en: "Can I pay in cash?", vi: "Tôi trả tiền mặt được không?" },
+  { tag: 'money', en: "I think there's a mistake on the bill.", vi: "Tôi nghĩ hóa đơn bị tính nhầm." },
+  { tag: 'hotel', en: "Can I check in early?", vi: "Tôi nhận phòng sớm được không?" },
+  { tag: 'hotel', en: "I locked myself out of my room.", vi: "Tôi bị khóa ngoài phòng (quên chìa)." },
+  { tag: 'hotel', en: "The room is too noisy.", vi: "Phòng ồn quá." },
+  { tag: 'airport', en: "My luggage is lost.", vi: "Hành lý của tôi bị thất lạc." },
+  { tag: 'airport', en: "I missed my flight.", vi: "Tôi bị lỡ chuyến bay." },
+  { tag: 'airport', en: "Where is the transfer desk?", vi: "Quầy nối chuyến ở đâu?" },
+  { tag: 'sightseeing', en: "What time does it open?", vi: "Mấy giờ chỗ này mở cửa?" },
+  { tag: 'clarify', en: "Can you write it down, please?", vi: "Bạn viết ra giúp tôi được không?" },
+  { tag: 'clarify', en: "I don't speak English very well.", vi: "Tôi nói tiếng Anh không giỏi lắm." },
+  { tag: 'clarify', en: "Wait a moment, please.", vi: "Làm ơn đợi một chút." },
+  { tag: 'smalltalk', en: "Thank you so much for your help.", vi: "Cảm ơn bạn rất nhiều vì đã giúp tôi." }
+];

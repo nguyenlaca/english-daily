@@ -6,11 +6,17 @@
   <title>English Daily – Học tiếng Anh mỗi ngày</title>
   <meta name="description" content="Học tiếng Anh mỗi ngày: nghe, nói, đọc, viết theo chủ đề, ưu tiên tiếng Anh du lịch.">
   <meta name="theme-color" content="#8b5a2b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="English Daily">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌏</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
   <header class="topbar">
@@ -18,6 +24,7 @@
     <div class="stats">
       <span class="stat" title="Chuỗi ngày học liên tiếp">🔥 <b id="streak">0</b></span>
       <span class="stat" title="Tổng điểm kinh nghiệm">⭐ <b id="xp">0</b></span>
+      <a class="icon-btn" href="#/phrasebook" title="Sổ tay du lịch – tra câu nhanh" aria-label="Sổ tay du lịch">🔎</a>
       <button class="icon-btn sync-badge" id="syncBadge" title="Đồng bộ tài khoản" aria-label="Đồng bộ tài khoản" hidden>☁️</button>
       <button class="icon-btn" id="openSettings" title="Cài đặt" aria-label="Cài đặt">⚙️</button>
     </div>
@@ -53,6 +60,12 @@
             <option value="50">50 XP – Vừa phải (~15 phút)</option>
             <option value="100">100 XP – Chăm chỉ (~30 phút)</option>
           </select>
+        </section>
+
+        <section class="set-card">
+          <h3>📲 Cài lên màn hình chính & dùng không cần mạng</h3>
+          <p class="small install-info" id="installInfo"></p>
+          <button type="button" class="btn primary small" id="installBtn" hidden>📲 Cài English Daily</button>
         </section>
 
         <div class="backup-box sync-box" id="syncBox" hidden>
@@ -92,9 +105,9 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="js/data.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
-  <script src="js/firebase-config.js?v=10"></script>
-  <script type="module" src="js/sync.js?v=10"></script>
+  <script src="js/data.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
+  <script src="js/firebase-config.js?v=11"></script>
+  <script type="module" src="js/sync.js?v=11"></script>
 </body>
 </html>
