@@ -5,7 +5,7 @@
   const TOPICS = window.TOPICS || [];
   const byId = Object.fromEntries(TOPICS.map(t => [t.id, t]));
   // Lộ trình gợi ý cho người học lại từ đầu
-  const PATH = ['greetings', 'numbers', 'daily', 'airport', 'hotel', 'directions', 'transport', 'restaurant', 'shopping', 'sightseeing', 'emergency']
+  const PATH = ['greetings', 'numbers', 'daily', 'clarify', 'airport', 'hotel', 'directions', 'transport', 'restaurant', 'shopping', 'money', 'phone', 'sightseeing', 'smalltalk', 'weather', 'emergency']
     .filter(id => byId[id]);
   const SKILLS = [
     { id: 'vocab', icon: '📚', name: 'Từ vựng', short: 'Từ' },
@@ -212,6 +212,7 @@
     const h = location.hash.replace(/^#\/?/, '').split('/');
     if (h[0] === 'topic' && byId[h[1]]) renderTopic(byId[h[1]], h[2] || 'vocab');
     else if (h[0] === 'review') renderReview();
+    else if (h[0] === 'alphabet') renderAlphabet();
     else renderHome();
     window.scrollTo(0, 0);
   }
@@ -274,7 +275,10 @@
     <div class="grid">${TOPICS.filter(t => t.group === 'travel').map(topicCard).join('')}</div>
 
     <h2 class="section-title">🌱 Nền tảng – bắt đầu lại từ đầu</h2>
-    <div class="grid">${TOPICS.filter(t => t.group === 'basic').map(topicCard).join('')}</div>
+    <div class="grid">
+      <a class="topic-card basic" href="#/alphabet"><div class="ic">🔤</div><div class="t">Bảng chữ cái</div><div class="s">The Alphabet</div>
+        <div class="dots"><span class="dot">A</span><span class="dot">B</span><span class="dot">C</span><span class="dot">…</span></div></a>
+      ${TOPICS.filter(t => t.group === 'basic').map(topicCard).join('')}</div>
 
     <section class="card howto" style="margin-top:22px">
       <h3>🧭 Cách học mỗi ngày (15 phút)</h3>
@@ -285,7 +289,7 @@
         <li><b>📖 Đọc</b> – đọc bài ngắn, chạm vào từ để nghe, trả lời câu hỏi.</li>
         <li><b>✍️ Viết</b> – dịch câu, sắp xếp câu và viết nhật ký ngắn.</li>
       </ol>
-      <p class="muted small">Mới học lại? Đi theo thứ tự: Chào hỏi → Số & giờ → Sinh hoạt → rồi tới các chủ đề du lịch. Nút “Học tiếp” sẽ tự gợi ý cho bạn.</p>
+      <p class="muted small">Mới học lại? Đi theo thứ tự: Bảng chữ cái → Chào hỏi → Số & giờ → Sinh hoạt → rồi tới các chủ đề du lịch. Nút “Học tiếp” sẽ tự gợi ý cho bạn.</p>
       <p class="muted small">💾 Sao lưu / khôi phục tiến độ: bấm ⚙️ ở góc trên bên phải.</p>
     </section>`;
     const bn = $('#bkNow');
@@ -808,6 +812,146 @@
       if (pct >= 0.5) addXP(10, '⚡ Ôn tập xong!');
       after.innerHTML = '<a class="btn primary" href="#/">🏠 Trang chủ</a>';
     }, '⚡ Ôn tập');
+  }
+
+  // ---------------- 🔤 Bảng chữ cái ----------------
+  const ABC = (window.ALPHABET || []).map(([L, ipa, word, icon, vi]) => ({ L, ipa, word, icon, vi }));
+  // Đọc tên chữ cái: riêng "A" viết thành "ay" để máy không đọc nhầm thành mạo từ "a"
+  const letterSay = L => (L === 'A' ? 'ay' : L);
+  const spellSay = word => word.toUpperCase().replace(/[^A-Z]/g, '').split('').map(letterSay).join(', ');
+  // Những nhóm chữ người Việt hay nhầm khi nghe
+  const ABC_CONFUSE = [['A', 'E', 'I'], ['E', 'I', 'Y'], ['G', 'J'], ['B', 'P', 'V'], ['K', 'Q', 'C'], ['M', 'N'], ['S', 'X', 'F'], ['R', 'A', 'O'], ['U', 'W', 'Q'], ['T', 'D', 'Z']];
+  const SPELL_WORDS = [['bus', 'xe buýt'], ['map', 'bản đồ'], ['taxi', 'xe taxi'], ['hotel', 'khách sạn'], ['bag', 'cái túi'], ['key', 'chìa khóa'], ['tea', 'trà'], ['cup', 'cái cốc'], ['zoo', 'sở thú'], ['beach', 'bãi biển'], ['menu', 'thực đơn'], ['gate', 'cổng'], ['visa', 'thị thực'], ['jacket', 'áo khoác'], ['wifi', 'Wi-Fi']];
+
+  function renderAlphabet() {
+    app.innerHTML = `
+      <a class="back" href="#/">← Trang chủ</a>
+      <div class="topic-title"><span class="big-icon">🔤</span><div><h1>Bảng chữ cái</h1><div class="muted">The English Alphabet · 26 chữ cái</div></div></div>
+      <div class="seg" id="abcSeg"><button class="seg-btn active" data-m="learn">📖 Học</button><button class="seg-btn" data-m="spell">🗣️ Đánh vần</button><button class="seg-btn" data-m="quiz">🎧 Nghe</button></div>
+      <div id="abcBox"></div>`;
+    const box = $('#abcBox');
+    const modes = { learn: abcLearn, spell: abcSpell, quiz: abcQuiz };
+    $$('#abcSeg .seg-btn').forEach(b => b.onclick = () => {
+      stopAll();
+      $$('#abcSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+      modes[b.dataset.m](box);
+    });
+    abcLearn(box);
+  }
+
+  function abcLearn(box) {
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-head"><h3>📖 Chạm vào chữ để nghe</h3><button class="btn small" id="abcAll">▶️ Nghe cả bảng</button></div>
+        <p class="muted small">Mỗi chữ có tên đọc (phiên âm) và một từ ví dụ. Chạm lần nữa để nghe lại.</p>
+        <div class="abc-grid">${ABC.map((a, k) => `
+          <button class="abc-tile" data-k="${k}" title="${esc(a.word)} – ${esc(a.vi)}">
+            <span class="abc-L">${a.L}<small>${a.L.toLowerCase()}</small></span>
+            <span class="abc-ipa">${esc(a.ipa)}</span>
+            <span class="abc-ex">${a.icon} ${esc(a.word)}</span>
+          </button>`).join('')}</div>
+      </div>
+      <div class="card">
+        <h3>⚠️ Những chữ người Việt hay đọc nhầm</h3>
+        <table class="vlist">
+          <tr><td><b>A · E · I</b></td><td>A đọc <b>/eɪ/</b> (“ây”), E đọc <b>/iː/</b> (“i”), I đọc <b>/aɪ/</b> (“ai”) – khác hẳn tiếng Việt.</td><td style="text-align:right"><button class="mini" data-say="${spellSay('AEI')}">🔊</button></td></tr>
+          <tr><td><b>G · J</b></td><td>G là <b>/dʒiː/</b> (“chi”), J là <b>/dʒeɪ/</b> (“chây”).</td><td style="text-align:right"><button class="mini" data-say="${spellSay('GJ')}">🔊</button></td></tr>
+          <tr><td><b>H</b></td><td>Đọc <b>/eɪtʃ/</b> (“ây-ch”), không phải “hát”.</td><td style="text-align:right"><button class="mini" data-say="H">🔊</button></td></tr>
+          <tr><td><b>R</b></td><td>Đọc <b>/ɑːr/</b> (“a-r”), không phải “rờ”.</td><td style="text-align:right"><button class="mini" data-say="R">🔊</button></td></tr>
+          <tr><td><b>W</b></td><td>Đọc <b>/ˈdʌbəl juː/</b> (“đáp-bồ-diu”).</td><td style="text-align:right"><button class="mini" data-say="W">🔊</button></td></tr>
+          <tr><td><b>Y · Z</b></td><td>Y là <b>/waɪ/</b> (“oai”); Z giọng Mỹ là <b>/ziː/</b> (“zi”).</td><td style="text-align:right"><button class="mini" data-say="${spellSay('YZ')}">🔊</button></td></tr>
+        </table>
+        <p class="muted small">💡 Khi đánh vần qua điện thoại, người bản xứ hay nói “B as in boy”, “D as in dog” để khỏi nhầm.</p>
+      </div>`;
+    const tiles = $$('.abc-tile', box);
+    tiles.forEach(b => b.onclick = async () => {
+      const a = ABC[+b.dataset.k], my = ++runToken;
+      tiles.forEach(x => x.classList.toggle('playing', x === b));
+      await speak(letterSay(a.L));
+      if (my !== runToken) return;
+      await sleep(200);
+      if (my === runToken) await speak(a.word, { keep: true });
+      if (my === runToken) b.classList.remove('playing');
+    });
+    $('#abcAll', box).onclick = async () => {
+      const my = ++runToken;
+      for (let k = 0; k < tiles.length; k++) {
+        if (my !== runToken) return;
+        tiles.forEach(x => x.classList.toggle('playing', x === tiles[k]));
+        tiles[k].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        await speak(letterSay(ABC[k].L), { keep: k > 0 });
+        await sleep(250);
+      }
+      tiles.forEach(x => x.classList.remove('playing'));
+    };
+  }
+
+  function abcSpell(box) {
+    box.innerHTML = `
+      <div class="card">
+        <h3>🗣️ Đánh vần tên của bạn</h3>
+        <p class="muted small">Ở khách sạn, sân bay… bạn hay được hỏi <b>“How do you spell your name?”</b>. Gõ tên hoặc một từ, máy sẽ đánh vần từng chữ cho bạn nghe và đọc theo.</p>
+        <div class="row"><input class="text-in" id="spIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ví dụ: Nguyen Lan" value="Nguyen"></div>
+        <div class="row"><button class="btn primary" id="spGo">🔊 Đánh vần</button><button class="btn" id="spSlow">🐢 Chậm</button></div>
+        <div class="chips" id="spOut"></div>
+        <div class="q-text small" id="spLine"></div>
+      </div>
+      <div class="card">
+        <h3>💬 Mẫu câu hay dùng</h3>
+        <table class="vlist">${[
+          ['How do you spell your name?', 'Tên bạn đánh vần thế nào?'],
+          ["It's N-G-U-Y-E-N.", 'Là N-G-U-Y-E-N.'],
+          ['Could you spell that, please?', 'Bạn đánh vần giúp tôi được không?'],
+          ['Is that B as in boy?', 'Là B như trong “boy” phải không?'],
+          ['My last name is Nguyen. My first name is Lan.', 'Họ của tôi là Nguyễn. Tên của tôi là Lan.']
+        ].map(([en, vi]) => `<tr><td>${esc(en)}<div class="ipa">${esc(vi)}</div></td><td style="text-align:right"><button class="mini" data-say="${esc(en.replace(/(\b[A-Z](?:-[A-Z])+\b)/g, m => spellSay(m)))}">🔊</button></td></tr>`).join('')}</table>
+      </div>`;
+    const inp = $('#spIn', box), out = $('#spOut', box), line = $('#spLine', box);
+    function show() {
+      let letters = inp.value.toUpperCase().replace(/[ÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴ]/g, 'A').replace(/[ÈÉẸẺẼÊỀẾỆỂỄ]/g, 'E').replace(/[ÌÍỊỈĨ]/g, 'I')
+        .replace(/[ÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠ]/g, 'O').replace(/[ÙÚỤỦŨƯỪỨỰỬỮ]/g, 'U').replace(/[ỲÝỴỶỸ]/g, 'Y').replace(/Đ/g, 'D')
+        .replace(/[^A-Z\s]/g, '').trim();
+      const words = letters.split(/\s+/).filter(Boolean);
+      letters = letters.replace(/\s+/g, '').split('');
+      out.innerHTML = letters.map((L, k) => { const a = ABC.find(x => x.L === L); return `<span class="chip sp-chip" data-k="${k}">${L}<small>${a ? esc(a.ipa) : ''}</small></span>`; }).join('');
+      line.textContent = letters.length ? words.map(w => w.split('').join('-')).join('   ') : 'Hãy gõ tên hoặc một từ (chữ không dấu).';
+      return letters;
+    }
+    async function play(slow) {
+      const letters = show(), my = ++runToken, chips = $$('.sp-chip', out);
+      for (let k = 0; k < letters.length; k++) {
+        if (my !== runToken) return;
+        chips.forEach(c => c.classList.toggle('on', c === chips[k]));
+        await speak(letterSay(letters[k]), { slow, keep: k > 0 });
+        await sleep(slow ? 450 : 200);
+      }
+      chips.forEach(c => c.classList.remove('on'));
+    }
+    inp.oninput = show;
+    inp.onkeydown = e => { if (e.key === 'Enter') play(false); };
+    $('#spGo', box).onclick = () => play(false);
+    $('#spSlow', box).onclick = () => play(true);
+    show();
+  }
+
+  function abcQuiz(box) {
+    box.innerHTML = '<div class="card" id="abcQ"></div>';
+    runQuiz($('#abcQ', box), () => {
+      const letters = ABC.map(a => a.L);
+      const q1 = sample(ABC_CONFUSE, 7).map(group => {
+        const L = sample(group, 1)[0];
+        const others = shuffle([...group.filter(x => x !== L), ...sample(letters.filter(x => !group.includes(x)), 3)]).slice(0, 3);
+        const a = ABC.find(x => x.L === L);
+        return { type: 'mcq', prompt: 'Nghe và chọn chữ cái đúng', audio: letterSay(L), options: shuffle([L, ...others]), correct: L, reveal: `<b>${L}</b> đọc là ${esc(a.ipa)}` };
+      });
+      const q2 = sample(SPELL_WORDS, 3).map(([w, vi]) => ({
+        type: 'type', prompt: 'Nghe đánh vần rồi gõ lại từ', audio: spellSay(w), answers: [w], reveal: `${w.toUpperCase().split('').join('-')} = <b>${esc(w)}</b> (${esc(vi)})`
+      }));
+      return [...q1, ...q2];
+    }, (pct, after) => {
+      if (pct >= 0.6) addXP(10, '🔤 Luyện chữ cái xong!');
+      after.innerHTML = '<a class="btn primary" href="#/">🏠 Trang chủ</a>';
+    }, '🎧 Luyện nghe chữ cái');
   }
 
   // ---------------- Cài đặt ----------------

@@ -217,6 +217,18 @@ h1, h2, h3 { line-height: 1.25; margin: 0 0 .4em; }
 .lv-seg .seg-btn { padding: 8px 4px; line-height: 1.25; }
 .lv-seg .seg-btn .cnt { display: block; font-size: .78rem; font-weight: 500; opacity: .85; }
 .lv-seg .seg-btn.locked { opacity: .55; }
+/* ---------- Bảng chữ cái ---------- */
+.abc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.abc-tile { font: inherit; color: var(--ink); background: var(--bg); border: 2px solid transparent; border-radius: 14px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: transform .12s, border-color .15s; }
+.abc-tile:hover { transform: translateY(-2px); border-color: #dcc3a2; }
+.abc-tile.playing { border-color: var(--accent); background: var(--accent-soft); }
+.abc-L { font-size: 1.7rem; font-weight: 800; color: var(--primary); line-height: 1.1; }
+.abc-L small { font-size: 1.1rem; font-weight: 600; margin-left: 3px; color: var(--muted); }
+.abc-ipa { font-size: .85rem; color: var(--muted); }
+.abc-ex { font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.sp-chip { display: inline-flex; flex-direction: column; align-items: center; min-width: 44px; font-size: 1.3rem; cursor: default; }
+.sp-chip small { font-size: .72rem; font-weight: 500; color: var(--muted); }
+.sp-chip.on { border-color: var(--accent); background: var(--accent-soft); }
 .speak-card { text-align: center; }
 .say-en { font-size: 1.5rem; font-weight: 800; margin: 8px 0 2px; }
 .say-vi { color: var(--muted); }

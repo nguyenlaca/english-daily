@@ -844,5 +844,419 @@ window.TOPICS = [
       { vi: 'Bạn nói chậm hơn được không?', en: ['Can you speak more slowly?', 'Could you speak more slowly?', 'Can you speak slowly?', 'Could you speak slower?', 'Can you speak slower?'] }
     ],
     journal: 'Viết danh sách những thứ cần mang khi đi du lịch nước ngoài và giải thích vì sao.'
+  },
+
+  // ===================== DU LỊCH – CHỦ ĐỀ MỚI =====================
+  {
+    id: 'smalltalk', group: 'travel', icon: '💬', name: 'Trò chuyện với người nước ngoài', en: 'Chatting with Foreigners',
+    vocab: [
+      { en: 'first time', ipa: '/fɜːrst taɪm/', vi: 'lần đầu', level: 1 },
+      { en: 'visit', ipa: '/ˈvɪzɪt/', vi: 'đến thăm', level: 1 },
+      { en: 'stay', ipa: '/steɪ/', vi: 'ở lại', level: 1 },
+      { en: 'trip', ipa: '/trɪp/', vi: 'chuyến đi', level: 1 },
+      { en: 'travel', ipa: '/ˈtrævəl/', vi: 'đi du lịch', level: 1 },
+      { en: 'language', ipa: '/ˈlæŋɡwɪdʒ/', vi: 'ngôn ngữ', level: 1 },
+      { en: 'food', ipa: '/fuːd/', vi: 'đồ ăn', level: 1 },
+      { en: 'like', ipa: '/laɪk/', vi: 'thích', level: 1 },
+      { en: 'beautiful', ipa: '/ˈbjuːtɪfəl/', vi: 'đẹp', level: 1 },
+      { en: 'family', ipa: '/ˈfæməli/', vi: 'gia đình', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'holiday', ipa: '/ˈhɑːlədeɪ/', vi: 'kỳ nghỉ', level: 2 },
+      { en: 'abroad', ipa: '/əˈbrɔːd/', vi: 'ở nước ngoài', level: 2 },
+      { en: 'culture', ipa: '/ˈkʌltʃər/', vi: 'văn hóa', level: 2 },
+      { en: 'local', ipa: '/ˈloʊkəl/', vi: 'người địa phương; thuộc địa phương', level: 2 },
+      { en: 'favorite', ipa: '/ˈfeɪvərɪt/', vi: 'yêu thích nhất', level: 2 },
+      { en: 'recommend', ipa: '/ˌrekəˈmend/', vi: 'gợi ý, giới thiệu', level: 2 },
+      { en: 'experience', ipa: '/ɪkˈspɪriəns/', vi: 'trải nghiệm', level: 2 },
+      { en: 'plan', ipa: '/plæn/', vi: 'kế hoạch', level: 2 },
+      { en: 'enjoy', ipa: '/ɪnˈdʒɔɪ/', vi: 'thích thú, tận hưởng', level: 2 },
+      { en: 'amazing', ipa: '/əˈmeɪzɪŋ/', vi: 'tuyệt vời', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'How long have you been here?', ipa: '/haʊ lɔːŋ hæv juː bɪn hɪr/', vi: 'Bạn đến đây bao lâu rồi?', level: 3 },
+      { en: 'so far', ipa: '/soʊ fɑːr/', vi: 'cho đến giờ', level: 3 },
+      { en: 'have a great time', ipa: '/hæv ə ɡreɪt taɪm/', vi: 'chơi thật vui', level: 3 },
+      { en: 'get used to', ipa: '/ɡet juːst tuː/', vi: 'quen với', level: 3 },
+      { en: 'feel at home', ipa: '/fiːl æt hoʊm/', vi: 'thấy thoải mái như ở nhà', level: 3 },
+      { en: 'on business', ipa: '/ɑːn ˈbɪznəs/', vi: 'đi công tác', level: 3 },
+      { en: 'backpacking', ipa: '/ˈbækpækɪŋ/', vi: 'du lịch bụi', level: 3 },
+      { en: 'Enjoy your stay!', ipa: '/ɪnˈdʒɔɪ jʊr steɪ/', vi: 'Chúc bạn có kỳ nghỉ vui vẻ!', level: 3 },
+      { en: 'Where are you headed?', ipa: '/wer ɑːr juː ˈhedɪd/', vi: 'Bạn định đi đâu tiếp?', level: 3 },
+      { en: 'It was nice talking to you.', ipa: '/ɪt wʌz naɪs ˈtɔːkɪŋ tə juː/', vi: 'Rất vui được nói chuyện với bạn.', level: 3 }
+    ],
+    phrases: [
+      { en: 'Is this your first time in Vietnam?', vi: 'Đây là lần đầu bạn đến Việt Nam à?' },
+      { en: 'How long have you been here?', vi: 'Bạn đến đây bao lâu rồi?' },
+      { en: "I've been here for three days.", vi: 'Tôi đến đây được ba ngày rồi.' },
+      { en: 'How long are you staying?', vi: 'Bạn sẽ ở lại bao lâu?' },
+      { en: 'Are you traveling alone?', vi: 'Bạn đi du lịch một mình à?' },
+      { en: 'What do you think of Vietnamese food?', vi: 'Bạn thấy đồ ăn Việt Nam thế nào?' },
+      { en: 'Where have you been so far?', vi: 'Cho đến giờ bạn đã đi những đâu rồi?' },
+      { en: 'Where are you headed next?', vi: 'Tiếp theo bạn định đi đâu?' },
+      { en: 'Are you here on business or on holiday?', vi: 'Bạn đến đây đi công tác hay đi nghỉ?' },
+      { en: 'It was nice talking to you. Enjoy your stay!', vi: 'Rất vui được nói chuyện với bạn. Chúc bạn chơi vui!' }
+    ],
+    dialogue: [
+      { s: 'You', en: 'Hi! Is this your first time in Vietnam?', vi: 'Chào bạn! Đây là lần đầu bạn đến Việt Nam à?' },
+      { s: 'Emma', en: "Yes, it is. I'm from Canada.", vi: 'Đúng vậy. Mình đến từ Canada.' },
+      { s: 'You', en: 'How long have you been here?', vi: 'Bạn đến đây bao lâu rồi?' },
+      { s: 'Emma', en: 'About a week. I arrived in Hanoi last Monday.', vi: 'Khoảng một tuần. Mình đến Hà Nội hôm thứ Hai tuần trước.' },
+      { s: 'You', en: 'What do you think of Vietnamese food?', vi: 'Bạn thấy đồ ăn Việt Nam thế nào?' },
+      { s: 'Emma', en: 'I love it! Pho is my favorite.', vi: 'Mình rất thích! Phở là món mình thích nhất.' },
+      { s: 'You', en: 'Where are you headed next?', vi: 'Tiếp theo bạn định đi đâu?' },
+      { s: 'Emma', en: 'Hoi An, and then Ho Chi Minh City.', vi: 'Hội An, rồi sau đó là TP. Hồ Chí Minh.' },
+      { s: 'You', en: 'Sounds great! Enjoy your stay!', vi: 'Nghe tuyệt quá! Chúc bạn chơi vui nhé!' }
+    ],
+    reading: {
+      title: 'Meeting Emma',
+      text: 'Last weekend, I met a tourist at a coffee shop in Hanoi. Her name was Emma, and she was from Canada. It was her first time in Vietnam. She had been here for a week, and she was traveling alone. She told me she loved the street food, especially pho and banh mi. We talked for an hour about culture, food and travel. Before she left, we took a photo together and promised to keep in touch.',
+      vi: 'Cuối tuần trước, tôi gặp một du khách ở một quán cà phê tại Hà Nội. Cô ấy tên là Emma, đến từ Canada. Đó là lần đầu cô ấy đến Việt Nam. Cô ấy đã ở đây được một tuần và đi du lịch một mình. Cô ấy kể rằng mình rất thích đồ ăn đường phố, nhất là phở và bánh mì. Chúng tôi nói chuyện cả tiếng đồng hồ về văn hóa, ẩm thực và du lịch. Trước khi đi, chúng tôi chụp ảnh chung và hứa sẽ giữ liên lạc.',
+      questions: [
+        { q: 'Where did the writer meet Emma?', options: ['At a hotel', 'At a coffee shop', 'At the airport'], a: 1 },
+        { q: 'How long had Emma been in Vietnam?', options: ['A day', 'A week', 'A month'], a: 1 },
+        { q: 'What did they promise?', options: ['To keep in touch', 'To travel together', 'To cook pho'], a: 0 }
+      ]
+    },
+    writing: [
+      { vi: 'Bạn đến đây bao lâu rồi?', en: ['How long have you been here?'] },
+      { vi: 'Đây là lần đầu bạn đến Việt Nam à?', en: ['Is this your first time in Vietnam?', 'Is it your first time in Vietnam?'] },
+      { vi: 'Bạn sẽ ở lại bao lâu?', en: ['How long are you staying?', 'How long will you stay?', 'How long are you staying here?', 'How long will you stay here?'] },
+      { vi: 'Chúc bạn có kỳ nghỉ vui vẻ!', en: ['Enjoy your stay!', 'Have a nice trip!', 'Have a great trip!', 'Have a nice holiday!', 'Enjoy your trip!'] }
+    ],
+    journal: 'Viết 3–5 câu hỏi bạn muốn hỏi một du khách nước ngoài, rồi tự trả lời như thể bạn là họ.'
+  },
+  {
+    id: 'clarify', group: 'travel', icon: '🙋', name: 'Khi không hiểu – Nhờ nói lại', en: "When You Don't Understand",
+    vocab: [
+      { en: 'understand', ipa: '/ˌʌndərˈstænd/', vi: 'hiểu', level: 1 },
+      { en: 'repeat', ipa: '/rɪˈpiːt/', vi: 'nhắc lại', level: 1 },
+      { en: 'slowly', ipa: '/ˈsloʊli/', vi: 'chậm rãi', level: 1 },
+      { en: 'again', ipa: '/əˈɡen/', vi: 'lại, lần nữa', level: 1 },
+      { en: 'word', ipa: '/wɜːrd/', vi: 'từ', level: 1 },
+      { en: 'mean', ipa: '/miːn/', vi: 'có nghĩa là', level: 1 },
+      { en: 'speak', ipa: '/spiːk/', vi: 'nói', level: 1 },
+      { en: 'English', ipa: '/ˈɪŋɡlɪʃ/', vi: 'tiếng Anh', level: 1 },
+      { en: 'a little', ipa: '/ə ˈlɪtəl/', vi: 'một chút', level: 1 },
+      { en: 'pardon', ipa: '/ˈpɑːrdən/', vi: 'xin lỗi, gì cơ? (nhờ nhắc lại)', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'spell', ipa: '/spel/', vi: 'đánh vần', level: 2 },
+      { en: 'write down', ipa: '/raɪt daʊn/', vi: 'ghi ra, viết ra', level: 2 },
+      { en: 'loud', ipa: '/laʊd/', vi: 'to (âm thanh)', level: 2 },
+      { en: 'quiet', ipa: '/ˈkwaɪət/', vi: 'nhỏ, yên lặng', level: 2 },
+      { en: 'sure', ipa: '/ʃʊr/', vi: 'chắc chắn', level: 2 },
+      { en: 'question', ipa: '/ˈkwestʃən/', vi: 'câu hỏi', level: 2 },
+      { en: 'answer', ipa: '/ˈænsər/', vi: 'câu trả lời', level: 2 },
+      { en: 'example', ipa: '/ɪɡˈzæmpəl/', vi: 'ví dụ', level: 2 },
+      { en: 'translate', ipa: '/trænzˈleɪt/', vi: 'dịch', level: 2 },
+      { en: 'explain', ipa: '/ɪkˈspleɪn/', vi: 'giải thích', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'Could you say that again?', ipa: '/kʊd juː seɪ ðæt əˈɡen/', vi: 'Bạn nói lại lần nữa được không?', level: 3 },
+      { en: "I didn't catch that.", ipa: '/aɪ ˈdɪdənt kætʃ ðæt/', vi: 'Tôi nghe không kịp.', level: 3 },
+      { en: 'What do you mean?', ipa: '/wʌt duː juː miːn/', vi: 'Ý bạn là sao?', level: 3 },
+      { en: 'Do you mean…?', ipa: '/duː juː miːn/', vi: 'Ý bạn là…?', level: 3 },
+      { en: 'translation app', ipa: '/trænzˈleɪʃən æp/', vi: 'ứng dụng dịch', level: 3 },
+      { en: 'point to', ipa: '/pɔɪnt tuː/', vi: 'chỉ vào', level: 3 },
+      { en: 'in other words', ipa: '/ɪn ˈʌðər wɜːrdz/', vi: 'nói cách khác', level: 3 },
+      { en: 'make sense', ipa: '/meɪk sens/', vi: 'hợp lý, dễ hiểu', level: 3 },
+      { en: 'figure out', ipa: '/ˈfɪɡjər aʊt/', vi: 'hiểu ra, tìm ra', level: 3 },
+      { en: 'body language', ipa: '/ˈbɑːdi ˌlæŋɡwɪdʒ/', vi: 'ngôn ngữ cơ thể', level: 3 }
+    ],
+    phrases: [
+      { en: "Sorry, I don't understand.", vi: 'Xin lỗi, tôi không hiểu.' },
+      { en: 'Could you speak a little more slowly?', vi: 'Bạn nói chậm hơn một chút được không?' },
+      { en: 'Could you say that again, please?', vi: 'Bạn nói lại lần nữa được không?' },
+      { en: "Sorry, I didn't catch that.", vi: 'Xin lỗi, tôi nghe không kịp.' },
+      { en: 'What does this word mean?', vi: 'Từ này nghĩa là gì?' },
+      { en: 'How do you spell that?', vi: 'Từ đó đánh vần thế nào?' },
+      { en: 'Could you write it down for me?', vi: 'Bạn viết ra giúp tôi được không?' },
+      { en: 'My English is not very good.', vi: 'Tiếng Anh của tôi không giỏi lắm.' },
+      { en: 'Do you mean the train station?', vi: 'Ý bạn là nhà ga tàu hỏa à?' },
+      { en: 'Can you show me on your phone?', vi: 'Bạn chỉ cho tôi trên điện thoại được không?' }
+    ],
+    dialogue: [
+      { s: 'Mark', en: 'The airport bus leaves from Gate B at six fifteen.', vi: 'Xe buýt ra sân bay chạy từ cổng B lúc sáu giờ mười lăm.' },
+      { s: 'You', en: "Sorry, I didn't catch that. Could you speak more slowly?", vi: 'Xin lỗi, tôi nghe không kịp. Bạn nói chậm hơn được không?' },
+      { s: 'Mark', en: 'Of course. The bus leaves at six fifteen.', vi: 'Tất nhiên rồi. Xe buýt chạy lúc sáu giờ mười lăm.' },
+      { s: 'You', en: 'Six fifteen. And where does it leave from?', vi: 'Sáu giờ mười lăm. Thế xe chạy từ đâu?' },
+      { s: 'Mark', en: 'From Gate B.', vi: 'Từ cổng B.' },
+      { s: 'You', en: 'Sorry, was that B or D?', vi: 'Xin lỗi, là B hay D vậy?' },
+      { s: 'Mark', en: 'B, as in boy. Let me write it down for you.', vi: 'B, như trong chữ “boy”. Để tôi viết ra cho bạn.' },
+      { s: 'You', en: 'Thank you so much!', vi: 'Cảm ơn bạn rất nhiều!' }
+    ],
+    reading: {
+      title: "Don't be afraid to ask",
+      text: "When you travel abroad, you will not understand everything. That is normal. Native speakers often talk fast, so don't be shy. Just say: \"Sorry, could you speak more slowly?\" or \"Could you say that again?\" Most people are happy to help. If you still don't understand, ask them to write it down, or use a translation app on your phone. Smiling and body language also help a lot. Remember, every conversation makes your English better.",
+      vi: 'Khi đi du lịch nước ngoài, bạn sẽ không hiểu hết mọi thứ. Điều đó là bình thường. Người bản xứ thường nói nhanh, nên đừng ngại. Cứ nói: “Xin lỗi, bạn nói chậm hơn được không?” hoặc “Bạn nói lại được không?” Hầu hết mọi người đều sẵn lòng giúp. Nếu vẫn chưa hiểu, hãy nhờ họ viết ra, hoặc dùng ứng dụng dịch trên điện thoại. Mỉm cười và ngôn ngữ cơ thể cũng giúp ích rất nhiều. Hãy nhớ, mỗi cuộc trò chuyện đều giúp tiếng Anh của bạn tốt hơn.',
+      questions: [
+        { q: 'What should you do when people talk fast?', options: ['Walk away', 'Ask them to speak more slowly', 'Stop talking'], a: 1 },
+        { q: "What can help if you still don't understand?", options: ['A translation app', 'A map', 'A taxi'], a: 0 },
+        { q: 'What makes your English better?', options: ['Watching TV', 'Every conversation', 'Sleeping more'], a: 1 }
+      ]
+    },
+    writing: [
+      { vi: 'Xin lỗi, tôi không hiểu.', en: ["Sorry, I don't understand.", "I'm sorry, I don't understand.", 'Sorry, I do not understand.'] },
+      { vi: 'Bạn nói lại lần nữa được không?', en: ['Could you say that again?', 'Can you say that again?', 'Could you repeat that?', 'Can you repeat that?', 'Could you say it again?', 'Can you say it again?'] },
+      { vi: 'Từ này nghĩa là gì?', en: ['What does this word mean?', 'What is the meaning of this word?'] },
+      { vi: 'Từ đó đánh vần thế nào?', en: ['How do you spell that?', 'How do you spell it?', 'How do you spell that word?'] }
+    ],
+    journal: 'Kể lại một lần bạn không hiểu người nước ngoài nói gì. Lúc đó bạn đã làm gì? Lần sau bạn sẽ nói câu nào?'
+  },
+  {
+    id: 'money', group: 'travel', icon: '💱', name: 'Đổi tiền & Thanh toán', en: 'Money & Payments',
+    vocab: [
+      { en: 'money', ipa: '/ˈmʌni/', vi: 'tiền', level: 1 },
+      { en: 'dollar', ipa: '/ˈdɑːlər/', vi: 'đô la', level: 1 },
+      { en: 'pay', ipa: '/peɪ/', vi: 'trả tiền', level: 1 },
+      { en: 'card', ipa: '/kɑːrd/', vi: 'thẻ', level: 1 },
+      { en: 'coin', ipa: '/kɔɪn/', vi: 'đồng xu', level: 1 },
+      { en: 'bank', ipa: '/bæŋk/', vi: 'ngân hàng', level: 1 },
+      { en: 'ATM', ipa: '/ˌeɪ tiː ˈem/', vi: 'cây rút tiền (ATM)', level: 1 },
+      { en: 'cost', ipa: '/kɔːst/', vi: 'có giá, tốn', level: 1 },
+      { en: 'total', ipa: '/ˈtoʊtəl/', vi: 'tổng cộng', level: 1 },
+      { en: 'fee', ipa: '/fiː/', vi: 'phí', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'exchange rate', ipa: '/ɪksˈtʃeɪndʒ reɪt/', vi: 'tỷ giá', level: 2 },
+      { en: 'currency', ipa: '/ˈkɜːrənsi/', vi: 'tiền tệ', level: 2 },
+      { en: 'withdraw', ipa: '/wɪðˈdrɔː/', vi: 'rút (tiền)', level: 2 },
+      { en: 'PIN', ipa: '/pɪn/', vi: 'mã PIN', level: 2 },
+      { en: 'banknote', ipa: '/ˈbæŋknoʊt/', vi: 'tiền giấy', level: 2 },
+      { en: 'account', ipa: '/əˈkaʊnt/', vi: 'tài khoản', level: 2 },
+      { en: 'transfer', ipa: '/trænsˈfɜːr/', vi: 'chuyển khoản', level: 2 },
+      { en: 'QR code', ipa: '/ˌkjuː ˈɑːr koʊd/', vi: 'mã QR', level: 2 },
+      { en: 'commission', ipa: '/kəˈmɪʃən/', vi: 'phí hoa hồng, phí dịch vụ', level: 2 },
+      { en: 'budget', ipa: '/ˈbʌdʒɪt/', vi: 'ngân sách', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'exchange money', ipa: '/ɪksˈtʃeɪndʒ ˈmʌni/', vi: 'đổi tiền', level: 3 },
+      { en: 'small change', ipa: '/smɔːl tʃeɪndʒ/', vi: 'tiền lẻ', level: 3 },
+      { en: 'break a bill', ipa: '/breɪk ə bɪl/', vi: 'đổi tờ tiền lớn ra tiền lẻ', level: 3 },
+      { en: 'card declined', ipa: '/kɑːrd dɪˈklaɪnd/', vi: 'thẻ bị từ chối', level: 3 },
+      { en: 'contactless payment', ipa: '/ˈkɑːntæktləs ˈpeɪmənt/', vi: 'thanh toán chạm (không tiếp xúc)', level: 3 },
+      { en: 'overcharge', ipa: '/ˌoʊvərˈtʃɑːrdʒ/', vi: 'tính dư tiền', level: 3 },
+      { en: 'cash only', ipa: '/kæʃ ˈoʊnli/', vi: 'chỉ nhận tiền mặt', level: 3 },
+      { en: 'transaction fee', ipa: '/trænˈzækʃən fiː/', vi: 'phí giao dịch', level: 3 },
+      { en: 'spend money on', ipa: '/spend ˈmʌni ɑːn/', vi: 'tiêu tiền vào', level: 3 },
+      { en: 'save money', ipa: '/seɪv ˈmʌni/', vi: 'tiết kiệm tiền', level: 3 }
+    ],
+    phrases: [
+      { en: 'Where can I exchange money?', vi: 'Tôi có thể đổi tiền ở đâu?' },
+      { en: "What's the exchange rate today?", vi: 'Tỷ giá hôm nay là bao nhiêu?' },
+      { en: 'Is there an ATM near here?', vi: 'Gần đây có cây ATM không?' },
+      { en: "I'd like to change two hundred dollars.", vi: 'Tôi muốn đổi hai trăm đô.' },
+      { en: 'Do you take cards?', vi: 'Ở đây có nhận thẻ không?' },
+      { en: 'Can I pay by QR code?', vi: 'Tôi trả bằng mã QR được không?' },
+      { en: 'Sorry, my card was declined.', vi: 'Xin lỗi, thẻ của tôi bị từ chối.' },
+      { en: 'Do you have small change?', vi: 'Bạn có tiền lẻ không?' },
+      { en: 'I think you overcharged me.', vi: 'Tôi nghĩ bạn tính dư tiền của tôi.' },
+      { en: 'Is there a fee?', vi: 'Có mất phí không?' }
+    ],
+    dialogue: [
+      { s: 'You', en: "Hi, I'd like to change some US dollars.", vi: 'Chào bạn, tôi muốn đổi một ít đô la Mỹ.' },
+      { s: 'Clerk', en: 'Sure. How much would you like to change?', vi: 'Vâng. Anh/chị muốn đổi bao nhiêu?' },
+      { s: 'You', en: "Two hundred dollars. What's the exchange rate today?", vi: 'Hai trăm đô. Tỷ giá hôm nay là bao nhiêu?' },
+      { s: 'Clerk', en: "It's twenty-five thousand dong to one dollar.", vi: 'Một đô đổi được hai mươi lăm nghìn đồng.' },
+      { s: 'You', en: 'Is there a fee?', vi: 'Có mất phí không?' },
+      { s: 'Clerk', en: "No, there's no fee. Can I see your passport, please?", vi: 'Không mất phí. Cho tôi xem hộ chiếu được không?' },
+      { s: 'You', en: 'Here you are. Could I have some small change, too?', vi: 'Đây ạ. Cho tôi xin thêm ít tiền lẻ được không?' },
+      { s: 'Clerk', en: "Of course. Here's your money and your receipt.", vi: 'Tất nhiên. Tiền và biên lai của anh/chị đây.' }
+    ],
+    reading: {
+      title: 'Paying in Vietnam',
+      text: 'In Vietnam, the currency is the dong. Many visitors are surprised by the big numbers on the banknotes. A bowl of pho costs about fifty thousand dong. Cash is still very common, especially at markets and street food stalls. However, many shops and cafes now accept cards and QR codes. You can find ATMs in every city, but some charge a fee. It is a good idea to carry small change for taxis and tips.',
+      vi: 'Ở Việt Nam, đơn vị tiền tệ là đồng. Nhiều du khách ngạc nhiên vì những con số lớn trên tờ tiền. Một tô phở giá khoảng năm mươi nghìn đồng. Tiền mặt vẫn rất phổ biến, nhất là ở chợ và quán ăn đường phố. Tuy nhiên, giờ nhiều cửa hàng và quán cà phê đã nhận thẻ và mã QR. Ở thành phố nào cũng có cây ATM, nhưng một số cây có thu phí. Nên mang theo tiền lẻ để trả taxi và tiền boa.',
+      questions: [
+        { q: 'What is the currency of Vietnam?', options: ['The dollar', 'The dong', 'The baht'], a: 1 },
+        { q: 'Where is cash very common?', options: ['At markets and street food stalls', 'At banks', 'At hotels'], a: 0 },
+        { q: 'Why should you carry small change?', options: ['For taxis and tips', 'For the ATM', 'For the passport'], a: 0 }
+      ]
+    },
+    writing: [
+      { vi: 'Tôi có thể đổi tiền ở đâu?', en: ['Where can I exchange money?', 'Where can I change money?'] },
+      { vi: 'Gần đây có cây ATM không?', en: ['Is there an ATM near here?', 'Is there an ATM nearby?', 'Is there an ATM around here?'] },
+      { vi: 'Ở đây có nhận thẻ không?', en: ['Do you take cards?', 'Do you accept cards?', 'Can I pay by card?', 'Do you take card?'] },
+      { vi: 'Tỷ giá hôm nay là bao nhiêu?', en: ["What's the exchange rate today?", "What's today's exchange rate?"] }
+    ],
+    journal: 'Lên ngân sách cho một chuyến du lịch 3 ngày: bạn sẽ tiêu bao nhiêu tiền cho khách sạn, ăn uống và đi lại?'
+  },
+  {
+    id: 'phone', group: 'travel', icon: '📱', name: 'Điện thoại, SIM & Wi-Fi', en: 'Phone, SIM & Wi-Fi',
+    vocab: [
+      { en: 'phone', ipa: '/foʊn/', vi: 'điện thoại', level: 1 },
+      { en: 'call', ipa: '/kɔːl/', vi: 'gọi điện; cuộc gọi', level: 1 },
+      { en: 'message', ipa: '/ˈmesɪdʒ/', vi: 'tin nhắn', level: 1 },
+      { en: 'Wi-Fi', ipa: '/ˈwaɪ faɪ/', vi: 'mạng Wi-Fi', level: 1 },
+      { en: 'password', ipa: '/ˈpæswɜːrd/', vi: 'mật khẩu', level: 1 },
+      { en: 'battery', ipa: '/ˈbætəri/', vi: 'pin', level: 1 },
+      { en: 'charger', ipa: '/ˈtʃɑːrdʒər/', vi: 'cục sạc', level: 1 },
+      { en: 'SIM card', ipa: '/ˈsɪm kɑːrd/', vi: 'thẻ SIM', level: 1 },
+      { en: 'internet', ipa: '/ˈɪntərnet/', vi: 'mạng internet', level: 1 },
+      { en: 'app', ipa: '/æp/', vi: 'ứng dụng', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'data', ipa: '/ˈdeɪtə/', vi: 'dữ liệu di động (3G/4G)', level: 2 },
+      { en: 'signal', ipa: '/ˈsɪɡnəl/', vi: 'sóng (điện thoại)', level: 2 },
+      { en: 'plug', ipa: '/plʌɡ/', vi: 'phích cắm', level: 2 },
+      { en: 'outlet', ipa: '/ˈaʊtlet/', vi: 'ổ điện', level: 2 },
+      { en: 'adapter', ipa: '/əˈdæptər/', vi: 'đầu chuyển (ổ cắm)', level: 2 },
+      { en: 'phone number', ipa: '/ˈfoʊn ˌnʌmbər/', vi: 'số điện thoại', level: 2 },
+      { en: 'email', ipa: '/ˈiːmeɪl/', vi: 'thư điện tử', level: 2 },
+      { en: 'screen', ipa: '/skriːn/', vi: 'màn hình', level: 2 },
+      { en: 'connect', ipa: '/kəˈnekt/', vi: 'kết nối', level: 2 },
+      { en: 'download', ipa: '/ˈdaʊnloʊd/', vi: 'tải xuống', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'top up', ipa: '/tɑːp ʌp/', vi: 'nạp tiền (điện thoại)', level: 3 },
+      { en: 'power bank', ipa: '/ˈpaʊər bæŋk/', vi: 'sạc dự phòng', level: 3 },
+      { en: 'unlimited data', ipa: '/ʌnˈlɪmɪtɪd ˈdeɪtə/', vi: 'dữ liệu không giới hạn', level: 3 },
+      { en: 'call back', ipa: '/kɔːl bæk/', vi: 'gọi lại', level: 3 },
+      { en: 'hang up', ipa: '/hæŋ ʌp/', vi: 'cúp máy', level: 3 },
+      { en: 'pick up the phone', ipa: '/pɪk ʌp ðə foʊn/', vi: 'nghe máy', level: 3 },
+      { en: 'the line is busy', ipa: '/ðə laɪn ɪz ˈbɪzi/', vi: 'máy đang bận', level: 3 },
+      { en: 'dead battery', ipa: '/ded ˈbætəri/', vi: 'hết sạch pin', level: 3 },
+      { en: 'video call', ipa: '/ˈvɪdioʊ kɔːl/', vi: 'cuộc gọi video', level: 3 },
+      { en: 'roaming', ipa: '/ˈroʊmɪŋ/', vi: 'chuyển vùng quốc tế', level: 3 }
+    ],
+    phrases: [
+      { en: 'Where can I buy a SIM card?', vi: 'Tôi mua thẻ SIM ở đâu?' },
+      { en: "I'd like a SIM card with unlimited data.", vi: 'Tôi muốn một thẻ SIM có data không giới hạn.' },
+      { en: 'Can I charge my phone here?', vi: 'Tôi sạc điện thoại ở đây được không?' },
+      { en: 'My phone battery is dead.', vi: 'Điện thoại của tôi hết pin rồi.' },
+      { en: 'Do you have a power bank?', vi: 'Bạn có sạc dự phòng không?' },
+      { en: "The Wi-Fi isn't working.", vi: 'Wi-Fi không vào được.' },
+      { en: 'Can I have your phone number?', vi: 'Cho tôi xin số điện thoại của bạn được không?' },
+      { en: "I'll call you back later.", vi: 'Tôi sẽ gọi lại cho bạn sau.' },
+      { en: "There's no signal here.", vi: 'Ở đây không có sóng.' },
+      { en: 'Do you have an adapter for this plug?', vi: 'Bạn có đầu chuyển cho phích cắm này không?' }
+    ],
+    dialogue: [
+      { s: 'You', en: "Hi, I'd like to buy a SIM card.", vi: 'Chào bạn, tôi muốn mua một thẻ SIM.' },
+      { s: 'Seller', en: 'Sure. Do you need data?', vi: 'Vâng. Anh/chị có cần data không?' },
+      { s: 'You', en: 'Yes, I need data for maps and messages.', vi: 'Có, tôi cần data để xem bản đồ và nhắn tin.' },
+      { s: 'Seller', en: 'This one has unlimited data for thirty days.', vi: 'Gói này có data không giới hạn trong ba mươi ngày.' },
+      { s: 'You', en: 'How much is it?', vi: 'Giá bao nhiêu?' },
+      { s: 'Seller', en: 'Two hundred thousand dong. Can I see your passport?', vi: 'Hai trăm nghìn đồng. Cho tôi xem hộ chiếu nhé?' },
+      { s: 'You', en: 'Here you are. Can you help me set it up?', vi: 'Đây ạ. Bạn cài đặt giúp tôi được không?' },
+      { s: 'Seller', en: 'Of course. Just a minute.', vi: 'Tất nhiên. Chờ một chút nhé.' }
+    ],
+    reading: {
+      title: 'Staying connected',
+      text: 'When I travel, the first thing I do is buy a local SIM card. It is cheap and easy. At the airport, there are many small shops that sell tourist SIM cards. You just need your passport. With mobile data, I can use maps, book taxis and translate signs. Most hotels and cafes also have free Wi-Fi, so I just ask for the password. I always carry a power bank, because my phone battery dies quickly when I use maps all day.',
+      vi: 'Khi đi du lịch, việc đầu tiên tôi làm là mua một thẻ SIM địa phương. Vừa rẻ vừa dễ. Ở sân bay có nhiều quầy nhỏ bán SIM du lịch. Bạn chỉ cần hộ chiếu. Có data di động, tôi có thể dùng bản đồ, đặt taxi và dịch biển hiệu. Hầu hết khách sạn và quán cà phê cũng có Wi-Fi miễn phí, nên tôi chỉ cần hỏi mật khẩu. Tôi luôn mang theo sạc dự phòng, vì điện thoại hết pin rất nhanh khi tôi dùng bản đồ cả ngày.',
+      questions: [
+        { q: 'What do you need to buy a SIM card?', options: ['Your passport', 'A credit card', 'A photo'], a: 0 },
+        { q: 'What does the writer use mobile data for?', options: ['Watching movies', 'Maps, taxis and translation', 'Playing games'], a: 1 },
+        { q: 'Why does the writer carry a power bank?', options: ['The battery dies quickly', 'Hotels have no Wi-Fi', 'It is cheap'], a: 0 }
+      ]
+    },
+    writing: [
+      { vi: 'Tôi mua thẻ SIM ở đâu?', en: ['Where can I buy a SIM card?', 'Where can I buy a SIM?'] },
+      { vi: 'Mật khẩu Wi-Fi là gì?', en: ["What's the Wi-Fi password?", 'What is the Wi-Fi password?'] },
+      { vi: 'Điện thoại của tôi hết pin rồi.', en: ['My phone battery is dead.', 'My phone is dead.', 'My battery is dead.', 'My phone is out of battery.'] },
+      { vi: 'Tôi sẽ gọi lại cho bạn sau.', en: ["I'll call you back later.", "I'll call you later.", "I'll call you back."] }
+    ],
+    journal: 'Bạn dùng điện thoại thế nào khi đi du lịch? Ứng dụng nào hữu ích nhất với bạn và vì sao?'
+  },
+  {
+    id: 'weather', group: 'travel', icon: '⛅', name: 'Thời tiết & Mùa', en: 'Weather & Seasons',
+    vocab: [
+      { en: 'weather', ipa: '/ˈweðər/', vi: 'thời tiết', level: 1 },
+      { en: 'hot', ipa: '/hɑːt/', vi: 'nóng', level: 1 },
+      { en: 'cold', ipa: '/koʊld/', vi: 'lạnh', level: 1 },
+      { en: 'warm', ipa: '/wɔːrm/', vi: 'ấm áp', level: 1 },
+      { en: 'rain', ipa: '/reɪn/', vi: 'mưa; trời mưa', level: 1 },
+      { en: 'sunny', ipa: '/ˈsʌni/', vi: 'có nắng', level: 1 },
+      { en: 'windy', ipa: '/ˈwɪndi/', vi: 'có gió', level: 1 },
+      { en: 'cloudy', ipa: '/ˈklaʊdi/', vi: 'nhiều mây', level: 1 },
+      { en: 'umbrella', ipa: '/ʌmˈbrelə/', vi: 'cái ô', level: 1 },
+      { en: 'season', ipa: '/ˈsiːzən/', vi: 'mùa', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'humid', ipa: '/ˈhjuːmɪd/', vi: 'ẩm, oi', level: 2 },
+      { en: 'storm', ipa: '/stɔːrm/', vi: 'cơn bão, dông', level: 2 },
+      { en: 'temperature', ipa: '/ˈtemprətʃər/', vi: 'nhiệt độ', level: 2 },
+      { en: 'degree', ipa: '/dɪˈɡriː/', vi: 'độ', level: 2 },
+      { en: 'forecast', ipa: '/ˈfɔːrkæst/', vi: 'dự báo', level: 2 },
+      { en: 'raincoat', ipa: '/ˈreɪnkoʊt/', vi: 'áo mưa', level: 2 },
+      { en: 'sunscreen', ipa: '/ˈsʌnskriːn/', vi: 'kem chống nắng', level: 2 },
+      { en: 'summer', ipa: '/ˈsʌmər/', vi: 'mùa hè', level: 2 },
+      { en: 'winter', ipa: '/ˈwɪntər/', vi: 'mùa đông', level: 2 },
+      { en: 'foggy', ipa: '/ˈfɑːɡi/', vi: 'có sương mù', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'rainy season', ipa: '/ˈreɪni ˌsiːzən/', vi: 'mùa mưa', level: 3 },
+      { en: 'dry season', ipa: '/ˈdraɪ ˌsiːzən/', vi: 'mùa khô', level: 3 },
+      { en: 'pouring rain', ipa: '/ˈpɔːrɪŋ reɪn/', vi: 'mưa như trút nước', level: 3 },
+      { en: 'get sunburned', ipa: '/ɡet ˈsʌnbɜːrnd/', vi: 'bị cháy nắng', level: 3 },
+      { en: 'cool down', ipa: '/kuːl daʊn/', vi: 'mát dần, hạ nhiệt', level: 3 },
+      { en: 'heat wave', ipa: '/ˈhiːt weɪv/', vi: 'đợt nắng nóng', level: 3 },
+      { en: 'clear up', ipa: '/klɪr ʌp/', vi: '(trời) tạnh, quang đãng', level: 3 },
+      { en: 'freezing', ipa: '/ˈfriːzɪŋ/', vi: 'lạnh cóng', level: 3 },
+      { en: 'typhoon', ipa: '/taɪˈfuːn/', vi: 'bão nhiệt đới', level: 3 },
+      { en: 'boiling hot', ipa: '/ˈbɔɪlɪŋ hɑːt/', vi: 'nóng như thiêu', level: 3 }
+    ],
+    phrases: [
+      { en: "What's the weather like today?", vi: 'Hôm nay thời tiết thế nào?' },
+      { en: "It's really hot and humid.", vi: 'Trời rất nóng và oi.' },
+      { en: 'Is it going to rain tomorrow?', vi: 'Ngày mai trời có mưa không?' },
+      { en: "What's the best time to visit Sapa?", vi: 'Thời điểm nào đẹp nhất để đi Sa Pa?' },
+      { en: "Don't forget your umbrella.", vi: 'Đừng quên mang ô nhé.' },
+      { en: "It's freezing in the mountains at night.", vi: 'Ban đêm trên núi lạnh cóng.' },
+      { en: 'The boat tour was canceled because of the storm.', vi: 'Tour thuyền bị hủy vì bão.' },
+      { en: 'I hope it clears up this afternoon.', vi: 'Mong là chiều nay trời tạnh.' },
+      { en: "Wear sunscreen, or you'll get sunburned.", vi: 'Bôi kem chống nắng đi, không là bị cháy nắng đấy.' }
+    ],
+    dialogue: [
+      { s: 'You', en: "What's the weather like in Da Lat this week?", vi: 'Tuần này thời tiết Đà Lạt thế nào?' },
+      { s: 'Guide', en: "It's cool and sunny during the day.", vi: 'Ban ngày trời mát và có nắng.' },
+      { s: 'You', en: 'And at night?', vi: 'Còn ban đêm thì sao?' },
+      { s: 'Guide', en: 'It can be quite cold, about twelve degrees. Bring a jacket.', vi: 'Có thể khá lạnh, khoảng mười hai độ. Mang theo áo khoác nhé.' },
+      { s: 'You', en: 'Is it going to rain?', vi: 'Trời có mưa không?' },
+      { s: 'Guide', en: 'The forecast says it might rain on Thursday afternoon.', vi: 'Dự báo nói chiều thứ Năm có thể mưa.' },
+      { s: 'You', en: "OK, I'll take an umbrella too. Thanks!", vi: 'Vậy tôi sẽ mang thêm ô. Cảm ơn bạn!' },
+      { s: 'Guide', en: "You're welcome. Have a great trip!", vi: 'Không có gì. Chúc bạn chuyến đi vui vẻ!' }
+    ],
+    reading: {
+      title: 'When to visit Vietnam',
+      text: 'Vietnam is a long country, so the weather is different in each region. In the north, winter is cool and sometimes cold, while summer is hot and humid. The center has a rainy season from September to December, and there can be typhoons. In the south, it is warm all year, with a dry season from December to April. So, before you pack, always check the forecast for the place you are visiting.',
+      vi: 'Việt Nam là một đất nước trải dài, nên mỗi miền có thời tiết khác nhau. Ở miền Bắc, mùa đông mát và đôi khi lạnh, còn mùa hè thì nóng và oi. Miền Trung có mùa mưa từ tháng Chín đến tháng Mười Hai, và có thể có bão. Ở miền Nam, trời ấm quanh năm, mùa khô từ tháng Mười Hai đến tháng Tư. Vì vậy, trước khi xếp hành lý, hãy luôn xem dự báo thời tiết của nơi bạn sắp đến.',
+      questions: [
+        { q: 'What is summer like in the north?', options: ['Cool and dry', 'Hot and humid', 'Cold and windy'], a: 1 },
+        { q: 'When is the rainy season in the center?', options: ['September to December', 'December to April', 'June to August'], a: 0 },
+        { q: 'What should you do before you pack?', options: ['Buy an umbrella', 'Check the forecast', 'Book a tour'], a: 1 }
+      ]
+    },
+    writing: [
+      { vi: 'Hôm nay thời tiết thế nào?', en: ["What's the weather like today?", "How's the weather today?"] },
+      { vi: 'Ngày mai trời có mưa không?', en: ['Is it going to rain tomorrow?', 'Will it rain tomorrow?'] },
+      { vi: 'Trời rất nóng.', en: ["It's very hot.", "It's really hot.", "It's so hot."] },
+      { vi: 'Đừng quên mang ô nhé.', en: ["Don't forget your umbrella.", "Don't forget to bring an umbrella.", "Don't forget to bring your umbrella.", "Don't forget to take an umbrella."] }
+    ],
+    journal: 'Mô tả thời tiết ở quê bạn theo từng mùa, và khuyên du khách nên đến vào lúc nào.'
   }
+];
+
+/*
+ * Bảng chữ cái: [chữ, phiên âm tên chữ, từ ví dụ, biểu tượng, nghĩa của từ ví dụ]
+ */
+window.ALPHABET = [
+  ['A', '/eɪ/', 'apple', '🍎', 'quả táo'],
+  ['B', '/biː/', 'bus', '🚌', 'xe buýt'],
+  ['C', '/siː/', 'coffee', '☕', 'cà phê'],
+  ['D', '/diː/', 'dog', '🐶', 'con chó'],
+  ['E', '/iː/', 'egg', '🥚', 'quả trứng'],
+  ['F', '/ef/', 'fish', '🐟', 'con cá'],
+  ['G', '/dʒiː/', 'guitar', '🎸', 'đàn ghi-ta'],
+  ['H', '/eɪtʃ/', 'hotel', '🏨', 'khách sạn'],
+  ['I', '/aɪ/', 'ice cream', '🍦', 'kem'],
+  ['J', '/dʒeɪ/', 'juice', '🧃', 'nước ép'],
+  ['K', '/keɪ/', 'key', '🔑', 'chìa khóa'],
+  ['L', '/el/', 'lemon', '🍋', 'quả chanh'],
+  ['M', '/em/', 'map', '🗺️', 'bản đồ'],
+  ['N', '/en/', 'noodles', '🍜', 'mì, bún'],
+  ['O', '/oʊ/', 'orange', '🍊', 'quả cam'],
+  ['P', '/piː/', 'passport', '🛂', 'hộ chiếu'],
+  ['Q', '/kjuː/', 'queen', '👑', 'nữ hoàng'],
+  ['R', '/ɑːr/', 'rice', '🍚', 'cơm, gạo'],
+  ['S', '/es/', 'sun', '☀️', 'mặt trời'],
+  ['T', '/tiː/', 'taxi', '🚕', 'xe taxi'],
+  ['U', '/juː/', 'umbrella', '☂️', 'cái ô'],
+  ['V', '/viː/', 'violin', '🎻', 'đàn vi-ô-lông'],
+  ['W', '/ˈdʌbəl juː/', 'water', '💧', 'nước'],
+  ['X', '/eks/', 'box', '📦', 'cái hộp'],
+  ['Y', '/waɪ/', 'yellow', '💛', 'màu vàng'],
+  ['Z', '/ziː/', 'zoo', '🦁', 'sở thú']
 ];
