@@ -234,7 +234,7 @@ window.GRAMMAR = [
       ['I will goes.', 'I will <b>go</b>.', 'Sau will dùng nguyên mẫu.'],
       ['She wants visit Paris.', 'She wants <b>to</b> visit Paris.', 'want + to + V.']
     ],
-    find: '\\b(will \\w+|want(s)? to \\w+|going to \\w+)',
+    find: '\\b(will \\w+|want(s)? to \\w+|going to (visit|rent|buy|take|travel|go|see|stay|book|rain|eat|study|learn|pack)\\b)',
     quiz: [
       { q: 'Don\'t worry, I ___ you tomorrow.', options: ['call', 'will call', 'calling'], a: 1, why: 'Lời hứa → will + V.' },
       { q: 'She wants ___ a new phone.', options: ['buy', 'to buy', 'buying'], a: 1, why: 'want + to + V.' },
@@ -434,6 +434,51 @@ window.GRAMMAR = [
       { q: 'Tuan bought a bag for ___ mother.', options: ['her', 'his', 'their'], a: 1, why: 'Tuấn là nam → his.' },
       { q: '“Điện thoại của chị tôi” là:', options: ['my sister\'s phone', 'phone my sister', 'my phone sister'], a: 0, why: 'Người + \'s + vật.' },
       { q: 'We love ___ new apartment.', options: ['our', 'us', 'we'], a: 0, why: 'we → our.' }
+    ]
+  },
+  {
+    id: 'adjective', icon: '🎨', title: 'Tính từ đứng trước danh từ (và thứ tự tính từ)', en: 'Adjectives before nouns', level: 1,
+    topics: ['clothes', 'hotel', 'family', 'sightseeing', 'shopping', 'transport', 'home'],
+    use: 'Miêu tả người, đồ vật, nơi chốn: <b>áo khoác xanh</b>, <b>khách sạn nhỏ</b>, <b>chùa cổ đẹp</b>…',
+    forms: [
+      ['Quy tắc vàng', 'Tiếng Việt: danh từ + tính từ (áo <b>xanh</b>) → Tiếng Anh <b>đảo ngược</b>: tính từ + danh từ (a <b>green</b> jacket)'],
+      ['Sau to be', 'S + am/is/are (look, feel…) + <b>tính từ</b>: The jacket <b>is green</b>. You <b>look tired</b>.'],
+      ['Danh từ làm tính từ', 'Từ <b>cuối cùng</b> là “cái gì”, từ đứng trước bổ nghĩa: chicken <b>soup</b> (canh gà), bus <b>stop</b> (trạm xe buýt)'],
+      ['Nhiều tính từ', '<b>O</b>pinion – <b>S</b>ize – <b>A</b>ge – <b>S</b>hape – <b>C</b>olor – <b>O</b>rigin – <b>M</b>aterial – <b>P</b>urpose + danh từ']
+    ],
+    points: [
+      '<b>Mẹo 1 – “Nói ngược”:</b> nghĩ câu tiếng Việt rồi đọc ngược từ cuối lên: “túi <b>nhỏ</b>” → “<b>small</b> bag”; “nhà hàng <b>Ý</b>” → “<b>Italian</b> restaurant”.',
+      '<b>Mẹo 2 – Thần chú thứ tự “Ông Sáu Ăn Súp Cua Ông Mập Phì”</b> (OSASCOMP): <b>Ô</b>ng = Opinion (ý kiến: nice, beautiful) · <b>S</b>áu = Size (cỡ: big, small) · <b>Ă</b>n = Age (tuổi, mới cũ: old, new) · <b>S</b>úp = Shape (hình dáng: round) · <b>C</b>ua = Color (màu: green) · <b>Ô</b>ng = Origin (xuất xứ: Italian, Vietnamese) · <b>M</b>ập = Material (chất liệu: leather, silk) · <b>P</b>hì = Purpose (mục đích: running shoes).',
+      '<b>Mẹo 3 – Tính từ không có số nhiều:</b> green jacket<b>s</b> (không phải greens jackets).',
+      '<b>Mẹo 4 – a hay an theo âm của TÍNH TỪ:</b> an <b>o</b>ld temple, a <b>b</b>ig apple, an <b>e</b>xpensive hotel.',
+      'Thực tế người bản xứ thường chỉ dùng 1–2 tính từ. Hai tính từ cùng loại ý kiến thì thêm dấu phẩy hoặc and: a big, noisy family · The room is clean <b>and</b> quiet.',
+      'Màu đậm/nhạt: <b>dark</b> green (xanh đậm), <b>light</b> blue (xanh nhạt) – dark/light đứng trước màu.'
+    ],
+    examples: [
+      ['I will take a <b>light</b> jacket.', 'Tôi sẽ mang một áo khoác mỏng.'],
+      ['My favorite is a <b>dark green</b> jacket.', 'Tôi thích nhất cái áo khoác xanh đậm.'],
+      ['They stay at a <b>small</b> hotel near the beach.', 'Họ ở một khách sạn nhỏ gần biển.'],
+      ['She visited <b>old</b> temples in Kyoto.', 'Cô ấy thăm các ngôi chùa cổ ở Kyoto.'],
+      ['It is a <b>beautiful old</b> house. (Ý kiến → Tuổi)', 'Đó là một ngôi nhà cổ đẹp.'],
+      ['I bought a <b>small black leather</b> bag. (Cỡ → Màu → Chất liệu)', 'Tôi mua một cái túi da nhỏ màu đen.'],
+      ['We had dinner at a <b>nice Italian</b> restaurant. (Ý kiến → Xuất xứ)', 'Chúng tôi ăn tối ở một nhà hàng Ý ngon.'],
+      ['The hotel is <b>clean</b> and <b>quiet</b>.', 'Khách sạn sạch sẽ và yên tĩnh.']
+    ],
+    mistakes: [
+      ['a jacket green', 'a <b>green jacket</b>', 'Tính từ đứng trước danh từ.'],
+      ['a restaurant Italian', 'an <b>Italian restaurant</b>', 'Xuất xứ cũng là tính từ → đứng trước; “Italian” bắt đầu bằng nguyên âm → an.'],
+      ['two greens shirts', 'two <b>green</b> shirts', 'Tính từ không thêm -s.'],
+      ['a leather black bag', 'a <b>black leather</b> bag', 'Màu (Cua) đứng trước chất liệu (Mập).'],
+      ['soup chicken', '<b>chicken soup</b>', 'Từ chính (soup) đứng cuối.']
+    ],
+    find: "\\b(?:(?:small|big|beautiful|dark|green|light|warm|comfortable|nice|old|fresh|local|famous|cozy|noisy|bigger|limestone|italian|mushroom|chocolate|elephant|one-way|one-day|bullet|street|night|rainy|dry|grilled|part-time|translation|native|mobile|power|tourist|sea|air|delicious|special|bus) )+(?!(?:and|or|but|to|in|at|for|on|with|from|so|because|is|are|was|stop|the)\\b)[a-z]+",
+    quiz: [
+      { q: '“Một chiếc vali lớn” là:', options: ['a suitcase big', 'a big suitcase', 'a bigs suitcase'], a: 1, why: 'Tính từ (big) đứng trước danh từ.' },
+      { q: '“Hai đôi giày mới” là:', options: ['two pairs of new shoes', 'two pairs of shoes new', 'two pairs of news shoes'], a: 0, why: 'new đứng trước shoes và không thêm -s.' },
+      { q: 'Chọn thứ tự đúng:', options: ['a red beautiful dress', 'a beautiful red dress', 'a dress beautiful red'], a: 1, why: 'Ý kiến (Ông) → Màu (Cua).' },
+      { q: 'Chọn thứ tự đúng:', options: ['an old small house', 'a small old house', 'a house small old'], a: 1, why: 'Cỡ (Sáu) → Tuổi (Ăn).' },
+      { q: '“Canh gà” là:', options: ['soup chicken', 'chicken soup', 'chickens soup'], a: 1, why: 'Từ chính (soup) đứng cuối.' },
+      { q: '___ expensive hotel', options: ['a', 'an', 'the an'], a: 1, why: 'expensive bắt đầu bằng âm nguyên âm → an.' }
     ]
   },
   {
