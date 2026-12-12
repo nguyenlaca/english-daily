@@ -446,9 +446,23 @@
         body.innerHTML = `<input class="text-in" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ câu tiếng Anh…">
           <div class="row"><button class="btn primary" id="chk">Kiểm tra</button><button class="btn" id="hintB">💡 Gợi ý</button><span class="hint" id="hintT"></span></div>`;
         const inp = $('#tin', body); setTimeout(() => inp.focus(), 50);
-        let tries = 0;
+        let tries = 0, hintLv = 0;
+        // Gợi ý 2 mức: lần 1 chỉ hiện chữ đầu mỗi từ; lần 2 hiện thêm nửa đầu mỗi từ
+        // (trong câu, từ ngắn ≤ 3 chữ hiện đủ; nếu đáp án chỉ có 1 từ thì vẫn che nửa sau)
+        const hintWord = (w, lv) => {
+          const n = (w.match(/[A-Za-z]/g) || []).length;
+          const show = lv === 1 ? 1 : (n <= 3 && ans0.includes(' ')) ? n : Math.ceil(n / 2);
+          let seen = 0;
+          return w.replace(/[A-Za-z]/g, c => (seen++ < show ? c : '_'));
+        };
         $('#hintB', body).onclick = () => {
-          $('#hintT', body).textContent = ans0.split(' ').map(w => w[0] + w.slice(1).replace(/[A-Za-z]/g, '_')).join(' ');
+          if (hintLv >= 2) return;
+          hintLv++;
+          $('#hintT', body).textContent = ans0.split(' ').map(w => hintWord(w, hintLv)).join(' ');
+          const hb = $('#hintB', body);
+          if (hintLv === 1) hb.textContent = '💡 Gợi ý thêm';
+          else hb.disabled = true;
+          inp.focus();
         };
         const check = () => {
           const v = inp.value.trim(); if (!v) return inp.focus();
