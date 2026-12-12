@@ -1226,6 +1226,461 @@ window.TOPICS = [
       { vi: 'Đừng quên mang ô nhé.', en: ["Don't forget your umbrella.", "Don't forget to bring an umbrella.", "Don't forget to bring your umbrella.", "Don't forget to take an umbrella."] }
     ],
     journal: 'Mô tả thời tiết ở quê bạn theo từng mùa, và khuyên du khách nên đến vào lúc nào.'
+  },
+
+  // ===================== NỀN TẢNG – CHỦ ĐỀ MỚI =====================
+  {
+    id: 'family', group: 'basic', icon: '👨‍👩‍👧', name: 'Gia đình', en: 'Family',
+    vocab: [
+      { en: 'father', ipa: '/ˈfɑːðər/', vi: 'bố', level: 1 },
+      { en: 'mother', ipa: '/ˈmʌðər/', vi: 'mẹ', level: 1 },
+      { en: 'brother', ipa: '/ˈbrʌðər/', vi: 'anh trai, em trai', level: 1 },
+      { en: 'sister', ipa: '/ˈsɪstər/', vi: 'chị gái, em gái', level: 1 },
+      { en: 'son', ipa: '/sʌn/', vi: 'con trai', level: 1 },
+      { en: 'daughter', ipa: '/ˈdɔːtər/', vi: 'con gái', level: 1 },
+      { en: 'husband', ipa: '/ˈhʌzbənd/', vi: 'chồng', level: 1 },
+      { en: 'wife', ipa: '/waɪf/', vi: 'vợ', level: 1 },
+      { en: 'child', ipa: '/tʃaɪld/', vi: 'đứa trẻ, đứa con', level: 1 },
+      { en: 'parents', ipa: '/ˈperənts/', vi: 'bố mẹ', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'grandmother', ipa: '/ˈɡrænmʌðər/', vi: 'bà', level: 2 },
+      { en: 'grandfather', ipa: '/ˈɡrænfɑːðər/', vi: 'ông', level: 2 },
+      { en: 'uncle', ipa: '/ˈʌŋkəl/', vi: 'chú, bác, cậu', level: 2 },
+      { en: 'aunt', ipa: '/ænt/', vi: 'cô, dì, bác gái', level: 2 },
+      { en: 'cousin', ipa: '/ˈkʌzən/', vi: 'anh chị em họ', level: 2 },
+      { en: 'baby', ipa: '/ˈbeɪbi/', vi: 'em bé', level: 2 },
+      { en: 'older', ipa: '/ˈoʊldər/', vi: 'lớn tuổi hơn', level: 2 },
+      { en: 'younger', ipa: '/ˈjʌŋɡər/', vi: 'nhỏ tuổi hơn', level: 2 },
+      { en: 'only child', ipa: '/ˈoʊnli tʃaɪld/', vi: 'con một', level: 2 },
+      { en: 'relatives', ipa: '/ˈrelətɪvz/', vi: 'họ hàng', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'take after', ipa: '/teɪk ˈæftər/', vi: 'giống (bố, mẹ…)', level: 3 },
+      { en: 'look after', ipa: '/lʊk ˈæftər/', vi: 'chăm sóc, trông nom', level: 3 },
+      { en: 'bring up', ipa: '/brɪŋ ʌp/', vi: 'nuôi nấng', level: 3 },
+      { en: 'get along with', ipa: '/ɡet əˈlɔːŋ wɪð/', vi: 'hòa hợp với', level: 3 },
+      { en: 'get married', ipa: '/ɡet ˈmærid/', vi: 'kết hôn', level: 3 },
+      { en: 'in-laws', ipa: '/ˈɪn lɔːz/', vi: 'gia đình bên chồng / bên vợ', level: 3 },
+      { en: 'extended family', ipa: '/ɪkˈstendɪd ˈfæməli/', vi: 'đại gia đình', level: 3 },
+      { en: 'close to', ipa: '/kloʊs tuː/', vi: 'thân thiết với', level: 3 },
+      { en: 'family reunion', ipa: '/ˈfæməli riˈjuːnjən/', vi: 'buổi họp mặt gia đình', level: 3 },
+      { en: 'raise a family', ipa: '/reɪz ə ˈfæməli/', vi: 'lập gia đình và nuôi con', level: 3 }
+    ],
+    phrases: [
+      { en: 'How many people are there in your family?', vi: 'Gia đình bạn có mấy người?' },
+      { en: 'There are four people in my family.', vi: 'Gia đình tôi có bốn người.' },
+      { en: 'I have one brother and two sisters.', vi: 'Tôi có một anh (em) trai và hai chị (em) gái.' },
+      { en: 'Do you have any children?', vi: 'Bạn có con chưa?' },
+      { en: 'I have a son and a daughter.', vi: 'Tôi có một con trai và một con gái.' },
+      { en: 'My parents live in Hue.', vi: 'Bố mẹ tôi sống ở Huế.' },
+      { en: "I'm an only child.", vi: 'Tôi là con một.' },
+      { en: 'I take after my mother.', vi: 'Tôi giống mẹ.' },
+      { en: 'I get along well with my sister.', vi: 'Tôi rất hợp với chị (em) gái tôi.' },
+      { en: 'My grandmother looks after my kids.', vi: 'Bà tôi trông các con tôi.' }
+    ],
+    dialogue: [
+      { s: 'Anna', en: 'Is this a photo of your family?', vi: 'Đây là ảnh gia đình bạn à?' },
+      { s: 'You', en: 'Yes. This is my husband, and these are our kids.', vi: 'Đúng rồi. Đây là chồng tôi, còn đây là các con chúng tôi.' },
+      { s: 'Anna', en: 'How old are they?', vi: 'Các cháu bao nhiêu tuổi?' },
+      { s: 'You', en: 'My son is eight and my daughter is five.', vi: 'Con trai tôi tám tuổi, con gái năm tuổi.' },
+      { s: 'Anna', en: "They're so cute! Who's this?", vi: 'Dễ thương quá! Còn đây là ai?' },
+      { s: 'You', en: "That's my mother. She lives with us.", vi: 'Đó là mẹ tôi. Bà sống cùng chúng tôi.' },
+      { s: 'Anna', en: 'You look just like her!', vi: 'Bạn trông giống bà y hệt!' },
+      { s: 'You', en: 'Yes, everyone says I take after my mother.', vi: 'Ừ, ai cũng bảo tôi giống mẹ.' }
+    ],
+    reading: {
+      title: 'My family',
+      text: "There are five people in my family: my husband, our two children, my mother and me. We live in a small house in Hue. My husband is a teacher, and I work in a bank. Our son, Minh, is ten years old. He loves football. Our daughter, Mai, is six, and she likes drawing. My mother looks after the kids when we are at work. Every Sunday, we have lunch with my brother's family. I love my big, noisy family!",
+      vi: 'Gia đình tôi có năm người: chồng tôi, hai con, mẹ tôi và tôi. Chúng tôi sống trong một ngôi nhà nhỏ ở Huế. Chồng tôi là giáo viên, còn tôi làm ở ngân hàng. Con trai chúng tôi, Minh, mười tuổi. Cháu rất mê bóng đá. Con gái chúng tôi, Mai, sáu tuổi và thích vẽ. Mẹ tôi trông các cháu khi chúng tôi đi làm. Chủ nhật nào chúng tôi cũng ăn trưa với gia đình anh trai tôi. Tôi yêu đại gia đình đông vui, ồn ào của mình!',
+      questions: [
+        { q: 'How many people are there in the family?', options: ['Four', 'Five', 'Six'], a: 1 },
+        { q: 'What does the husband do?', options: ['He is a teacher', 'He works in a bank', 'He is a doctor'], a: 0 },
+        { q: 'Who looks after the kids?', options: ['Her brother', 'Her mother', 'A neighbor'], a: 1 }
+      ]
+    },
+    writing: [
+      { vi: 'Gia đình bạn có mấy người?', en: ['How many people are there in your family?', 'How many people are in your family?'] },
+      { vi: 'Tôi có một anh trai.', en: ['I have a brother.', 'I have one brother.', 'I have an older brother.', 'I have one older brother.'] },
+      { vi: 'Bố mẹ tôi sống ở Huế.', en: ['My parents live in Hue.'] },
+      { vi: 'Bạn có con chưa?', en: ['Do you have any children?', 'Do you have children?', 'Do you have any kids?', 'Do you have kids?'] }
+    ],
+    journal: 'Giới thiệu gia đình bạn: có mấy người, mỗi người làm gì, bạn thân với ai nhất.'
+  },
+  {
+    id: 'fooddrink', group: 'basic', icon: '🍲', name: 'Đồ ăn & Đồ uống', en: 'Food & Drinks',
+    vocab: [
+      { en: 'rice', ipa: '/raɪs/', vi: 'cơm, gạo', level: 1 },
+      { en: 'bread', ipa: '/bred/', vi: 'bánh mì', level: 1 },
+      { en: 'egg', ipa: '/eɡ/', vi: 'quả trứng', level: 1 },
+      { en: 'chicken', ipa: '/ˈtʃɪkɪn/', vi: 'thịt gà', level: 1 },
+      { en: 'beef', ipa: '/biːf/', vi: 'thịt bò', level: 1 },
+      { en: 'pork', ipa: '/pɔːrk/', vi: 'thịt lợn', level: 1 },
+      { en: 'fish', ipa: '/fɪʃ/', vi: 'cá', level: 1 },
+      { en: 'vegetables', ipa: '/ˈvedʒtəbəlz/', vi: 'rau', level: 1 },
+      { en: 'fruit', ipa: '/fruːt/', vi: 'trái cây', level: 1 },
+      { en: 'water', ipa: '/ˈwɔːtər/', vi: 'nước', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'noodles', ipa: '/ˈnuːdəlz/', vi: 'mì, bún, phở', level: 2 },
+      { en: 'soup', ipa: '/suːp/', vi: 'canh, súp', level: 2 },
+      { en: 'seafood', ipa: '/ˈsiːfuːd/', vi: 'hải sản', level: 2 },
+      { en: 'tea', ipa: '/tiː/', vi: 'trà', level: 2 },
+      { en: 'coffee', ipa: '/ˈkɔːfi/', vi: 'cà phê', level: 2 },
+      { en: 'milk', ipa: '/mɪlk/', vi: 'sữa', level: 2 },
+      { en: 'juice', ipa: '/dʒuːs/', vi: 'nước ép', level: 2 },
+      { en: 'sugar', ipa: '/ˈʃʊɡər/', vi: 'đường', level: 2 },
+      { en: 'ice', ipa: '/aɪs/', vi: 'đá (lạnh)', level: 2 },
+      { en: 'hungry', ipa: '/ˈhʌŋɡri/', vi: 'đói', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'street food', ipa: '/ˈstriːt fuːd/', vi: 'đồ ăn đường phố', level: 3 },
+      { en: 'stir-fried', ipa: '/ˈstɜːr fraɪd/', vi: 'xào', level: 3 },
+      { en: 'grilled', ipa: '/ɡrɪld/', vi: 'nướng', level: 3 },
+      { en: 'steamed', ipa: '/stiːmd/', vi: 'hấp', level: 3 },
+      { en: 'deep-fried', ipa: '/ˌdiːp ˈfraɪd/', vi: 'chiên giòn', level: 3 },
+      { en: 'less sugar', ipa: '/les ˈʃʊɡər/', vi: 'ít đường', level: 3 },
+      { en: 'no ice', ipa: '/noʊ aɪs/', vi: 'không đá', level: 3 },
+      { en: 'have a sweet tooth', ipa: '/hæv ə swiːt tuːθ/', vi: 'hảo ngọt, thích đồ ngọt', level: 3 },
+      { en: "I'm starving", ipa: '/aɪm ˈstɑːrvɪŋ/', vi: 'tôi đói lả', level: 3 },
+      { en: "I'm full", ipa: '/aɪm fʊl/', vi: 'tôi no rồi', level: 3 }
+    ],
+    phrases: [
+      { en: "I'm hungry. Let's eat!", vi: 'Tôi đói rồi. Đi ăn thôi!' },
+      { en: 'What do you usually have for breakfast?', vi: 'Bạn thường ăn sáng món gì?' },
+      { en: 'I usually have bread and eggs.', vi: 'Tôi thường ăn bánh mì và trứng.' },
+      { en: "I don't eat beef.", vi: 'Tôi không ăn thịt bò.' },
+      { en: 'Can I have an iced coffee, please?', vi: 'Cho tôi một ly cà phê đá.' },
+      { en: 'Less sugar, please.', vi: 'Cho tôi ít đường.' },
+      { en: "I'd like grilled fish with rice.", vi: 'Tôi muốn cá nướng với cơm.' },
+      { en: 'I love Vietnamese street food.', vi: 'Tôi rất thích đồ ăn đường phố Việt Nam.' },
+      { en: "No more, thanks. I'm full.", vi: 'Thôi, cảm ơn. Tôi no rồi.' },
+      { en: 'I have a sweet tooth.', vi: 'Tôi là người hảo ngọt.' }
+    ],
+    dialogue: [
+      { s: 'Seller', en: 'Hi! What would you like?', vi: 'Chào bạn! Bạn muốn dùng gì?' },
+      { s: 'You', en: 'Can I have an iced coffee with milk, please?', vi: 'Cho tôi một ly cà phê sữa đá.' },
+      { s: 'Seller', en: 'Sure. Anything to eat?', vi: 'Vâng. Bạn có ăn gì không?' },
+      { s: 'You', en: 'Yes, a chicken sandwich.', vi: 'Có, một bánh mì kẹp thịt gà.' },
+      { s: 'Seller', en: 'Do you want it spicy?', vi: 'Bạn có muốn cay không?' },
+      { s: 'You', en: 'Just a little, please. And less sugar in the coffee.', vi: 'Cay một chút thôi. Và cho cà phê ít đường nhé.' },
+      { s: 'Seller', en: "No problem. That's sixty thousand dong.", vi: 'Không vấn đề gì. Tổng cộng sáu mươi nghìn đồng.' },
+      { s: 'You', en: 'Here you are. Thank you!', vi: 'Gửi bạn. Cảm ơn nhé!' }
+    ],
+    reading: {
+      title: 'What I eat in a day',
+      text: 'I usually have breakfast at seven. I like bread with eggs and a cup of coffee with milk. For lunch, I eat rice with fish or chicken and some vegetables. In the afternoon, I sometimes have fruit or a glass of juice. Dinner is my favorite meal, because I eat with my family. My mother often cooks soup and grilled pork. I try to drink a lot of water and eat less sugar.',
+      vi: 'Tôi thường ăn sáng lúc bảy giờ. Tôi thích bánh mì với trứng và một ly cà phê sữa. Bữa trưa, tôi ăn cơm với cá hoặc gà và ít rau. Buổi chiều, thỉnh thoảng tôi ăn trái cây hoặc uống một ly nước ép. Bữa tối là bữa tôi thích nhất, vì tôi được ăn cùng gia đình. Mẹ tôi hay nấu canh và thịt lợn nướng. Tôi cố gắng uống nhiều nước và ăn ít đường.',
+      questions: [
+        { q: 'What does the writer drink for breakfast?', options: ['Tea', 'Coffee with milk', 'Orange juice'], a: 1 },
+        { q: 'Why is dinner the favorite meal?', options: ['It is cheap', 'The writer eats with family', 'There is dessert'], a: 1 },
+        { q: 'What does the writer try to do?', options: ['Eat more meat', 'Drink a lot of water', 'Skip breakfast'], a: 1 }
+      ]
+    },
+    writing: [
+      { vi: 'Tôi đói rồi.', en: ["I'm hungry."] },
+      { vi: 'Cho tôi một ly cà phê đá.', en: ['Can I have an iced coffee, please?', 'Could I have an iced coffee, please?', "I'd like an iced coffee, please.", 'An iced coffee, please.'] },
+      { vi: 'Tôi không ăn thịt bò.', en: ["I don't eat beef."] },
+      { vi: 'Tôi no rồi.', en: ["I'm full."] }
+    ],
+    journal: 'Kể lại hôm qua bạn ăn gì vào bữa sáng, trưa và tối. Món nào ngon nhất?'
+  },
+  {
+    id: 'clothes', group: 'basic', icon: '👕', name: 'Màu sắc & Quần áo', en: 'Colors & Clothes',
+    vocab: [
+      { en: 'red', ipa: '/red/', vi: 'màu đỏ', level: 1 },
+      { en: 'blue', ipa: '/bluː/', vi: 'màu xanh dương', level: 1 },
+      { en: 'green', ipa: '/ɡriːn/', vi: 'màu xanh lá', level: 1 },
+      { en: 'yellow', ipa: '/ˈjeloʊ/', vi: 'màu vàng', level: 1 },
+      { en: 'black', ipa: '/blæk/', vi: 'màu đen', level: 1 },
+      { en: 'white', ipa: '/waɪt/', vi: 'màu trắng', level: 1 },
+      { en: 'shirt', ipa: '/ʃɜːrt/', vi: 'áo sơ mi', level: 1 },
+      { en: 'T-shirt', ipa: '/ˈtiː ʃɜːrt/', vi: 'áo phông', level: 1 },
+      { en: 'pants', ipa: '/pænts/', vi: 'quần dài', level: 1 },
+      { en: 'shoes', ipa: '/ʃuːz/', vi: 'đôi giày', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'dress', ipa: '/dres/', vi: 'váy liền', level: 2 },
+      { en: 'skirt', ipa: '/skɜːrt/', vi: 'chân váy', level: 2 },
+      { en: 'jacket', ipa: '/ˈdʒækɪt/', vi: 'áo khoác', level: 2 },
+      { en: 'hat', ipa: '/hæt/', vi: 'cái mũ', level: 2 },
+      { en: 'socks', ipa: '/sɑːks/', vi: 'đôi tất', level: 2 },
+      { en: 'glasses', ipa: '/ˈɡlæsɪz/', vi: 'kính đeo mắt', level: 2 },
+      { en: 'sandals', ipa: '/ˈsændəlz/', vi: 'dép xăng-đan', level: 2 },
+      { en: 'shorts', ipa: '/ʃɔːrts/', vi: 'quần đùi, quần soóc', level: 2 },
+      { en: 'pink', ipa: '/pɪŋk/', vi: 'màu hồng', level: 2 },
+      { en: 'brown', ipa: '/braʊn/', vi: 'màu nâu', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'put on', ipa: '/pʊt ɑːn/', vi: 'mặc vào, đội vào', level: 3 },
+      { en: 'dress up', ipa: '/dres ʌp/', vi: 'ăn mặc chỉnh tề', level: 3 },
+      { en: 'casual', ipa: '/ˈkæʒuəl/', vi: 'thường ngày, thoải mái', level: 3 },
+      { en: 'formal', ipa: '/ˈfɔːrməl/', vi: 'trang trọng', level: 3 },
+      { en: 'match', ipa: '/mætʃ/', vi: 'hợp (màu, kiểu)', level: 3 },
+      { en: 'too tight', ipa: '/tuː taɪt/', vi: 'chật quá', level: 3 },
+      { en: 'loose', ipa: '/luːs/', vi: 'rộng, lỏng', level: 3 },
+      { en: 'light blue', ipa: '/laɪt bluː/', vi: 'xanh nhạt', level: 3 },
+      { en: 'dark green', ipa: '/dɑːrk ɡriːn/', vi: 'xanh lá đậm', level: 3 },
+      { en: 'striped', ipa: '/straɪpt/', vi: 'kẻ sọc', level: 3 }
+    ],
+    phrases: [
+      { en: "What's your favorite color?", vi: 'Bạn thích màu gì nhất?' },
+      { en: 'My favorite color is blue.', vi: 'Màu tôi thích nhất là màu xanh dương.' },
+      { en: "I'm wearing a white shirt and black pants.", vi: 'Tôi đang mặc áo sơ mi trắng và quần đen.' },
+      { en: "Put on your jacket. It's cold.", vi: 'Mặc áo khoác vào. Trời lạnh đấy.' },
+      { en: 'Do you have this in red?', vi: 'Cái này có màu đỏ không?' },
+      { en: 'These shoes are too tight.', vi: 'Đôi giày này chật quá.' },
+      { en: 'Does this shirt match my pants?', vi: 'Áo này có hợp với quần của tôi không?' },
+      { en: 'I usually wear casual clothes.', vi: 'Tôi thường mặc đồ thoải mái.' },
+      { en: 'You look great in that dress!', vi: 'Bạn mặc chiếc váy đó đẹp lắm!' }
+    ],
+    dialogue: [
+      { s: 'You', en: 'What should I wear to the party tonight?', vi: 'Tối nay đi tiệc tôi nên mặc gì?' },
+      { s: 'Lisa', en: 'Is it formal or casual?', vi: 'Tiệc trang trọng hay bình thường?' },
+      { s: 'You', en: "It's casual, I think.", vi: 'Tôi nghĩ là bình thường thôi.' },
+      { s: 'Lisa', en: 'Then wear your blue dress. You look great in it.', vi: 'Thế thì mặc váy xanh đi. Bạn mặc nó đẹp lắm.' },
+      { s: 'You', en: 'Does it match my brown sandals?', vi: 'Nó có hợp với đôi xăng-đan nâu không?' },
+      { s: 'Lisa', en: "Yes, perfectly. And put on a jacket. It's windy.", vi: 'Có, rất hợp. Và mặc thêm áo khoác nhé. Trời có gió đấy.' },
+      { s: 'You', en: 'Good idea. Thanks, Lisa!', vi: 'Ý hay đấy. Cảm ơn Lisa!' }
+    ],
+    reading: {
+      title: 'Packing for Da Lat',
+      text: "Next week, I am going to Da Lat. It is cool there, so I need to pack some warm clothes. I will take two pairs of pants, three T-shirts and a light jacket. My favorite is a dark green jacket that my sister gave me. I will also bring comfortable shoes, because I want to walk around the lake. For the evening, I will pack one nice dress in case we go to a restaurant. I don't need shorts or sandals this time.",
+      vi: 'Tuần sau tôi đi Đà Lạt. Ở đó trời mát, nên tôi cần mang ít quần áo ấm. Tôi sẽ mang hai chiếc quần dài, ba áo phông và một áo khoác mỏng. Tôi thích nhất chiếc áo khoác xanh lá đậm mà chị gái tặng. Tôi cũng sẽ mang giày thoải mái, vì tôi muốn đi bộ quanh hồ. Cho buổi tối, tôi sẽ mang một chiếc váy đẹp phòng khi đi nhà hàng. Lần này tôi không cần quần soóc hay dép xăng-đan.',
+      questions: [
+        { q: 'Why does the writer need warm clothes?', options: ['Da Lat is cool', 'It is raining', 'She is going to a party'], a: 0 },
+        { q: 'Who gave the writer the green jacket?', options: ['Her mother', 'Her sister', 'Her friend'], a: 1 },
+        { q: 'What will the writer NOT bring?', options: ['A dress', 'Comfortable shoes', 'Shorts'], a: 2 }
+      ]
+    },
+    writing: [
+      { vi: 'Bạn thích màu gì nhất?', en: ["What's your favorite color?"] },
+      { vi: 'Cái này có màu đỏ không?', en: ['Do you have this in red?', 'Do you have it in red?', 'Is there a red one?', 'Do you have a red one?'] },
+      { vi: 'Đôi giày này chật quá.', en: ['These shoes are too tight.'] },
+      { vi: 'Mặc áo khoác vào.', en: ['Put on your jacket.', 'Put your jacket on.', 'Wear your jacket.'] }
+    ],
+    journal: 'Tả bộ quần áo bạn đang mặc hôm nay (màu gì, kiểu gì) và bộ đồ bạn thích nhất.'
+  },
+  {
+    id: 'home', group: 'basic', icon: '🏠', name: 'Nhà cửa & Đồ đạc', en: 'Home & Furniture',
+    vocab: [
+      { en: 'house', ipa: '/haʊs/', vi: 'ngôi nhà', level: 1 },
+      { en: 'room', ipa: '/ruːm/', vi: 'căn phòng', level: 1 },
+      { en: 'bedroom', ipa: '/ˈbedruːm/', vi: 'phòng ngủ', level: 1 },
+      { en: 'kitchen', ipa: '/ˈkɪtʃɪn/', vi: 'nhà bếp', level: 1 },
+      { en: 'bathroom', ipa: '/ˈbæθruːm/', vi: 'phòng tắm, nhà vệ sinh', level: 1 },
+      { en: 'living room', ipa: '/ˈlɪvɪŋ ruːm/', vi: 'phòng khách', level: 1 },
+      { en: 'door', ipa: '/dɔːr/', vi: 'cửa ra vào', level: 1 },
+      { en: 'window', ipa: '/ˈwɪndoʊ/', vi: 'cửa sổ', level: 1 },
+      { en: 'bed', ipa: '/bed/', vi: 'cái giường', level: 1 },
+      { en: 'chair', ipa: '/tʃer/', vi: 'cái ghế', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'sofa', ipa: '/ˈsoʊfə/', vi: 'ghế sofa', level: 2 },
+      { en: 'fridge', ipa: '/frɪdʒ/', vi: 'tủ lạnh', level: 2 },
+      { en: 'stairs', ipa: '/sterz/', vi: 'cầu thang', level: 2 },
+      { en: 'apartment', ipa: '/əˈpɑːrtmənt/', vi: 'căn hộ', level: 2 },
+      { en: 'garden', ipa: '/ˈɡɑːrdən/', vi: 'khu vườn', level: 2 },
+      { en: 'light', ipa: '/laɪt/', vi: 'cái đèn', level: 2 },
+      { en: 'fan', ipa: '/fæn/', vi: 'cái quạt', level: 2 },
+      { en: 'mirror', ipa: '/ˈmɪrər/', vi: 'cái gương', level: 2 },
+      { en: 'closet', ipa: '/ˈklɑːzɪt/', vi: 'tủ quần áo', level: 2 },
+      { en: 'balcony', ipa: '/ˈbælkəni/', vi: 'ban công', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'turn on', ipa: '/tɜːrn ɑːn/', vi: 'bật', level: 3 },
+      { en: 'turn off', ipa: '/tɜːrn ɔːf/', vi: 'tắt', level: 3 },
+      { en: 'move in', ipa: '/muːv ɪn/', vi: 'chuyển đến ở', level: 3 },
+      { en: 'rent an apartment', ipa: '/rent ən əˈpɑːrtmənt/', vi: 'thuê căn hộ', level: 3 },
+      { en: 'tidy up', ipa: '/ˈtaɪdi ʌp/', vi: 'dọn dẹp gọn gàng', level: 3 },
+      { en: 'cozy', ipa: '/ˈkoʊzi/', vi: 'ấm cúng', level: 3 },
+      { en: 'spacious', ipa: '/ˈspeɪʃəs/', vi: 'rộng rãi', level: 3 },
+      { en: 'downstairs', ipa: '/ˌdaʊnˈsterz/', vi: 'tầng dưới', level: 3 },
+      { en: 'upstairs', ipa: '/ˌʌpˈsterz/', vi: 'tầng trên', level: 3 },
+      { en: 'make the bed', ipa: '/meɪk ðə bed/', vi: 'dọn giường', level: 3 }
+    ],
+    phrases: [
+      { en: 'I live in a small apartment.', vi: 'Tôi sống trong một căn hộ nhỏ.' },
+      { en: 'My house has three bedrooms.', vi: 'Nhà tôi có ba phòng ngủ.' },
+      { en: 'Where is the bathroom?', vi: 'Nhà vệ sinh ở đâu?' },
+      { en: 'The kitchen is downstairs.', vi: 'Nhà bếp ở tầng dưới.' },
+      { en: 'Can you turn on the fan?', vi: 'Bạn bật quạt giúp tôi được không?' },
+      { en: 'Please turn off the lights.', vi: 'Làm ơn tắt đèn.' },
+      { en: 'Your home is so cozy!', vi: 'Nhà bạn ấm cúng quá!' },
+      { en: 'I tidy up my room every weekend.', vi: 'Cuối tuần nào tôi cũng dọn phòng.' },
+      { en: 'We moved in last year.', vi: 'Chúng tôi chuyển đến năm ngoái.' }
+    ],
+    dialogue: [
+      { s: 'Ben', en: 'Wow, your home is so cozy!', vi: 'Ồ, nhà bạn ấm cúng quá!' },
+      { s: 'You', en: 'Thank you! Come in and sit on the sofa.', vi: 'Cảm ơn bạn! Vào đi, ngồi sofa nhé.' },
+      { s: 'Ben', en: 'How long have you lived here?', vi: 'Bạn sống ở đây bao lâu rồi?' },
+      { s: 'You', en: 'We moved in two years ago.', vi: 'Chúng tôi chuyển đến hai năm trước.' },
+      { s: 'Ben', en: 'How many bedrooms are there?', vi: 'Nhà có mấy phòng ngủ vậy?' },
+      { s: 'You', en: 'Three. Two upstairs and one downstairs.', vi: 'Ba phòng. Hai phòng trên lầu và một phòng ở tầng dưới.' },
+      { s: 'Ben', en: "It's hot today. Can you turn on the fan?", vi: 'Hôm nay nóng quá. Bạn bật quạt được không?' },
+      { s: 'You', en: 'Sure. Would you like something cold from the fridge?', vi: 'Được chứ. Bạn có muốn uống gì lạnh trong tủ lạnh không?' }
+    ],
+    reading: {
+      title: 'My apartment',
+      text: 'I live in an apartment on the fifth floor of a building in Da Nang. It is not very big, but it is cozy. There is a living room, a kitchen, one bedroom and a bathroom. My favorite place is the balcony, because I can see the river from there. In the morning, I drink coffee on the balcony. I tidy up the apartment every Saturday. Next year, I want to rent a bigger apartment with a garden.',
+      vi: 'Tôi sống trong một căn hộ ở tầng năm của một tòa nhà ở Đà Nẵng. Căn hộ không lớn lắm nhưng ấm cúng. Có một phòng khách, một nhà bếp, một phòng ngủ và một phòng tắm. Chỗ tôi thích nhất là ban công, vì từ đó tôi nhìn thấy dòng sông. Buổi sáng, tôi uống cà phê ngoài ban công. Thứ Bảy nào tôi cũng dọn dẹp căn hộ. Năm sau, tôi muốn thuê một căn hộ rộng hơn có vườn.',
+      questions: [
+        { q: 'Which floor is the apartment on?', options: ['The second floor', 'The fifth floor', 'The tenth floor'], a: 1 },
+        { q: 'What can the writer see from the balcony?', options: ['The sea', 'The river', 'A park'], a: 1 },
+        { q: 'What does the writer want next year?', options: ['A bigger apartment', 'A new car', 'A dog'], a: 0 }
+      ]
+    },
+    writing: [
+      { vi: 'Tôi sống trong một căn hộ nhỏ.', en: ['I live in a small apartment.', 'I live in a small flat.'] },
+      { vi: 'Nhà vệ sinh ở đâu?', en: ['Where is the bathroom?', 'Where is the toilet?', 'Where is the restroom?'] },
+      { vi: 'Làm ơn tắt đèn.', en: ['Please turn off the lights.', 'Please turn off the light.', 'Turn off the lights, please.', 'Turn off the light, please.'] },
+      { vi: 'Nhà bạn ấm cúng quá!', en: ['Your home is so cozy!', 'Your house is so cozy!', 'Your home is very cozy!', 'Your house is very cozy!'] }
+    ],
+    journal: 'Tả ngôi nhà hoặc căn hộ của bạn: có mấy phòng, bạn thích chỗ nào nhất và vì sao.'
+  },
+  {
+    id: 'work', group: 'basic', icon: '💼', name: 'Nghề nghiệp & Công việc', en: 'Jobs & Work',
+    vocab: [
+      { en: 'teacher', ipa: '/ˈtiːtʃər/', vi: 'giáo viên', level: 1 },
+      { en: 'nurse', ipa: '/nɜːrs/', vi: 'y tá', level: 1 },
+      { en: 'engineer', ipa: '/ˌendʒɪˈnɪr/', vi: 'kỹ sư', level: 1 },
+      { en: 'student', ipa: '/ˈstuːdənt/', vi: 'học sinh, sinh viên', level: 1 },
+      { en: 'farmer', ipa: '/ˈfɑːrmər/', vi: 'nông dân', level: 1 },
+      { en: 'office', ipa: '/ˈɔːfɪs/', vi: 'văn phòng', level: 1 },
+      { en: 'work', ipa: '/wɜːrk/', vi: 'làm việc; công việc', level: 1 },
+      { en: 'boss', ipa: '/bɔːs/', vi: 'sếp', level: 1 },
+      { en: 'company', ipa: '/ˈkʌmpəni/', vi: 'công ty', level: 1 },
+      { en: 'salary', ipa: '/ˈsæləri/', vi: 'tiền lương', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'accountant', ipa: '/əˈkaʊntənt/', vi: 'kế toán', level: 2 },
+      { en: 'chef', ipa: '/ʃef/', vi: 'đầu bếp', level: 2 },
+      { en: 'shop owner', ipa: '/ʃɑːp ˈoʊnər/', vi: 'chủ cửa hàng', level: 2 },
+      { en: 'meeting', ipa: '/ˈmiːtɪŋ/', vi: 'cuộc họp', level: 2 },
+      { en: 'customer', ipa: '/ˈkʌstəmər/', vi: 'khách hàng', level: 2 },
+      { en: 'busy', ipa: '/ˈbɪzi/', vi: 'bận rộn', level: 2 },
+      { en: 'full-time', ipa: '/ˌfʊl ˈtaɪm/', vi: 'toàn thời gian', level: 2 },
+      { en: 'part-time', ipa: '/ˌpɑːrt ˈtaɪm/', vi: 'bán thời gian', level: 2 },
+      { en: 'retired', ipa: '/rɪˈtaɪərd/', vi: 'đã nghỉ hưu', level: 2 },
+      { en: 'factory', ipa: '/ˈfæktəri/', vi: 'nhà máy', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'work from home', ipa: '/wɜːrk frəm hoʊm/', vi: 'làm việc tại nhà', level: 3 },
+      { en: 'day off', ipa: '/ˌdeɪ ˈɔːf/', vi: 'ngày nghỉ', level: 3 },
+      { en: 'work overtime', ipa: '/wɜːrk ˈoʊvərtaɪm/', vi: 'làm thêm giờ', level: 3 },
+      { en: 'run a business', ipa: '/rʌn ə ˈbɪznəs/', vi: 'kinh doanh, điều hành công việc làm ăn', level: 3 },
+      { en: 'be in charge of', ipa: '/bi ɪn tʃɑːrdʒ əv/', vi: 'phụ trách', level: 3 },
+      { en: 'deadline', ipa: '/ˈdedlaɪn/', vi: 'hạn chót', level: 3 },
+      { en: 'get a promotion', ipa: '/ɡet ə prəˈmoʊʃən/', vi: 'được thăng chức', level: 3 },
+      { en: 'apply for a job', ipa: '/əˈplaɪ fɔːr ə dʒɑːb/', vi: 'nộp đơn xin việc', level: 3 },
+      { en: 'self-employed', ipa: '/ˌself ɪmˈplɔɪd/', vi: 'tự kinh doanh, làm tự do', level: 3 },
+      { en: 'call it a day', ipa: '/kɔːl ɪt ə deɪ/', vi: 'nghỉ tay, xong việc hôm nay', level: 3 }
+    ],
+    phrases: [
+      { en: 'What do you do for a living?', vi: 'Bạn làm nghề gì để kiếm sống?' },
+      { en: "I'm a teacher.", vi: 'Tôi là giáo viên.' },
+      { en: 'I work for a travel company.', vi: 'Tôi làm việc cho một công ty du lịch.' },
+      { en: 'I work in an office in Hanoi.', vi: 'Tôi làm việc trong một văn phòng ở Hà Nội.' },
+      { en: 'I work from home on Fridays.', vi: 'Thứ Sáu tôi làm việc ở nhà.' },
+      { en: "I'm very busy this week.", vi: 'Tuần này tôi rất bận.' },
+      { en: 'Tomorrow is my day off.', vi: 'Ngày mai là ngày nghỉ của tôi.' },
+      { en: 'My father is retired.', vi: 'Bố tôi đã nghỉ hưu.' },
+      { en: 'I run a small coffee shop.', vi: 'Tôi kinh doanh một quán cà phê nhỏ.' },
+      { en: 'Do you like your job?', vi: 'Bạn có thích công việc của mình không?' }
+    ],
+    dialogue: [
+      { s: 'David', en: 'So, what do you do for a living?', vi: 'Vậy bạn làm nghề gì?' },
+      { s: 'You', en: "I'm an accountant. I work for a big company in Saigon.", vi: 'Tôi là kế toán. Tôi làm cho một công ty lớn ở Sài Gòn.' },
+      { s: 'David', en: 'Do you like your job?', vi: 'Bạn có thích công việc không?' },
+      { s: 'You', en: "Yes, but I'm very busy. I sometimes work overtime.", vi: 'Có, nhưng tôi rất bận. Đôi khi tôi phải làm thêm giờ.' },
+      { s: 'David', en: 'That sounds tiring. Can you work from home?', vi: 'Nghe mệt nhỉ. Bạn có làm việc ở nhà được không?' },
+      { s: 'You', en: 'Yes, on Fridays. What about you?', vi: 'Có, vào thứ Sáu. Còn bạn thì sao?' },
+      { s: 'David', en: "I'm self-employed. I write a travel blog.", vi: 'Tôi làm tự do. Tôi viết blog du lịch.' },
+      { s: 'You', en: 'Wow, that sounds fun!', vi: 'Ồ, nghe vui thế!' }
+    ],
+    reading: {
+      title: 'Two jobs',
+      text: 'My name is Hoa. I am a nurse at a hospital in Can Tho. I work full-time, from seven in the morning to four in the afternoon. My job is hard, but I love helping people. On weekends, I have a part-time job: I teach English to children. My husband is a chef. He works in a hotel restaurant and often comes home late. We are both busy, but we always have dinner together on our day off.',
+      vi: 'Tôi tên là Hoa. Tôi là y tá ở một bệnh viện tại Cần Thơ. Tôi làm toàn thời gian, từ bảy giờ sáng đến bốn giờ chiều. Công việc vất vả nhưng tôi thích được giúp đỡ mọi người. Cuối tuần, tôi làm thêm bán thời gian: dạy tiếng Anh cho trẻ em. Chồng tôi là đầu bếp. Anh ấy làm ở nhà hàng của một khách sạn và hay về nhà muộn. Cả hai chúng tôi đều bận, nhưng vào ngày nghỉ chúng tôi luôn ăn tối cùng nhau.',
+      questions: [
+        { q: 'Where does Hoa work?', options: ['At a school', 'At a hospital', 'At a hotel'], a: 1 },
+        { q: 'What does Hoa do on weekends?', options: ['She teaches English', 'She cooks in a restaurant', 'She sleeps all day'], a: 0 },
+        { q: "What is her husband's job?", options: ['A nurse', 'A teacher', 'A chef'], a: 2 }
+      ]
+    },
+    writing: [
+      { vi: 'Bạn làm nghề gì?', en: ['What do you do?', 'What do you do for a living?', "What's your job?"] },
+      { vi: 'Tôi là giáo viên.', en: ["I'm a teacher."] },
+      { vi: 'Tuần này tôi rất bận.', en: ["I'm very busy this week.", "I'm really busy this week.", "I'm so busy this week."] },
+      { vi: 'Ngày mai là ngày nghỉ của tôi.', en: ['Tomorrow is my day off.'] }
+    ],
+    journal: 'Viết về công việc của bạn (hoặc công việc mơ ước): làm gì, ở đâu, bạn thích và không thích điều gì.'
+  },
+  {
+    id: 'hobbies', group: 'basic', icon: '🎨', name: 'Sở thích & Thời gian rảnh', en: 'Hobbies & Free Time',
+    vocab: [
+      { en: 'music', ipa: '/ˈmjuːzɪk/', vi: 'âm nhạc', level: 1 },
+      { en: 'movie', ipa: '/ˈmuːvi/', vi: 'bộ phim', level: 1 },
+      { en: 'reading', ipa: '/ˈriːdɪŋ/', vi: 'việc đọc sách', level: 1 },
+      { en: 'sing', ipa: '/sɪŋ/', vi: 'hát', level: 1 },
+      { en: 'dance', ipa: '/dæns/', vi: 'nhảy, múa', level: 1 },
+      { en: 'swim', ipa: '/swɪm/', vi: 'bơi', level: 1 },
+      { en: 'play', ipa: '/pleɪ/', vi: 'chơi', level: 1 },
+      { en: 'game', ipa: '/ɡeɪm/', vi: 'trò chơi', level: 1 },
+      { en: 'sport', ipa: '/spɔːrt/', vi: 'thể thao', level: 1 },
+      { en: 'football', ipa: '/ˈfʊtbɔːl/', vi: 'bóng đá', level: 1 },
+      // Cấp 2 – Mở rộng (A2)
+      { en: 'listen to music', ipa: '/ˈlɪsən tə ˈmjuːzɪk/', vi: 'nghe nhạc', level: 2 },
+      { en: 'draw', ipa: '/drɔː/', vi: 'vẽ', level: 2 },
+      { en: 'camping', ipa: '/ˈkæmpɪŋ/', vi: 'cắm trại', level: 2 },
+      { en: 'hiking', ipa: '/ˈhaɪkɪŋ/', vi: 'đi bộ đường dài, leo núi', level: 2 },
+      { en: 'fishing', ipa: '/ˈfɪʃɪŋ/', vi: 'câu cá', level: 2 },
+      { en: 'gardening', ipa: '/ˈɡɑːrdənɪŋ/', vi: 'làm vườn', level: 2 },
+      { en: 'badminton', ipa: '/ˈbædmɪntən/', vi: 'cầu lông', level: 2 },
+      { en: 'yoga', ipa: '/ˈjoʊɡə/', vi: 'yoga', level: 2 },
+      { en: 'karaoke', ipa: '/ˌkæriˈoʊki/', vi: 'hát karaoke', level: 2 },
+      { en: 'instrument', ipa: '/ˈɪnstrəmənt/', vi: 'nhạc cụ', level: 2 },
+      // Cấp 3 – Nâng cao (B1)
+      { en: 'be keen on', ipa: '/bi kiːn ɑːn/', vi: 'say mê, rất thích', level: 3 },
+      { en: 'take up', ipa: '/teɪk ʌp/', vi: 'bắt đầu (một sở thích)', level: 3 },
+      { en: 'hang out with friends', ipa: '/hæŋ aʊt wɪð frendz/', vi: 'đi chơi với bạn bè', level: 3 },
+      { en: 'binge-watch', ipa: '/ˈbɪndʒ wɑːtʃ/', vi: 'cày phim (xem liền nhiều tập)', level: 3 },
+      { en: 'kill time', ipa: '/kɪl taɪm/', vi: 'giết thời gian', level: 3 },
+      { en: 'be good at', ipa: '/bi ɡʊd æt/', vi: 'giỏi về', level: 3 },
+      { en: 'join a club', ipa: '/dʒɔɪn ə klʌb/', vi: 'tham gia câu lạc bộ', level: 3 },
+      { en: 'go for a walk', ipa: '/ɡoʊ fɔːr ə wɔːk/', vi: 'đi dạo', level: 3 },
+      { en: 'on weekends', ipa: '/ɑːn ˈwiːkendz/', vi: 'vào các ngày cuối tuần', level: 3 },
+      { en: 'get bored', ipa: '/ɡet bɔːrd/', vi: 'thấy chán', level: 3 }
+    ],
+    phrases: [
+      { en: 'What do you like doing in your free time?', vi: 'Lúc rảnh bạn thích làm gì?' },
+      { en: 'I like listening to music and reading.', vi: 'Tôi thích nghe nhạc và đọc sách.' },
+      { en: 'I play badminton twice a week.', vi: 'Tôi chơi cầu lông hai lần một tuần.' },
+      { en: 'Do you like sports?', vi: 'Bạn có thích thể thao không?' },
+      { en: "I'm not very good at singing.", vi: 'Tôi hát không hay lắm.' },
+      { en: 'I go hiking on weekends.', vi: 'Cuối tuần tôi đi leo núi.' },
+      { en: 'I want to take up yoga.', vi: 'Tôi muốn bắt đầu tập yoga.' },
+      { en: "Let's go for a walk after dinner.", vi: 'Ăn tối xong mình đi dạo nhé.' },
+      { en: 'I usually hang out with friends on Saturday night.', vi: 'Tối thứ Bảy tôi thường đi chơi với bạn bè.' },
+      { en: "I'm really keen on photography.", vi: 'Tôi rất mê nhiếp ảnh.' }
+    ],
+    dialogue: [
+      { s: 'Sam', en: 'What do you like doing in your free time?', vi: 'Lúc rảnh bạn thích làm gì?' },
+      { s: 'You', en: 'I love music. I sing karaoke with my friends every weekend.', vi: 'Tôi mê âm nhạc. Cuối tuần nào tôi cũng hát karaoke với bạn bè.' },
+      { s: 'Sam', en: 'Fun! Are you good at singing?', vi: 'Vui thế! Bạn hát có hay không?' },
+      { s: 'You', en: 'Not really, but I enjoy it. What about you?', vi: 'Không hay lắm, nhưng tôi thích. Còn bạn?' },
+      { s: 'Sam', en: "I'm keen on sports. I play football and go hiking.", vi: 'Tôi mê thể thao. Tôi chơi bóng đá và đi leo núi.' },
+      { s: 'You', en: 'Hiking sounds great. I want to take it up.', vi: 'Leo núi nghe hay đấy. Tôi muốn thử bắt đầu.' },
+      { s: 'Sam', en: 'Join us next Sunday!', vi: 'Chủ nhật tới đi cùng bọn tôi nhé!' },
+      { s: 'You', en: "Sure, I'd love to!", vi: 'Được chứ, tôi rất muốn!' }
+    ],
+    reading: {
+      title: 'My free time',
+      text: "I work from Monday to Friday, so I love my weekends. On Saturday morning, I play badminton with my colleagues. In the afternoon, I usually read a book or listen to music at home. On Saturday night, I hang out with friends. We often go to a cafe or sing karaoke. On Sunday, I go for a walk in the park and do some gardening. Last month, I took up drawing. I'm not very good at it yet, but it helps me relax.",
+      vi: 'Tôi làm việc từ thứ Hai đến thứ Sáu, nên tôi rất thích cuối tuần. Sáng thứ Bảy, tôi chơi cầu lông với đồng nghiệp. Buổi chiều, tôi thường đọc sách hoặc nghe nhạc ở nhà. Tối thứ Bảy, tôi đi chơi với bạn bè. Chúng tôi hay đi cà phê hoặc hát karaoke. Chủ nhật, tôi đi dạo trong công viên và làm vườn một chút. Tháng trước, tôi bắt đầu học vẽ. Tôi vẽ chưa đẹp lắm, nhưng nó giúp tôi thư giãn.',
+      questions: [
+        { q: 'Who does the writer play badminton with?', options: ['Family', 'Colleagues', 'Neighbors'], a: 1 },
+        { q: 'What does the writer do on Saturday night?', options: ['Hangs out with friends', 'Works overtime', 'Watches TV alone'], a: 0 },
+        { q: 'What new hobby did the writer take up?', options: ['Yoga', 'Drawing', 'Fishing'], a: 1 }
+      ]
+    },
+    writing: [
+      { vi: 'Lúc rảnh bạn thích làm gì?', en: ['What do you like doing in your free time?', 'What do you like to do in your free time?', 'What do you do in your free time?'] },
+      { vi: 'Tôi thích nghe nhạc.', en: ['I like listening to music.', 'I like to listen to music.', 'I love listening to music.'] },
+      { vi: 'Bạn có thích thể thao không?', en: ['Do you like sports?', 'Do you like sport?'] },
+      { vi: 'Cuối tuần tôi đi leo núi.', en: ['I go hiking on weekends.', 'I go hiking on the weekend.', 'I go hiking at the weekend.'] }
+    ],
+    journal: 'Viết về 2–3 sở thích của bạn: bạn làm khi nào, với ai, và vì sao bạn thích.'
   }
 ];
 

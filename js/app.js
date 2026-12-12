@@ -5,7 +5,8 @@
   const TOPICS = window.TOPICS || [];
   const byId = Object.fromEntries(TOPICS.map(t => [t.id, t]));
   // Lộ trình gợi ý cho người học lại từ đầu
-  const PATH = ['greetings', 'numbers', 'daily', 'clarify', 'airport', 'hotel', 'directions', 'transport', 'restaurant', 'shopping', 'money', 'phone', 'sightseeing', 'smalltalk', 'weather', 'emergency']
+  const PATH = ['greetings', 'numbers', 'family', 'daily', 'fooddrink', 'clarify', 'airport', 'hotel', 'directions', 'transport',
+    'restaurant', 'clothes', 'shopping', 'money', 'phone', 'sightseeing', 'home', 'work', 'hobbies', 'smalltalk', 'weather', 'emergency']
     .filter(id => byId[id]);
   const SKILLS = [
     { id: 'vocab', icon: '📚', name: 'Từ vựng', short: 'Từ' },
@@ -289,7 +290,7 @@
         <li><b>📖 Đọc</b> – đọc bài ngắn, chạm vào từ để nghe, trả lời câu hỏi.</li>
         <li><b>✍️ Viết</b> – dịch câu, sắp xếp câu và viết nhật ký ngắn.</li>
       </ol>
-      <p class="muted small">Mới học lại? Đi theo thứ tự: Bảng chữ cái → Chào hỏi → Số & giờ → Sinh hoạt → rồi tới các chủ đề du lịch. Nút “Học tiếp” sẽ tự gợi ý cho bạn.</p>
+      <p class="muted small">Mới học lại? Đi theo thứ tự: Bảng chữ cái → Chào hỏi → Số & giờ → Gia đình → Sinh hoạt → Đồ ăn, rồi tới các chủ đề du lịch (xen kẽ các chủ đề nền tảng còn lại). Nút “Học tiếp” sẽ tự gợi ý cho bạn.</p>
       <p class="muted small">💾 Sao lưu / khôi phục tiến độ: bấm ⚙️ ở góc trên bên phải.</p>
     </section>`;
     const bn = $('#bkNow');
