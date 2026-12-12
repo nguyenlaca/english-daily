@@ -9,7 +9,8 @@ const CORE = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  // cache: 'reload' = bỏ qua bộ nhớ đệm của trình duyệt, luôn lấy file mới nhất từ máy chủ
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -26,6 +27,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (FONT_HOSTS.includes(url.hostname)) { e.respondWith(cacheFirst(req)); return; }
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('/version.json')) return; // kiểm tra cập nhật: luôn hỏi thẳng máy chủ
   e.respondWith(networkFirst(req));
 });
 
@@ -43,7 +45,8 @@ async function cacheFirst(req) {
 
 async function networkFirst(req) {
   const cache = await caches.open(CACHE);
-  const net = fetch(req).then(res => {
+  // no-cache: hỏi lại máy chủ xem file có đổi không (nhanh, nhưng không bao giờ dùng bản cũ khi có mạng)
+  const net = (req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req, { cache: 'no-cache' })).then(res => {
     if (res.ok) cache.put(req, res.clone());
     return res;
   });

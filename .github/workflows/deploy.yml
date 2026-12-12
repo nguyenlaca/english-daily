@@ -41,7 +41,15 @@ jobs:
       - name: Prepare site
         run: |
           mkdir _site
-          cp -r index.html css js _site/
+          cp -r index.html css js icons sw.js manifest.webmanifest _site/
+          # Mã phiên bản = 7 ký tự đầu của commit: dùng để web tự biết có bản mới
+          # và để trình duyệt luôn tải file mới (không cần tự sửa ?v= bằng tay nữa)
+          V="${GITHUB_SHA::7}"
+          sed -i -E "s/\?v=[0-9a-z]+/?v=$V/g" _site/index.html _site/js/sync.js
+          sed -i "s/name=\"app-version\" content=\"dev\"/name=\"app-version\" content=\"$V\"/" _site/index.html
+          sed -i -E "s/english-daily-v[0-9a-z]+/english-daily-$V/" _site/sw.js
+          printf '{"v":"%s","time":"%s"}\n' "$V" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > _site/version.json
+          grep -c "$V" _site/index.html _site/sw.js _site/js/sync.js
 
       - uses: actions/configure-pages@v5
 

@@ -1505,6 +1505,54 @@
   window.EnglishDailyBackup = { exportFile, open: openSettings };
 
   // ---------------- Cổng nối cho phần đồng bộ tài khoản (js/sync.js) ----------------
+  // ---------------- 🆕 Tự cập nhật bản mới ----------------
+  // Khi cài lên màn hình chính, iPhone giữ app trong bộ nhớ và không có nút tải lại.
+  // Mỗi lần mở lại app (và 30 phút một lần), web hỏi máy chủ phiên bản mới nhất (version.json).
+  // Nếu khác bản đang chạy: đang ở trang chủ thì tự tải lại, đang học dở thì hiện thanh "Cập nhật".
+  const APP_VER = (document.querySelector('meta[name="app-version"]') || {}).content || 'dev';
+  let newVer = null, lastCheck = 0;
+  // Bỏ "?u=..." trên địa chỉ sau khi đã tải lại bản mới
+  if (/[?&]u=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+  function applyUpdate(hash) {
+    sessionStorage.setItem('edUpdTo', newVer || '');
+    if (typeof hash !== 'string') hash = location.hash;
+    // thêm ?u= để chắc chắn trình duyệt lấy trang mới, không dùng bản đã lưu
+    location.replace(location.pathname + '?u=' + encodeURIComponent(newVer || Date.now()) + hash);
+  }
+  const busy = () => !(!location.hash || location.hash === '#/' || location.hash === '#') || $('#settings').open || $('.big-view');
+  function showUpdateBar() {
+    if ($('#updBar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'updBar'; bar.className = 'upd-bar';
+    bar.innerHTML = '<span>🆕 Đã có bản cập nhật mới</span><button class="btn small primary" id="updNow">Cập nhật</button><button class="upd-x" aria-label="Để sau">✕</button>';
+    document.body.appendChild(bar);
+    $('#updNow').onclick = () => applyUpdate();
+    $('.upd-x', bar).onclick = () => bar.remove();
+  }
+  async function checkUpdate(force) {
+    if (APP_VER === 'dev' || !navigator.onLine) return null;
+    if (!force && Date.now() - lastCheck < 60000) return null;
+    lastCheck = Date.now();
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return null;
+      const v = (await r.json()).v;
+      if (!v || v === APP_VER) return v;
+      newVer = v;
+      // đã tải lại cho bản này mà vẫn chưa nhận (mạng chậm…) → không tự tải lại nữa, chỉ hiện thanh
+      const tried = sessionStorage.getItem('edUpdTo') === v;
+      if (!busy() && !tried) applyUpdate(); else showUpdateBar();
+      return v;
+    } catch (e) { return null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) checkUpdate(true); });
+  window.addEventListener('online', () => checkUpdate(true));
+  setTimeout(() => checkUpdate(true), 2500);
+  setInterval(() => { if (document.visibilityState === 'visible') checkUpdate(); }, 30 * 60000);
+  // Bấm logo 🌏 khi đã có bản mới → tải lại luôn
+  $('.brand').addEventListener('click', e => { if (newVer) { e.preventDefault(); applyUpdate('#/'); } });
+
   // ---------------- 📲 Cài lên màn hình chính + dùng khi không có mạng ----------------
   let installEvt = null;
   const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1520,9 +1568,19 @@
     else if (!installEvt) html += '<br>📲 Để cài: mở menu trình duyệt (⋮) → <b>“Cài đặt ứng dụng”</b> hoặc <b>“Thêm vào màn hình chính”</b>.';
     box.innerHTML = html;
     btn.hidden = !installEvt || isStandalone();
+    const vi = $('#verInfo');
+    if (vi) vi.textContent = APP_VER === 'dev' ? 'Phiên bản thử nghiệm' : `Phiên bản: ${APP_VER}`;
   }
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; installInfo(); });
   window.addEventListener('appinstalled', () => { installEvt = null; installInfo(); toast('📲 Đã cài English Daily lên máy!', 2600); });
+  $('#checkUpd').onclick = async () => {
+    const b = $('#checkUpd'); b.disabled = true; b.textContent = '⏳ Đang kiểm tra…';
+    const v = await checkUpdate(true);
+    b.disabled = false; b.textContent = '🔄 Kiểm tra cập nhật';
+    if (!navigator.onLine) toast('📴 Đang không có mạng');
+    else if (v && v === APP_VER) toast('✅ Bạn đang dùng bản mới nhất', 2200);
+    else if (!v) toast('Chưa kiểm tra được, thử lại sau nhé', 2200);
+  };
   $('#installBtn').onclick = async () => {
     if (!installEvt) return;
     installEvt.prompt();

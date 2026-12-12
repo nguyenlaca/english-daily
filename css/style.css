@@ -432,3 +432,10 @@ mark { background: #fbe6a6; color: inherit; border-radius: 4px; padding: 0 2px; 
   .gl-ex { margin-left: 0; }
 }
 .keys summary > .muted { display: block; margin-top: 2px; }
+
+/* ---------- 🆕 Thanh cập nhật ---------- */
+.upd-bar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 10px;
+  background: #3b2a1e; color: #fff6e8; padding: 8px 8px 8px 16px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,.25); font-weight: 600; white-space: nowrap; max-width: calc(100% - 24px); animation: upd-in .25s ease-out; }
+@keyframes upd-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.upd-x { border: 0; background: transparent; color: #fff6e8; font-size: 1rem; cursor: pointer; padding: 4px 8px; }
+.ver-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
