@@ -370,3 +370,8 @@ a.srs-card:hover { box-shadow: 0 6px 18px rgba(90, 60, 30, .14); }
 .big-vi { font-size: 1.15rem; color: var(--muted); margin: 18px 0 10px; }
 .big-x { position: absolute; top: 16px; right: 16px; background: var(--primary-soft); }
 .install-info { line-height: 1.6; }
+
+/* Nút "Mang máng" ở thẻ từ vựng */
+.vocab-grade { max-width: 520px; margin-top: 12px; }
+.btn.half { background: #fbf1d6; border-color: #ecd9a3; color: #7a5a06; }
+.half-mark { font-size: .85rem; }

@@ -62,7 +62,7 @@
 
   // ---------------- Lưu tiến độ ----------------
   const KEY = 'englishDaily.v1';
-  const fresh = () => ({ xp: 0, streak: 0, lastStudy: null, today: { date: null, xp: 0 }, goal: 50, topics: {}, known: {}, journal: {}, srs: {}, settings: { rate: 0.9, voice: '' } });
+  const fresh = () => ({ xp: 0, streak: 0, lastStudy: null, today: { date: null, xp: 0 }, goal: 50, topics: {}, known: {}, journal: {}, srs: {}, half: {}, settings: { rate: 0.9, voice: '' } });
   let S = (() => {
     try { const d = JSON.parse(localStorage.getItem(KEY)); return d ? Object.assign(fresh(), d) : fresh(); } catch (e) { return fresh(); }
   })();
@@ -80,7 +80,7 @@
     const out = Object.assign(n, data);
     out.settings = Object.assign(fresh().settings, data.settings || {});
     out.today = Object.assign({ date: null, xp: 0 }, data.today || {});
-    ['topics', 'known', 'journal', 'srs'].forEach(k => { if (!out[k] || typeof out[k] !== 'object') out[k] = {}; });
+    ['topics', 'known', 'journal', 'srs', 'half'].forEach(k => { if (!out[k] || typeof out[k] !== 'object') out[k] = {}; });
     return out;
   }
   // Gộp tiến độ của 2 máy: không mất phần đã học ở máy nào.
@@ -124,6 +124,9 @@
     [a.srs || {}, b.srs || {}].forEach(r => Object.keys(r).forEach(w => {
       if (r[w] && (!m.srs[w] || (r[w].t || 0) > (m.srs[w].t || 0))) m.srs[w] = r[w];
     }));
+    // Từ "mang máng": giữ nếu máy nào có, trừ khi đã thuộc hẳn
+    m.half = {};
+    [a.half || {}, b.half || {}].forEach(h => Object.keys(h).forEach(w => { if (h[w] && !m.known[w]) m.half[w] = true; }));
     m.lastBackup = [a.lastBackup, b.lastBackup].filter(Boolean).sort().pop() || null;
     m.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
     return normalizeState(m);
@@ -402,6 +405,7 @@
   // ----- 📚 Từ vựng -----
   function paneVocab(t, pane) {
     let i = 0, flipped = false;
+    const again = new Set(); // thẻ "mang máng" đã được cho xem lại trong lượt này
     const levels = topicLevels(t);
     let lv = tp(t.id).vocabLevel;
     if (!levels.some(L => L.n === lv) || !levelOpen(t, lv)) lv = levels.length ? levels[0].n : 1;
@@ -411,7 +415,7 @@
       const tip = open ? '' : `Thuộc ít nhất ${needAt(t, L.n - 1)}/${wordsAt(t, L.n - 1).length} từ cấp ${lvName(L.n - 1)} để mở khóa`;
       return `<button class="seg-btn ${L.n === lv ? 'active' : ''} ${open ? '' : 'locked'}" data-lv="${L.n}" title="${esc(tip)}">${open ? '' : '🔒 '}${L.name}<span class="cnt">${knownAt(t, L.n)}/${wordsAt(t, L.n).length}</span></button>`;
     }).join('')}</div>`;
-    const setLevel = n => { lv = n; tp(t.id).vocabLevel = n; save(); words = wordsAt(t, lv); i = 0; flipped = false; draw(); };
+    const setLevel = n => { lv = n; tp(t.id).vocabLevel = n; save(); words = wordsAt(t, lv); again.clear(); i = 0; flipped = false; draw(); };
     function bindLevels() {
       $$('.lv-seg .seg-btn', pane).forEach(b => b.onclick = () => {
         const n = +b.dataset.lv;
@@ -421,21 +425,23 @@
     }
     const nextLevel = () => levels.find(L => L.n === lv + 1);
     const list = () => `<div class="card"><h3>📋 Danh sách từ</h3><table class="vlist">${words.map(w => `
-      <tr><td>${esc(w.en)} ${S.known[w.en] ? '<span class="known-mark" title="Đã thuộc">✓</span>' : ''}<div class="ipa">${esc(w.ipa || '')}</div></td>
+      <tr><td>${esc(w.en)} ${S.known[w.en] ? '<span class="known-mark" title="Đã thuộc">✓</span>' : S.half[w.en] ? '<span class="half-mark" title="Nhớ mang máng – sẽ ôn lại">🤔</span>' : ''}<div class="ipa">${esc(w.ipa || '')}</div></td>
       <td>${esc(w.vi)}</td><td style="text-align:right"><button class="mini" data-say="${esc(w.en)}">🔊</button></td></tr>`).join('')}</table></div>`;
     function draw() {
       if (i >= words.length) {
         markDone(t, 'vocab');
+        words = wordsAt(t, lv); // bỏ các thẻ "mang máng" được xem lại thêm
         const k = words.filter(w => S.known[w.en]).length;
+        const hf = words.filter(w => !S.known[w.en] && S.half[w.en]).length;
         const nx = nextLevel();
         const nxOpen = !!nx && levelOpen(t, nx.n);
         const lvNote = !nx ? '' : nxOpen
           ? `<p>🔓 Cấp <b>${nx.name}</b> đã mở khóa!</p>`
           : `<p class="muted small">🔒 Thuộc ít nhất ${needAt(t, lv)}/${words.length} từ để mở khóa cấp <b>${nx.name}</b>.</p>`;
         pane.innerHTML = `${levelBar()}<div class="card center done-card"><div class="emoji">🎉</div><h2>Bạn đã học xong ${words.length} từ${levels.length > 1 ? ` cấp ${lvName(lv)}` : ''}!</h2>
-          <p class="muted">Đã thuộc ${k}/${words.length} từ. ${k < words.length ? 'Học lại để nhớ những từ còn lại nhé.' : 'Tuyệt vời!'}</p>${lvNote}
+          <p class="muted">Đã thuộc ${k}/${words.length} từ${hf ? ` · 🤔 Mang máng ${hf} từ (sẽ có trong “Ôn tập hôm nay” ngày mai)` : ''}. ${k < words.length ? 'Học lại để nhớ những từ còn lại nhé.' : 'Tuyệt vời!'}</p>${lvNote}
           <div class="row center"><button class="btn" id="again">🔁 Học lại</button>${nxOpen ? `<button class="btn" id="nextLv">Học cấp ${nx.name} →</button>` : ''}${nextSkillLink(t, 'vocab')}</div></div>${list()}`;
-        $('#again').onclick = () => { i = 0; flipped = false; draw(); };
+        $('#again').onclick = () => { again.clear(); i = 0; flipped = false; draw(); };
         if (nxOpen) $('#nextLv').onclick = () => setLevel(nx.n);
         bindLevels();
         return;
@@ -450,16 +456,24 @@
             <div class="face back"><div class="word vi">${esc(w.vi)}</div><div class="ipa">${esc(w.en)} ${esc(w.ipa || '')}</div></div>
           </div>
           <div class="row center">${sayBtns(w.en)}</div>
-          <div class="row center">
-            <button class="btn warn" id="no">😕 Chưa thuộc</button>
-            <button class="btn good" id="yes">✅ Đã thuộc</button>
+          <div class="srs-grade vocab-grade">
+            <button class="btn warn" id="no">😕 Chưa thuộc<small>học lại sau</small></button>
+            <button class="btn half" id="half">🤔 Mang máng<small>ôn lại ngày mai</small></button>
+            <button class="btn good" id="yes">✅ Đã thuộc<small>nhớ rồi</small></button>
           </div>
         </div>${list()}`;
       $('#card').onclick = () => { flipped = !flipped; $('#card').classList.toggle('flipped', flipped); };
-      $('#no').onclick = () => { S.known[w.en] = false; srsForgot(w.en); save(); i++; flipped = false; draw(); };
+      $('#no').onclick = () => { S.known[w.en] = false; delete S.half[w.en]; srsForgot(w.en); save(); i++; flipped = false; draw(); };
+      // Nửa thuộc nửa chưa: chưa tính là "đã thuộc", xem lại thẻ này một lần ở cuối lượt và đưa vào "Ôn tập hôm nay" ngày mai.
+      // Ngày mai ôn mà nhớ được thì tự chuyển thành "Đã thuộc".
+      $('#half').onclick = () => {
+        S.known[w.en] = false; S.half[w.en] = true; srsHalf(w.en); save();
+        if (!again.has(w.en)) { again.add(w.en); words = words.concat([w]); toast('🤔 Thẻ này sẽ hiện lại một lần cuối lượt', 1800); }
+        i++; flipped = false; draw();
+      };
       $('#yes').onclick = () => {
         const nx = nextLevel(), wasOpen = !!nx && levelOpen(t, nx.n);
-        srsAdd(w.en);
+        srsAdd(w.en); delete S.half[w.en];
         if (!S.known[w.en]) { S.known[w.en] = true; addXP(1); } else save();
         if (nx && !wasOpen && levelOpen(t, nx.n)) toast(`🔓 Đã mở khóa cấp “${nx.name}”!`, 2600);
         i++; flipped = false; draw();
@@ -929,6 +943,10 @@
     const r = S.srs[en];
     S.srs[en] = { due: dayAfter(1), step: 0, t: Date.now(), lapses: (r ? r.lapses || 0 : 0) + (r ? 1 : 0) };
   }
+  function srsHalf(en) {
+    const r = S.srs[en];
+    S.srs[en] = { due: dayAfter(1), step: 0, t: Date.now(), lapses: r ? r.lapses || 0 : 0 };
+  }
   // Khoảng cách (ngày) nếu chấm điểm: 0 = Quên, 1 = Nhớ, 2 = Dễ
   function srsNextStep(r, grade) { return grade === 0 ? 0 : Math.min(SRS_DAYS.length - 1, (r.step || 0) + grade); }
   function srsRate(en, grade) {
@@ -985,7 +1003,7 @@
         <div class="q-top"><span class="muted small">${i + 1}/${queue.length}</span><div class="bar thin"><i style="width:${i / queue.length * 100}%"></i></div></div>
         <div class="srs-word">${esc(w.en)}</div>
         <div class="ipa center">${esc(w.ipa || '')}</div>
-        <div class="muted small center">${t.icon} ${esc(t.name)}${(r.lapses || 0) >= 2 ? ' · <span class="srs-hard">từ hay quên</span>' : ''}</div>
+        <div class="muted small center">${t.icon} ${esc(t.name)}${S.half[en] ? ' · 🤔 đang nhớ mang máng' : (r.lapses || 0) >= 2 ? ' · <span class="srs-hard">từ hay quên</span>' : ''}</div>
         <div class="row center">${sayBtns(w.en)}</div>
         ${shown ? `<div class="srs-mean">${esc(w.vi)}</div>
           <p class="muted small center">Bạn nhớ từ này thế nào?</p>
@@ -1000,6 +1018,7 @@
       $$('[data-g]').forEach(b => b.onclick = () => {
         const g = +b.dataset.g;
         if (g === 0 || !retry) srsRate(en, g);
+        if (g > 0 && !retry && !S.known[en]) { S.known[en] = true; delete S.half[en]; } // nhớ được khi ôn → tính là đã thuộc
         if (g === 0) {
           again++;
           if (!requeued.has(en)) { requeued.add(en); queue.push(en); } // ôn lại thêm 1 lần cuối lượt
