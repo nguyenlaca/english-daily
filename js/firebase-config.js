@@ -6,7 +6,14 @@
  *
  * Để trống (null) thì web chạy như cũ, tiến độ chỉ lưu trên trình duyệt.
  */
-window.FIREBASE_CONFIG = null;
+window.FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyCrgeAi2sA5kI1YiY9OLyDvGc6gUS_d68s',
+  authDomain: 'english-daily-9d0ed.firebaseapp.com',
+  projectId: 'english-daily-9d0ed',
+  storageBucket: 'english-daily-9d0ed.firebasestorage.app',
+  messagingSenderId: '809848367680',
+  appId: '1:809848367680:web:2cbd9cd9b0679329014da5'
+};
 /* Ví dụ sau khi điền:
 window.FIREBASE_CONFIG = {
   apiKey: 'AIza...',
