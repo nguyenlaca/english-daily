@@ -62,7 +62,7 @@
 
   // ---------------- Lưu tiến độ ----------------
   const KEY = 'englishDaily.v1';
-  const fresh = () => ({ xp: 0, streak: 0, lastStudy: null, today: { date: null, xp: 0 }, goal: 50, topics: {}, known: {}, journal: {}, srs: {}, half: {}, settings: { rate: 0.9, voice: '' } });
+  const fresh = () => ({ xp: 0, streak: 0, lastStudy: null, today: { date: null, xp: 0 }, goal: 50, topics: {}, known: {}, journal: {}, srs: {}, half: {}, gram: {}, settings: { rate: 0.9, voice: '' } });
   let S = (() => {
     try { const d = JSON.parse(localStorage.getItem(KEY)); return d ? Object.assign(fresh(), d) : fresh(); } catch (e) { return fresh(); }
   })();
@@ -80,7 +80,7 @@
     const out = Object.assign(n, data);
     out.settings = Object.assign(fresh().settings, data.settings || {});
     out.today = Object.assign({ date: null, xp: 0 }, data.today || {});
-    ['topics', 'known', 'journal', 'srs', 'half'].forEach(k => { if (!out[k] || typeof out[k] !== 'object') out[k] = {}; });
+    ['topics', 'known', 'journal', 'srs', 'half', 'gram'].forEach(k => { if (!out[k] || typeof out[k] !== 'object') out[k] = {}; });
     return out;
   }
   // Gộp tiến độ của 2 máy: không mất phần đã học ở máy nào.
@@ -127,6 +127,7 @@
     // Từ "mang máng": giữ nếu máy nào có, trừ khi đã thuộc hẳn
     m.half = {};
     [a.half || {}, b.half || {}].forEach(h => Object.keys(h).forEach(w => { if (h[w] && !m.known[w]) m.half[w] = true; }));
+    m.gram = Object.assign({}, a.gram, b.gram); // bài ngữ pháp đã làm: máy nào xong cũng giữ
     m.lastBackup = [a.lastBackup, b.lastBackup].filter(Boolean).sort().pop() || null;
     m.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
     return normalizeState(m);
@@ -280,6 +281,8 @@
     else if (h[0] === 'alphabet') renderAlphabet();
     else if (h[0] === 'srs') renderSrs();
     else if (h[0] === 'phrasebook') renderPhrasebook();
+    else if (h[0] === 'grammar' && gById[h[1]]) renderGrammar(gById[h[1]], h[2]);
+    else if (h[0] === 'grammar') renderGrammarList();
     else renderHome();
     window.scrollTo(0, 0);
   }
@@ -352,6 +355,8 @@
     <div class="grid">
       <a class="topic-card basic" href="#/alphabet"><div class="ic">🔤</div><div class="t">Bảng chữ cái</div><div class="s">The Alphabet</div>
         <div class="dots"><span class="dot">A</span><span class="dot">B</span><span class="dot">C</span><span class="dot">…</span></div></a>
+      <a class="topic-card basic" href="#/grammar"><div class="ic">📐</div><div class="t">Ngữ pháp dễ hiểu</div><div class="s">Grammar</div>
+        <div class="dots"><span class="dot ${GRAMMAR.some(g => S.gram[g.id]) ? 'on' : ''}">${GRAMMAR.filter(g => S.gram[g.id]).length}/${GRAMMAR.length} bài</span></div></a>
       ${TOPICS.filter(t => t.group === 'basic').map(topicCard).join('')}</div>
 
     <section class="card howto" style="margin-top:22px">
@@ -794,8 +799,6 @@
   // ----- 📖 Đọc -----
   function paneRead(t, pane) {
     const r = t.reading;
-    const vmap = {};
-    t.vocab.forEach(v => v.en.toLowerCase().split(' ').length === 1 && (vmap[v.en.toLowerCase()] = v));
     const sentences = r.text.match(/[^.!?]+[.!?]+["”']?\s*/g) || [r.text];
     const passageHTML = sentences.map((s, k) => `<span class="sent" data-s="${k}">${s.split(/(\s+)/).map(tok => /^\s+$/.test(tok) || !tok ? tok : `<span class="w">${esc(tok)}</span>`).join('')}</span>`).join('');
     pane.innerHTML = `
@@ -807,22 +810,25 @@
             <label class="switch"><input type="checkbox" id="showTr"> Bản dịch</label>
           </div></div>
         <div class="passage" id="passage">${passageHTML}</div>
-        <div class="word-info" id="winfo"><span class="muted">👆 Chạm vào một từ để nghe phát âm.</span></div>
+        <div class="word-info" id="winfo"><span class="muted">👆 Chạm vào một từ để nghe phát âm, xem <b>nghĩa</b>, <b>loại từ</b> (danh từ, động từ, tính từ…) và <b>họ từ</b>.</span></div>
         <div class="translation" id="tr">${esc(r.vi)}</div>
       </div>
+      ${keysHTML(t)}
       <div class="card" id="rq">
         <h3>❓ Câu hỏi đọc hiểu</h3>
         <p class="muted">Đọc kỹ bài rồi trả lời ${r.questions.length} câu hỏi.</p>
         <button class="btn primary" id="startR">▶ Làm bài</button>
-      </div>`;
+      </div>
+      ${gramCardsHTML(t)}`;
     $('#showTr').onchange = e => $('#tr').classList.toggle('show', e.target.checked);
     $('#passage').onclick = e => {
       const w = e.target.closest('.w'); if (!w) return;
       const clean = w.textContent.replace(/[^A-Za-z'’-]/g, '').replace(/’/g, "'");
       if (!clean) return;
       speak(clean);
-      const v = vmap[clean.toLowerCase()];
-      $('#winfo').innerHTML = `<b>${esc(clean)}</b> ${v ? `${esc(v.ipa || '')} — ${esc(v.vi)}` : '<span class="muted">— nghe lại hoặc tra từ điển nếu chưa biết</span>'} <button class="mini" data-say="${esc(clean)}" data-slow="1">🐢</button>`;
+      $$('.w.on', pane).forEach(x => x.classList.remove('on')); w.classList.add('on');
+      const sent = w.closest('.sent');
+      $('#winfo').innerHTML = wordInfoHTML(clean, sent ? sent.textContent : '');
     };
     $('#readAll').onclick = async () => {
       const my = ++runToken;
@@ -1141,6 +1147,137 @@
     ov.onclick = e => { if (!e.target.closest('[data-say]')) close(); };
     document.addEventListener('keydown', onKey);
     document.body.appendChild(ov);
+  }
+
+  // ---------------- 📝 Từ điển nhỏ cho bài đọc ----------------
+  const GLOSS = window.GLOSS || {}, GPHRASES = window.GLOSS_PHRASES || [], FAMILY = window.WORD_FAMILY || {};
+  const POS = {
+    n: ['danh từ', 'n'], v: ['động từ', 'v'], adj: ['tính từ', 'adj'], adv: ['trạng từ', 'adv'], prep: ['giới từ', 'prep'],
+    pron: ['đại từ', 'pron'], conj: ['liên từ', 'conj'], det: ['từ hạn định', 'det'], num: ['số từ', 'num'], aux: ['trợ động từ', 'aux'],
+    int: ['thán từ', 'int'], name: ['tên riêng', 'name'], 'adj/n': ['tính từ / danh từ', 'adj']
+  };
+  const posChip = p => { const x = POS[p] || [p, p]; return `<span class="pos pos-${x[1]}" title="${esc(x[0])}">${esc(x[0])}</span>`; };
+  const ipaOf = en => (WORDS[en] && WORDS[en].w.ipa) || '';
+  function glossOf(word) {
+    const k = word.toLowerCase().replace(/’/g, "'");
+    let raw = GLOSS[k];
+    if (raw == null && /'s$/.test(k)) raw = GLOSS[k.slice(0, -2)];
+    if (raw == null) return null;
+    const [pos, vi, note, base] = raw.split('|');
+    return { pos, vi, note: note || '', base: base || '' };
+  }
+  // Cụm từ trong câu có chứa từ được chạm
+  function phrasesIn(sentence, word) {
+    const s = sentence.toLowerCase().replace(/’/g, "'"), w = word.toLowerCase();
+    return GPHRASES.filter(p => {
+      const m = s.match(new RegExp('\\b(?:' + p.m + ')\\b', 'g'));
+      return m && m.some(x => new RegExp('(^|[^a-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z])').test(x));
+    });
+  }
+  const familyHTML = key => {
+    const f = FAMILY[key]; if (!f) return '';
+    return `<div class="fam"><span class="fam-l">👪 Họ từ:</span> ${f.map(([w, p, vi]) => `<span class="fam-i"><button class="mini" data-say="${esc(w)}">🔊</button><b>${esc(w)}</b> ${posChip(p)} ${esc(vi)}</span>`).join('')}</div>`;
+  };
+  function wordInfoHTML(word, sentence) {
+    const g = glossOf(word);
+    const ipa = ipaOf(word.toLowerCase()) || (g && g.base ? ipaOf(g.base) : '');
+    const ph = phrasesIn(sentence || '', word);
+    let h = `<div class="wi-top"><b class="wi-w">${esc(word)}</b> ${ipa ? `<span class="ipa">${esc(ipa)}</span>` : ''}
+      <button class="mini" data-say="${esc(word)}">🔊</button><button class="mini" data-say="${esc(word)}" data-slow="1">🐢</button></div>`;
+    if (g) {
+      h += `<div class="wi-mean">${posChip(g.pos)} ${esc(g.vi)}</div>`;
+      if (g.base && g.base !== word.toLowerCase()) {
+        const bg = glossOf(g.base);
+        h += `<div class="wi-note">↩️ Dạng gốc: <b>${esc(g.base)}</b>${bg && bg.pos !== 'name' ? ` (${esc(bg.vi)})` : ''} <button class="mini" data-say="${esc(g.base)}">🔊</button></div>`;
+      }
+      if (g.note) h += `<div class="wi-note">💡 ${esc(g.note)}</div>`;
+    } else h += '<div class="muted small">Chưa có nghĩa của từ này trong từ điển nhỏ. Bấm 🔊 để nghe lại.</div>';
+    if (ph.length) h += ph.map(p => `<div class="wi-ph">📌 Cụm từ: <b>${esc(p.base)}</b> = ${esc(p.vi)}</div>`).join('');
+    h += familyHTML(g && g.base && FAMILY[g.base] ? g.base : word.toLowerCase());
+    return h;
+  }
+  // Danh sách từ & cụm từ đáng học trong một bài đọc
+  function readingKeys(t) {
+    const r = t.reading, text = r.text.toLowerCase().replace(/’/g, "'");
+    const phrases = GPHRASES.filter(p => new RegExp('\\b(?:' + p.m + ')\\b').test(text));
+    const seen = new Set(), fams = [];
+    (r.text.match(/[A-Za-z'’-]+/g) || []).forEach(tok => {
+      const g = glossOf(tok); if (!g) return;
+      const w0 = tok.toLowerCase().replace(/’/g, "'"), key = g.base && FAMILY[g.base] ? g.base : w0;
+      if (FAMILY[key] && !seen.has(key)) { seen.add(key); fams.push({ tok, g, key }); }
+    });
+    return { phrases, fams };
+  }
+  function keysHTML(t) {
+    const { phrases, fams } = readingKeys(t);
+    if (!phrases.length && !fams.length) return '';
+    return `<details class="card keys">
+      <summary><h3>📝 Từ & cụm từ trong bài <span class="muted small">(${phrases.length + fams.length})</span></h3><span class="muted small">Loại từ, nghĩa và họ từ (danh từ, động từ, tính từ… cùng gốc)</span></summary>
+      ${phrases.length ? `<h4>📌 Cụm từ hay</h4><div class="ph-list">${phrases.map(p => `<div class="ph-i"><button class="mini" data-say="${esc(p.base.replace(/…/g, ''))}">🔊</button><b>${esc(p.base)}</b> <span>${esc(p.vi)}</span></div>`).join('')}</div>` : ''}
+      ${fams.length ? `<h4>👪 Họ từ</h4>${fams.map(({ tok, g, key }) => `<div class="fam-row"><div class="fam-h"><b>${esc(tok.replace(/’/g, "'"))}</b> ${posChip(g.pos)} <span>${esc(g.vi)}</span></div>${familyHTML(key)}</div>`).join('')}` : ''}
+    </details>`;
+  }
+
+  // ---------------- 📐 Ngữ pháp ----------------
+  const GRAMMAR = window.GRAMMAR || [];
+  const gById = Object.fromEntries(GRAMMAR.map(g => [g.id, g]));
+  const grammarFor = t => GRAMMAR.filter(g => g.topics.includes(t.id));
+  const sentencesOf = t => [...(t.reading.text.match(/[^.!?]+[.!?]+["”']?/g) || [t.reading.text]).map(s => s.trim())];
+  // Bôi đậm phần khớp cấu trúc ngữ pháp trong câu (an toàn với HTML)
+  function markGrammar(sentence, find) {
+    const re = new RegExp(find, 'gi');
+    let out = '', last = 0, m;
+    while ((m = re.exec(sentence))) {
+      if (!m[0]) { re.lastIndex++; continue; }
+      // bỏ phần dấu câu ở đầu (cho các mẫu bắt đầu bằng ^ hoặc dấu chấm)
+      const lead = (m[0].match(/^[^A-Za-z']*/) || [''])[0].length;
+      out += esc(sentence.slice(last, m.index + lead)) + '<mark>' + esc(m[0].slice(lead)) + '</mark>';
+      last = m.index + m[0].length;
+    }
+    return out + esc(sentence.slice(last));
+  }
+  function grammarHits(g, t, max = 2) {
+    const re = new RegExp(g.find, 'i');
+    return sentencesOf(t).filter(s => re.test(s)).slice(0, max);
+  }
+  const ex = s => s.replace(/<[^>]+>/g, ''); // câu ví dụ không có thẻ (để đọc)
+  function gramCardsHTML(t) {
+    const list = grammarFor(t); if (!list.length) return '';
+    return `<div class="card gram-box"><h3>📐 Ngữ pháp trong bài</h3>
+      <p class="muted small">Các cấu trúc được dùng trong bài đọc này. Phần <mark>tô vàng</mark> là chỗ dùng cấu trúc.</p>
+      ${list.map(g => `<a class="gram-link" href="#/grammar/${g.id}/${t.id}">
+        <div class="gl-top"><span class="gl-ic">${g.icon}</span><div><b>${esc(g.title)}</b>${S.gram[g.id] ? ' <span class="known-mark" title="Đã làm bài tập">✓</span>' : ''}<div class="muted small">${g.use}</div></div></div>
+        ${grammarHits(g, t).map(s => `<div class="gl-ex">“${markGrammar(s, g.find)}”</div>`).join('')}
+        <span class="gl-go">Học cấu trúc này →</span></a>`).join('')}
+    </div>`;
+  }
+  function renderGrammarList() {
+    const done = GRAMMAR.filter(g => S.gram[g.id]).length;
+    const lvName = { 1: '🌱 Cơ bản', 2: '🌿 Tiếp theo' };
+    app.innerHTML = `<a class="back" href="#/">← Trang chủ</a>
+      <div class="topic-title"><span class="big-icon">📐</span><div><h1>Ngữ pháp dễ hiểu</h1><div class="muted">${GRAMMAR.length} bài ngắn · công thức, ví dụ, lỗi hay gặp và bài tập nhỏ · Đã làm ${done}/${GRAMMAR.length}</div></div></div>
+      ${[1, 2].map(lv => `<h2 class="section-title">${lvName[lv]}</h2><div class="gram-grid">${GRAMMAR.filter(g => g.level === lv).map(g => `
+        <a class="card gram-item" href="#/grammar/${g.id}"><span class="gl-ic">${g.icon}</span><div><b>${esc(g.title)}</b>${S.gram[g.id] ? ' <span class="known-mark">✓</span>' : ''}<div class="muted small">${esc(g.en)}</div></div></a>`).join('')}</div>`).join('')}`;
+  }
+  function renderGrammar(g, fromTopic) {
+    const back = fromTopic && byId[fromTopic] ? `<a class="back" href="#/topic/${fromTopic}/read">← ${byId[fromTopic].icon} Quay lại bài đọc</a>` : '<a class="back" href="#/grammar">← Tất cả bài ngữ pháp</a>';
+    const inText = TOPICS.filter(t => g.topics.includes(t.id)).flatMap(t => grammarHits(g, t, 2).map(s => ({ s, t }))).slice(0, 6);
+    app.innerHTML = `${back}
+      <div class="topic-title"><span class="big-icon">${g.icon}</span><div><h1>${esc(g.title)}</h1><div class="muted">${esc(g.en)}</div></div></div>
+      <div class="card"><h3>🎯 Dùng khi nào?</h3><p>${g.use}</p>
+        <h3>🧩 Công thức</h3><table class="g-forms">${g.forms.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}</table>
+        <h3>📌 Ghi nhớ</h3><ul class="g-points">${g.points.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="card"><h3>💬 Ví dụ</h3>${g.examples.map(([en, vi]) => `<div class="g-ex"><button class="mini" data-say="${esc(ex(en))}">🔊</button><div><div class="g-en">${en}</div><div class="muted small">${esc(vi)}</div></div></div>`).join('')}</div>
+      ${inText.length ? `<div class="card"><h3>📖 Trong các bài đọc của bạn</h3>${inText.map(({ s, t }) => `<div class="g-ex"><button class="mini" data-say="${esc(s)}">🔊</button><div><div>${markGrammar(s, g.find)}</div><a class="muted small" href="#/topic/${t.id}/read">${t.icon} ${esc(t.reading.title)}</a></div></div>`).join('')}</div>` : ''}
+      <div class="card"><h3>⚠️ Lỗi người Việt hay mắc</h3>${g.mistakes.map(([bad, good, why]) => `<div class="g-mis"><div class="bad">❌ ${esc(bad)}</div><div class="good">✅ ${good}</div><div class="muted small">${esc(why)}</div></div>`).join('')}</div>
+      <div class="card" id="gq"><h3>✏️ Luyện tập</h3><p class="muted">${g.quiz.length} câu ngắn để kiểm tra bạn đã hiểu chưa.</p><button class="btn primary" id="startG">▶ Làm bài</button></div>`;
+    $('#startG').onclick = () => runQuiz($('#gq'), () => g.quiz.map(q => ({
+      type: 'mcq', prompt: esc(q.q), options: shuffle(q.options), correct: q.options[q.a], reveal: esc(q.why || '')
+    })), (pct, after) => {
+      if (pct >= 0.6 && !S.gram[g.id]) { S.gram[g.id] = true; addXP(10, '📐 Hoàn thành bài ngữ pháp!'); }
+      const i = GRAMMAR.indexOf(g), nx = GRAMMAR[i + 1];
+      after.innerHTML = `<div class="row center">${fromTopic && byId[fromTopic] ? `<a class="btn" href="#/topic/${fromTopic}/read">← Về bài đọc</a>` : ''}${nx ? `<a class="btn primary" href="#/grammar/${nx.id}">Bài tiếp: ${nx.icon} ${esc(nx.title)} →</a>` : '<a class="btn primary" href="#/grammar">📐 Tất cả bài</a>'}</div>`;
+    }, '✏️ Luyện tập');
   }
 
   // ---------------- 🔤 Bảng chữ cái ----------------

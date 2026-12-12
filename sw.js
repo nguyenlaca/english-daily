@@ -2,9 +2,9 @@
    - File của web: lấy bản mới trên mạng trước (để luôn cập nhật), mất mạng hoặc mạng quá chậm thì dùng bản đã lưu.
    - Font chữ Google: dùng bản đã lưu nếu có.
    - Đăng nhập / đồng bộ (Firebase, googleapis): không can thiệp. */
-const CACHE = 'english-daily-v12';
+const CACHE = 'english-daily-v13';
 const CORE = [
-  './', 'index.html', 'css/style.css', 'js/data.js', 'js/app.js', 'js/firebase-config.js', 'js/sync.js',
+  './', 'index.html', 'css/style.css', 'js/data.js', 'js/glossary.js', 'js/grammar.js', 'js/app.js', 'js/firebase-config.js', 'js/sync.js',
   'js/vendor/firebase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 
