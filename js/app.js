@@ -67,7 +67,62 @@
     try { const d = JSON.parse(localStorage.getItem(KEY)); return d ? Object.assign(fresh(), d) : fresh(); } catch (e) { return fresh(); }
   })();
   S.settings = Object.assign({ rate: 0.9, voice: '' }, S.settings);
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
+  const saveHooks = []; // phần đồng bộ (js/sync.js) đăng ký vào đây để biết khi tiến độ thay đổi
+  let quietSave = false;
+  const save = () => {
+    S.updatedAt = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+    if (!quietSave) saveHooks.forEach(f => { try { f(); } catch (e) { /* ignore */ } });
+  };
+  // Chuẩn hóa dữ liệu tiến độ (từ file/mã sao lưu hoặc từ máy chủ)
+  function normalizeState(data) {
+    const n = fresh();
+    const out = Object.assign(n, data);
+    out.settings = Object.assign(fresh().settings, data.settings || {});
+    out.today = Object.assign({ date: null, xp: 0 }, data.today || {});
+    ['topics', 'known', 'journal'].forEach(k => { if (!out[k] || typeof out[k] !== 'object') out[k] = {}; });
+    return out;
+  }
+  // Gộp tiến độ của 2 máy: không mất phần đã học ở máy nào.
+  // - "epoch" đổi khi bạn chủ động khôi phục hoặc xóa tiến độ: bên có epoch mới hơn được giữ nguyên, không gộp.
+  // - Từ đã thuộc, kỹ năng đã xong: máy nào có cũng giữ. XP, cấp từ vựng: lấy bên cao hơn.
+  // - Chuỗi ngày: lấy theo máy học gần nhất. Nhật ký: giữ bài dài hơn. Cài đặt: lấy bên sửa gần nhất.
+  function mergeStates(a, b) {
+    if (!b) return a;
+    if (!a) return b;
+    if ((a.epoch || 0) !== (b.epoch || 0)) return (a.epoch || 0) > (b.epoch || 0) ? a : b;
+    const newer = (a.updatedAt || 0) >= (b.updatedAt || 0) ? a : b, older = newer === a ? b : a;
+    const m = Object.assign({}, older, newer);
+    m.xp = Math.max(a.xp || 0, b.xp || 0);
+    const la = a.lastStudy || '', lb = b.lastStudy || '';
+    if (la === lb) m.streak = Math.max(a.streak || 0, b.streak || 0);
+    else { const w = la > lb ? a : b; m.lastStudy = w.lastStudy; m.streak = w.streak || 0; }
+    const ta = a.today || {}, tb = b.today || {};
+    m.today = ta.date === tb.date ? { date: ta.date || null, xp: Math.max(ta.xp || 0, tb.xp || 0) }
+      : Object.assign({}, (ta.date || '') > (tb.date || '') ? ta : tb);
+    m.known = Object.assign({}, older.known, newer.known);
+    [a.known || {}, b.known || {}].forEach(k => Object.keys(k).forEach(w => { if (k[w]) m.known[w] = true; }));
+    m.topics = {};
+    new Set([...Object.keys(a.topics || {}), ...Object.keys(b.topics || {})]).forEach(id => {
+      const pa = (a.topics || {})[id] || {}, pb = (b.topics || {})[id] || {};
+      const pn = newer === a ? pa : pb, po = newer === a ? pb : pa;
+      const p = Object.assign({}, po, pn);
+      new Set([...Object.keys(pa), ...Object.keys(pb)]).forEach(k => {
+        const x = pa[k], y = pb[k];
+        if (typeof x === 'boolean' || typeof y === 'boolean') p[k] = !!(x || y);
+        else if (Array.isArray(x) || Array.isArray(y)) p[k] = [...new Set([...(x || []), ...(y || [])])];
+        else if (k === 'vocabLevel') p[k] = Math.max(x || 1, y || 1);
+      });
+      m.topics[id] = p;
+    });
+    m.journal = Object.assign({}, older.journal, newer.journal);
+    [a.journal || {}, b.journal || {}].forEach(j => Object.keys(j).forEach(id => {
+      if (String(j[id] || '').length > String(m.journal[id] || '').length) m.journal[id] = j[id];
+    }));
+    m.lastBackup = [a.lastBackup, b.lastBackup].filter(Boolean).sort().pop() || null;
+    m.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
+    return normalizeState(m);
+  }
   const tp = id => (S.topics[id] = S.topics[id] || {});
 
   function todayXP() { return S.today.date === ymd(new Date()) ? S.today.xp : 0; }
@@ -989,7 +1044,9 @@
   $('#goalSel').onchange = e => { S.goal = +e.target.value; save(); };
   $('#testVoice').onclick = () => speak('Welcome to Vietnam! Have a nice trip.');
   $('#resetAll').onclick = () => {
-    if (confirm('Xóa toàn bộ tiến độ học? Không thể hoàn tác.')) { S = fresh(); save(); updateHeader(); $('#settings').close(); route(); }
+    if (confirm('Xóa toàn bộ tiến độ học? Không thể hoàn tác.' + (window.EnglishDailySync && window.EnglishDailySync.signedIn() ? '\nTiến độ trên tài khoản (mọi máy) cũng sẽ bị xóa.' : ''))) {
+      S = fresh(); S.epoch = Date.now(); save(); updateHeader(); $('#settings').close(); route();
+    }
   };
   $('#settings').addEventListener('close', () => { if (!location.hash || location.hash === '#/') renderHome(); });
 
@@ -1022,11 +1079,8 @@
     }
     const when = obj.exportedAt ? ` (sao lưu lúc ${fmtDate(obj.exportedAt)})` : '';
     if (!confirm(`Khôi phục tiến độ${when}?\n⭐ ${data.xp} XP · 🔥 ${data.streak || 0} ngày\n\nTiến độ hiện tại trên máy này sẽ được thay thế.`)) return;
-    const n = fresh();
-    S = Object.assign(n, data);
-    S.settings = Object.assign(n.settings, data.settings || {});
-    S.today = Object.assign({ date: null, xp: 0 }, data.today || {});
-    ['topics', 'known', 'journal'].forEach(k => { if (!S[k] || typeof S[k] !== 'object') S[k] = {}; });
+    S = normalizeState(data);
+    S.epoch = Date.now(); // máy khác sẽ nhận bản khôi phục này thay vì gộp với tiến độ cũ
     save(); updateHeader(); backupInfo();
     toast('✅ Đã khôi phục tiến độ!', 2500);
     $('#settings').close(); route();
@@ -1050,6 +1104,21 @@
     try { restore(fromCode(v)); } catch (e) { alert('❌ Mã sao lưu không hợp lệ hoặc bị thiếu ký tự.'); }
   };
   window.EnglishDailyBackup = { exportFile, open: openSettings };
+
+  // ---------------- Cổng nối cho phần đồng bộ tài khoản (js/sync.js) ----------------
+  window.EnglishDailyApp = {
+    getState: () => JSON.parse(JSON.stringify(S)),
+    // Thay tiến độ bằng bản đã gộp từ máy chủ, không làm gián đoạn bài đang làm
+    replaceState(next) {
+      S = normalizeState(next);
+      quietSave = true; save(); quietSave = false;
+      updateHeader();
+      if (!location.hash || location.hash === '#/' || location.hash === '#') renderHome();
+    },
+    onSave: f => saveHooks.push(f),
+    merge: mergeStates,
+    toast
+  };
 
   // ---------------- Khởi động ----------------
   updateHeader();

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
   <header class="topbar">
@@ -18,13 +18,14 @@
     <div class="stats">
       <span class="stat" title="Chuỗi ngày học liên tiếp">🔥 <b id="streak">0</b></span>
       <span class="stat" title="Tổng điểm kinh nghiệm">⭐ <b id="xp">0</b></span>
+      <button class="icon-btn sync-badge" id="syncBadge" title="Đồng bộ tài khoản" aria-label="Đồng bộ tài khoản" hidden>☁️</button>
       <button class="icon-btn" id="openSettings" title="Cài đặt" aria-label="Cài đặt">⚙️</button>
     </div>
   </header>
 
   <main id="app" class="container"></main>
 
-  <footer class="footer">Mỗi ngày 15 phút — đều đặn sẽ giỏi 💪 · Tiến độ được lưu trên trình duyệt của bạn</footer>
+  <footer class="footer">Mỗi ngày 15 phút — đều đặn sẽ giỏi 💪 · Tiến độ được lưu trên trình duyệt của bạn (đăng nhập ở ⚙️ để đồng bộ giữa các máy)</footer>
 
   <dialog id="settings">
     <form method="dialog" class="settings-form">
@@ -44,6 +45,17 @@
       </label>
       <div class="row">
         <button type="button" class="btn" id="testVoice">🔊 Thử giọng</button>
+      </div>
+
+      <div class="backup-box sync-box" id="syncBox" hidden>
+        <h3>☁️ Tài khoản & đồng bộ</h3>
+        <p class="small" id="syncUser"></p>
+        <p class="muted small" id="syncStatus"></p>
+        <div class="row">
+          <button type="button" class="btn primary" id="syncLogin">🔐 Đăng nhập bằng Google</button>
+          <button type="button" class="btn small" id="syncNow" hidden>🔄 Đồng bộ ngay</button>
+          <button type="button" class="btn small" id="syncLogout" hidden>Đăng xuất</button>
+        </div>
       </div>
 
       <div class="backup-box">
@@ -74,7 +86,9 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="js/data.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/data.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
+  <script src="js/firebase-config.js?v=8"></script>
+  <script type="module" src="js/sync.js?v=8"></script>
 </body>
 </html>

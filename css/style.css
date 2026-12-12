@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }
 :root {
   --bg: #f3eadb;
   --card: #fffaf1;
@@ -291,6 +292,12 @@ dialog::backdrop { background: rgba(50, 30, 15, .45); }
 /* Backup */
 .backup-box { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: #fbf4e8; }
 .backup-box h3 { font-size: 1rem; margin: 0 0 4px; }
+.sync-box { margin-bottom: 12px; }
+.sync-badge { position: relative; }
+.sync-badge::after { content: ''; position: absolute; right: 3px; bottom: 4px; width: 8px; height: 8px; border-radius: 50%; background: #b9a58e; border: 2px solid var(--card); }
+.sync-badge[data-state='ok']::after { background: var(--good); }
+.sync-badge[data-state='busy']::after, .sync-badge[data-state='pending']::after { background: #e0a43a; }
+.sync-badge[data-state='error']::after { background: var(--bad); }
 .backup-box summary { cursor: pointer; color: var(--primary); font-weight: 600; margin-top: 6px; }
 .code-in { min-height: 80px !important; font-family: ui-monospace, monospace; font-size: .8rem !important; }
 .settings-form { max-height: 88vh; overflow-y: auto; }
