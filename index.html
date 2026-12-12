@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
   <header class="topbar">
@@ -27,68 +27,74 @@
 
   <footer class="footer">Mỗi ngày 15 phút — đều đặn sẽ giỏi 💪 · Tiến độ được lưu trên trình duyệt của bạn (đăng nhập ở ⚙️ để đồng bộ giữa các máy)</footer>
 
-  <dialog id="settings">
+  <dialog id="settings" aria-labelledby="settingsTitle">
     <form method="dialog" class="settings-form">
-      <h2>⚙️ Cài đặt</h2>
-      <label>Giọng đọc
-        <select id="voiceSel"></select>
-      </label>
-      <label>Tốc độ đọc: <b id="rateVal">0.9</b>
-        <input type="range" id="rate" min="0.5" max="1.2" step="0.05">
-      </label>
-      <label>Mục tiêu mỗi ngày
-        <select id="goalSel">
-          <option value="30">30 XP – Nhẹ nhàng (~10 phút)</option>
-          <option value="50">50 XP – Vừa phải (~15 phút)</option>
-          <option value="100">100 XP – Chăm chỉ (~30 phút)</option>
-        </select>
-      </label>
-      <div class="row">
-        <button type="button" class="btn" id="testVoice">🔊 Thử giọng</button>
-      </div>
+      <header class="sheet-head">
+        <h2 id="settingsTitle">⚙️ Cài đặt</h2>
+        <button class="sheet-x" value="close" aria-label="Đóng" title="Đóng (Esc)">✕</button>
+      </header>
 
-      <div class="backup-box sync-box" id="syncBox" hidden>
-        <h3>☁️ Tài khoản & đồng bộ</h3>
-        <p class="small" id="syncUser"></p>
-        <p class="muted small" id="syncStatus"></p>
-        <div class="row">
-          <button type="button" class="btn primary" id="syncLogin">🔐 Đăng nhập bằng Google</button>
-          <button type="button" class="btn small" id="syncNow" hidden>🔄 Đồng bộ ngay</button>
-          <button type="button" class="btn small" id="syncLogout" hidden>Đăng xuất</button>
-        </div>
-      </div>
+      <div class="sheet-body">
+        <section class="set-card">
+          <h3>🔊 Giọng đọc</h3>
+          <label>Giọng
+            <select id="voiceSel"></select>
+          </label>
+          <label><span class="label-row">Tốc độ đọc <b id="rateVal">0.9</b></span>
+            <input type="range" id="rate" min="0.5" max="1.2" step="0.05">
+          </label>
+          <button type="button" class="btn small" id="testVoice">▶️ Thử giọng</button>
+        </section>
 
-      <div class="backup-box">
-        <h3>💾 Sao lưu tiến độ học</h3>
-        <p class="muted small" id="backupInfo"></p>
-        <div class="row">
-          <button type="button" class="btn primary" id="exportFile">⬇️ Tải file sao lưu</button>
-          <button type="button" class="btn" id="importFileBtn">⬆️ Khôi phục từ file</button>
-          <input type="file" id="importFile" accept=".json,application/json" hidden>
-        </div>
-        <details>
-          <summary class="small">📱 Chuyển sang máy khác bằng mã (không cần file)</summary>
+        <section class="set-card">
+          <h3>🎯 Mục tiêu mỗi ngày</h3>
+          <select id="goalSel" aria-label="Mục tiêu mỗi ngày">
+            <option value="30">30 XP – Nhẹ nhàng (~10 phút)</option>
+            <option value="50">50 XP – Vừa phải (~15 phút)</option>
+            <option value="100">100 XP – Chăm chỉ (~30 phút)</option>
+          </select>
+        </section>
+
+        <div class="backup-box sync-box" id="syncBox" hidden>
+          <h3>☁️ Tài khoản & đồng bộ</h3>
+          <p class="small" id="syncUser"></p>
+          <p class="muted small" id="syncStatus"></p>
           <div class="row">
-            <button type="button" class="btn small" id="copyCode">📋 Sao chép mã sao lưu</button>
+            <button type="button" class="btn primary" id="syncLogin">🔐 Đăng nhập bằng Google</button>
+            <button type="button" class="btn small" id="syncNow" hidden>🔄 Đồng bộ ngay</button>
+            <button type="button" class="btn small" id="syncLogout" hidden>Đăng xuất</button>
           </div>
-          <textarea class="text-in code-in" id="codeIn" placeholder="Dán mã sao lưu vào đây rồi bấm Khôi phục…"></textarea>
-          <div class="row"><button type="button" class="btn small" id="importCode">⬆️ Khôi phục từ mã</button></div>
-        </details>
-      </div>
+        </div>
 
-      <div class="row">
-        <button type="button" class="btn danger" id="resetAll">🗑️ Xóa toàn bộ tiến độ</button>
+        <div class="backup-box">
+          <h3>💾 Sao lưu tiến độ học</h3>
+          <p class="muted small" id="backupInfo"></p>
+          <div class="row">
+            <button type="button" class="btn primary" id="exportFile">⬇️ Tải file sao lưu</button>
+            <button type="button" class="btn" id="importFileBtn">⬆️ Khôi phục từ file</button>
+            <input type="file" id="importFile" accept=".json,application/json" hidden>
+          </div>
+          <details>
+            <summary class="small">📱 Chuyển sang máy khác bằng mã (không cần file)</summary>
+            <div class="row">
+              <button type="button" class="btn small" id="copyCode">📋 Sao chép mã sao lưu</button>
+            </div>
+            <textarea class="text-in code-in" id="codeIn" placeholder="Dán mã sao lưu vào đây rồi bấm Khôi phục…"></textarea>
+            <div class="row"><button type="button" class="btn small" id="importCode">⬆️ Khôi phục từ mã</button></div>
+          </details>
+        </div>
+
+        <p class="muted small">💡 Dùng Chrome hoặc Edge để phần <b>Nói</b> (nhận giọng nói) hoạt động tốt nhất. Trên điện thoại, nên cài thêm giọng tiếng Anh trong cài đặt máy.</p>
+        <button type="button" class="btn danger small reset-btn" id="resetAll">🗑️ Xóa toàn bộ tiến độ</button>
       </div>
-      <p class="muted small">Mẹo: dùng Chrome hoặc Edge để phần <b>Nói</b> (nhận giọng nói) hoạt động tốt nhất. Trên điện thoại, nên cài thêm giọng tiếng Anh trong cài đặt máy.</p>
-      <div class="row end"><button class="btn primary" value="close">Xong</button></div>
     </form>
   </dialog>
 
   <div id="toast" class="toast"></div>
 
-  <script src="js/data.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
-  <script src="js/firebase-config.js?v=9"></script>
-  <script type="module" src="js/sync.js?v=9"></script>
+  <script src="js/data.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
+  <script src="js/firebase-config.js?v=10"></script>
+  <script type="module" src="js/sync.js?v=10"></script>
 </body>
 </html>

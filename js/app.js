@@ -1048,6 +1048,8 @@
       S = fresh(); S.epoch = Date.now(); save(); updateHeader(); $('#settings').close(); route();
     }
   };
+  // Bấm ra vùng tối bên ngoài hộp Cài đặt cũng đóng hộp
+  $('#settings').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
   $('#settings').addEventListener('close', () => { if (!location.hash || location.hash === '#/') renderHome(); });
 
   // ---------------- Sao lưu & khôi phục ----------------
