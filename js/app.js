@@ -571,7 +571,7 @@
         });
       } else if (q.type === 'type') {
         const ans0 = q.answers[0];
-        body.innerHTML = `<input class="text-in" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ câu tiếng Anh…">
+        body.innerHTML = `<input class="text-in" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.ph || 'Gõ câu tiếng Anh…'}">
           <div class="row"><button class="btn primary" id="chk">Kiểm tra</button><button class="btn" id="hintB">💡 Gợi ý</button><span class="hint" id="hintT"></span></div>`;
         const inp = $('#tin', body); setTimeout(() => inp.focus(), 50);
         let tries = 0, hintLv = 0;
@@ -928,36 +928,140 @@
   }
 
   // ---------------- Ôn tập nhanh ----------------
+  const REVIEW_MODES = [
+    { id: 'mix', icon: '🎲', name: 'Trộn tất cả', desc: 'Mỗi lượt một ít đủ kiểu' },
+    { id: 'listen', icon: '🎧', name: 'Nghe hiểu', desc: 'Nghe từ, nghe câu, chọn câu đáp' },
+    { id: 'spell', icon: '✍️', name: 'Chính tả', desc: 'Tự gõ từ và câu tiếng Anh' },
+    { id: 'build', icon: '🧩', name: 'Điền từ & ghép câu', desc: 'Điền chỗ trống, sắp xếp câu, loại từ' },
+    { id: 'talk', icon: '💬', name: 'Giao tiếp', desc: 'Người ta nói vậy, bạn đáp sao?' }
+  ];
   function renderReview() {
     let pool = TOPICS.filter(t => S.topics[t.id] && S.topics[t.id].visited);
     if (pool.length < 2) pool = PATH.slice(0, 3).map(id => byId[id]).concat(pool);
     pool = [...new Set(pool)];
+    let mode = sessionStorage.getItem('rvMode') || 'mix';
+    if (!REVIEW_MODES.some(m => m.id === mode)) mode = 'mix';
     app.innerHTML = `
       <a class="back" href="#/">← Trang chủ</a>
       <div class="topic-title"><span class="big-icon">⚡</span><div><h1>Ôn tập nhanh</h1><div class="muted">10 câu trộn từ các chủ đề bạn đã học: ${pool.map(t => t.icon).join(' ')}</div></div></div>
+      <div class="rv-modes">${REVIEW_MODES.map(m => `<button class="rv-mode ${m.id === mode ? 'on' : ''}" data-m="${m.id}"><span class="rv-ic">${m.icon}</span><b>${m.name}</b><small>${m.desc}</small></button>`).join('')}</div>
       <div class="card" id="rv"></div>`;
-    runQuiz($('#rv'), () => {
-      const words = pool.flatMap(openWords); // từ ở mọi cấp đã mở khóa
-      // ưu tiên từ chưa thuộc
-      const ordered = shuffle(words).sort((a, b) => (S.known[a.en] ? 1 : 0) - (S.known[b.en] ? 1 : 0));
-      const pick = ordered.slice(0, 8);
-      const others = w => sample(words.filter(x => x !== w), 3);
-      const q1 = pick.slice(0, 5).map(w => ({
-        type: 'mcq', prompt: 'Nghe và chọn nghĩa đúng', audio: w.en,
-        options: shuffle([w.vi, ...others(w).map(x => x.vi)]), correct: w.vi, reveal: `<b>${esc(w.en)}</b> = ${esc(w.vi)}`
-      }));
-      const q2 = pick.slice(5, 8).map(w => ({
-        type: 'mcq', prompt: 'Từ tiếng Anh nào có nghĩa là:', text: w.vi,
-        options: shuffle([w.en, ...others(w).map(x => x.en)]), correct: w.en
-      }));
-      const phrases = pool.flatMap(t => t.phrases);
-      const q3 = sample(phrases, 2).map(p => ({ type: 'type', prompt: 'Nghe và gõ lại câu', audio: p.en, answers: [p.en], reveal: p.vi }));
-      return [...q1, ...q2, ...q3];
-    }, (pct, after) => {
-      if (pct >= 0.5) addXP(10, '⚡ Ôn tập xong!');
-      after.innerHTML = '<a class="btn primary" href="#/">🏠 Trang chủ</a>';
-    }, '⚡ Ôn tập');
+    const start = () => {
+      stopAll();
+      $$('.rv-mode').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+      const m = REVIEW_MODES.find(x => x.id === mode);
+      runQuiz($('#rv'), () => buildReview(pool, mode), (pct, after) => {
+        if (pct >= 0.5) addXP(10, '⚡ Ôn tập xong!');
+        const others = REVIEW_MODES.filter(x => x.id !== mode);
+        const nx = others[Math.floor(Math.random() * others.length)];
+        after.innerHTML = `<button class="btn" data-next-mode="${nx.id}">${nx.icon} Thử: ${nx.name}</button> <a class="btn primary" href="#/">🏠 Trang chủ</a>`;
+        $('[data-next-mode]', after).onclick = () => { mode = nx.id; sessionStorage.setItem('rvMode', mode); start(); };
+      }, `${m.icon} ${m.name}`);
+    };
+    $$('.rv-mode').forEach(b => b.onclick = () => { mode = b.dataset.m; sessionStorage.setItem('rvMode', mode); start(); });
+    start();
   }
+
+  // Tạo 10 câu hỏi ôn tập theo chế độ
+  function buildReview(pool, mode) {
+    const words = pool.flatMap(openWords);
+    const allWords = TOPICS.flatMap(t => t.vocab);
+    // ưu tiên từ chưa thuộc / mang máng
+    const rank = w => (S.known[w.en] ? 2 : S.half[w.en] ? 0 : 1) + Math.random();
+    const wq = words.slice().sort((a, b) => rank(a) - rank(b));
+    let wi = 0;
+    const nextWord = () => wq[wi++ % wq.length];
+    const phrases = shuffle(pool.flatMap(t => t.phrases));
+    let pi = 0;
+    const nextPhrase = () => phrases[pi++ % phrases.length];
+    const others = (w, key, n = 3, from = words) => {
+      const seen = new Set([w[key]]), out = [];
+      for (const x of shuffle(from.length > 6 ? from : allWords)) { if (!seen.has(x[key])) { seen.add(x[key]); out.push(x); } if (out.length >= n) break; }
+      return out;
+    };
+    const QB = {
+      // Nghe từ → chọn nghĩa
+      listenMeaning() {
+        const w = nextWord();
+        return { type: 'mcq', prompt: '🎧 Nghe và chọn nghĩa đúng', audio: w.en, options: shuffle([w.vi, ...others(w, 'vi').map(x => x.vi)]), correct: w.vi, reveal: `<b>${esc(w.en)}</b> = ${esc(w.vi)}` };
+      },
+      // Nghĩa tiếng Việt → chọn từ tiếng Anh
+      viToEn() {
+        const w = nextWord();
+        return { type: 'mcq', prompt: 'Từ tiếng Anh nào có nghĩa là:', text: w.vi, options: shuffle([w.en, ...others(w, 'en').map(x => x.en)]), correct: w.en };
+      },
+      // Nhìn nghĩa → tự gõ từ
+      spellFromVi() {
+        const w = nextWord();
+        return { type: 'type', prompt: '✍️ Gõ từ tiếng Anh có nghĩa là:', text: w.vi, answers: [w.en], ph: 'Gõ từ tiếng Anh…', reveal: w.ipa || '' };
+      },
+      // Nghe → gõ lại từ
+      spellFromAudio() {
+        const w = nextWord();
+        return { type: 'type', prompt: '🎧✍️ Nghe và gõ lại từ bạn nghe được', audio: w.en, answers: [w.en], ph: 'Gõ từ bạn nghe…', reveal: w.vi };
+      },
+      // Nghe → gõ lại cả câu
+      dictation() {
+        const p = nextPhrase();
+        return { type: 'type', prompt: '🎧✍️ Nghe và gõ lại cả câu', audio: p.en, answers: [p.en], reveal: p.vi };
+      },
+      // Nghe câu → chọn nghĩa câu
+      phraseMeaning() {
+        const p = nextPhrase();
+        const opts = [p.vi, ...shuffle(phrases.filter(x => x.vi !== p.vi)).slice(0, 3).map(x => x.vi)];
+        return { type: 'mcq', prompt: '🎧 Nghe câu và chọn nghĩa đúng', audio: p.en, options: shuffle(opts), correct: p.vi, reveal: `<b>${esc(p.en)}</b>` };
+      },
+      // Điền từ vào chỗ trống (câu mẫu có chứa từ vựng)
+      cloze() {
+        const cands = [];
+        phrases.forEach(p => words.forEach(w => {
+          const re = new RegExp('\\b' + w.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+          if (re.test(p.en)) cands.push({ p, w, re });
+        }));
+        if (!cands.length) return QB.viToEn();
+        const { p, w, re } = cands[Math.floor(Math.random() * cands.length)];
+        const blank = p.en.replace(re, '_____');
+        const opts = [w.en, ...others(w, 'en', 3, words.filter(x => !re.test(x.en) && !p.en.toLowerCase().includes(x.en.toLowerCase()))).map(x => x.en)];
+        return { type: 'mcq', prompt: `🧩 Chọn từ đúng điền vào chỗ trống <span class="muted small">(nghĩa: ${esc(p.vi)})</span>`, text: blank, options: shuffle(opts), correct: w.en, reveal: `<b>${esc(p.en)}</b> – ${esc(p.vi)} <button class="mini" data-say="${esc(p.en)}">🔊</button>` };
+      },
+      // Sắp xếp câu
+      order() {
+        let p = nextPhrase(), n = 0;
+        while (p.en.split(' ').length > 9 && n++ < 8) p = nextPhrase();
+        return Object.assign(orderQ(p), { prompt: '🧩 Sắp xếp các từ thành câu đúng' });
+      },
+      // Loại từ (danh từ / động từ / tính từ / trạng từ)
+      pos() {
+        const names = { n: 'Danh từ', v: 'Động từ', adj: 'Tính từ', adv: 'Trạng từ' };
+        const cands = words.filter(w => !w.en.includes(' ')).map(w => ({ w, g: glossOf(w.en) })).filter(x => x.g && names[x.g.pos]);
+        if (!cands.length) return QB.listenMeaning();
+        const { w, g } = cands[Math.floor(Math.random() * cands.length)];
+        return { type: 'mcq', prompt: `🏷️ Từ <b>${esc(w.en)}</b> (${esc(w.vi)}) là loại từ gì?`, audio: w.en, options: Object.values(names), correct: names[g.pos],
+          reveal: `${posChip(g.pos)} ${esc(w.en)} = ${esc(g.vi)}${FAMILY[w.en] ? ' · Họ từ: ' + FAMILY[w.en].map(f => `${esc(f[0])} (${esc(f[1])})`).join(', ') : ''}` };
+      },
+      // Hội thoại: chọn câu đáp lại phù hợp
+      reply(audioOnly) {
+        const pairs = [];
+        pool.forEach(t => t.dialogue.forEach((l, k) => { const nx = t.dialogue[k + 1]; if (nx && nx.s !== l.s) pairs.push({ a: l, b: nx, t }); }));
+        if (!pairs.length) return QB.phraseMeaning();
+        const { a, b, t } = pairs[Math.floor(Math.random() * pairs.length)];
+        const wrong = shuffle(TOPICS.flatMap(x => x.dialogue).filter(l => l.en !== b.en && l.en !== a.en)).slice(0, 3).map(l => l.en);
+        return { type: 'mcq', prompt: `💬 ${t.icon} Người đối diện ${audioOnly ? 'nói (nghe kỹ nhé)' : 'nói câu này'}. Bạn đáp lại thế nào cho hợp?`, audio: a.en, text: audioOnly ? '' : a.en,
+          options: shuffle([b.en, ...wrong]), correct: b.en, reveal: `<span class="small">“${esc(a.en)}” – ${esc(a.vi)}<br>→ “${esc(b.en)}” – ${esc(b.vi)}</span>` };
+      }
+    };
+    const plans = {
+      mix: ['listenMeaning', 'viToEn', 'pos', 'cloze', 'reply', 'phraseMeaning', 'cloze', 'order', 'spellFromVi', 'spellFromAudio'],
+      listen: ['listenMeaning', 'listenMeaning', 'listenMeaning', 'phraseMeaning', 'phraseMeaning', 'phraseMeaning', 'replyAudio', 'replyAudio', 'spellFromAudio', 'dictation'],
+      spell: ['spellFromVi', 'spellFromVi', 'spellFromVi', 'spellFromAudio', 'spellFromAudio', 'spellFromAudio', 'cloze', 'dictation', 'dictation', 'order'],
+      build: ['cloze', 'cloze', 'cloze', 'cloze', 'order', 'order', 'order', 'pos', 'pos', 'pos'],
+      talk: ['reply', 'reply', 'reply', 'reply', 'replyAudio', 'replyAudio', 'phraseMeaning', 'phraseMeaning', 'dictation', 'order']
+    };
+    const qs = (plans[mode] || plans.mix).map(k => k === 'replyAudio' ? QB.reply(true) : QB[k]());
+    // không xáo trộn hoàn toàn ở chế độ trộn: đi từ dễ (chọn) tới khó (gõ) cho đỡ nản
+    return mode === 'mix' ? shuffle(qs.slice(0, 5)).concat(shuffle(qs.slice(5))) : shuffle(qs);
+  }
+
 
   // ---------------- 🧠 Ôn tập ngắt quãng (kiểu Anki) ----------------
   // Mỗi từ đã học có lịch ôn riêng: S.srs[en] = { due: 'YYYY-MM-DD', step, t, lapses }.
