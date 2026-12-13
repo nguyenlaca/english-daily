@@ -246,7 +246,7 @@
       const n = norm(w);
       if (!n) return esc(w);
       const hit = n.split(' ').every(x => saidSet.has(x));
-      return `<span class="wd ${hit ? 'hit' : 'miss'}">${esc(w)}</span>`;
+      return `<span class="wd tw ${hit ? 'hit' : 'miss'}" data-w="${esc(cleanWord(w))}">${esc(w)}</span>`;
     }).join(' ');
     return { score: Math.round(best.s * 100), said: best.said, marked };
   }
@@ -254,7 +254,8 @@
     const cls = r.score >= 80 ? 'hi' : r.score >= 60 ? 'mid' : 'lo';
     const msg = r.score >= 90 ? 'Xuất sắc! 🌟' : r.score >= 80 ? 'Rất tốt! 👏' : r.score >= 60 ? 'Khá ổn, thử lại cho chuẩn hơn nhé!' : 'Nghe mẫu lại rồi thử lần nữa 💪';
     return `<div class="score ${cls}">${r.score}%</div><div>${msg}</div>
-      <p class="small muted">Máy nghe được: “${esc(r.said)}”</p><p>${r.marked}</p>`;
+      <p class="small muted">Máy nghe được: “${esc(r.said)}”</p><p>${r.marked}</p>
+      ${r.marked.includes('miss') ? '<div class="tap-hint">👆 Chạm vào từ màu đỏ để nghe riêng từ đó rồi nói lại</div>' : ''}`;
   }
 
   let runToken = 0; // dùng để dừng các vòng lặp (phát hội thoại, nhập vai) khi chuyển trang
@@ -269,6 +270,41 @@
     const b = e.target.closest('[data-say]');
     if (b) { e.preventDefault(); speak(b.dataset.say, { slow: b.dataset.slow === '1' }); }
   });
+  // ---- Chạm vào từng từ để nghe riêng (dùng ở phần 🗣️ Nói) ----
+  const cleanWord = w => w.replace(/’/g, "'").replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '');
+  const tapWords = text => String(text).split(/(\s+)/).map(tok => {
+    const c = cleanWord(tok);
+    return !c ? esc(tok) : `<span class="tw" data-w="${esc(c)}">${esc(tok)}</span>`;
+  }).join('');
+  function wordTip(el) {
+    const w = el.dataset.w;
+    $$('.tw.on').forEach(x => x.classList.remove('on')); el.classList.add('on');
+    let tip = $('#wordTip');
+    if (!tip) { tip = document.createElement('div'); tip.id = 'wordTip'; tip.className = 'word-tip'; document.body.appendChild(tip); }
+    const g = glossOf(w);
+    const lw = w.toLowerCase(), v = WORDS[lw] && WORDS[lw].w;
+    const ipa = (v && v.ipa) || (g && g.base && WORDS[g.base] ? WORDS[g.base].w.ipa : '');
+    const mean = g ? `${posChip(g.pos)} ${esc(g.vi)}` : v ? esc(v.vi) : '';
+    tip.innerHTML = `<div class="wt-top"><b>${esc(w)}</b>${ipa ? ` <span class="ipa">${esc(ipa)}</span>` : ''}
+      <button class="mini" data-say="${esc(w)}" title="Nghe lại">🔊</button><button class="mini" data-say="${esc(w)}" data-slow="1" title="Nghe chậm">🐢</button></div>
+      ${mean ? `<div class="wt-mean">${mean}</div>` : ''}${g && g.base && g.base !== lw ? `<div class="wt-note">↩️ Dạng gốc: ${esc(g.base)}</div>` : ''}`;
+    const r = el.getBoundingClientRect();
+    tip.style.display = 'block';
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    const left = Math.min(Math.max(8, r.left + r.width / 2 - tw / 2), window.innerWidth - tw - 8);
+    let top = r.bottom + 8;
+    if (top + th > window.innerHeight - 8) top = r.top - th - 8;
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+    speak(w);
+  }
+  const hideTip = () => { const t = $('#wordTip'); if (t) t.style.display = 'none'; $$('.tw.on').forEach(x => x.classList.remove('on')); };
+  document.addEventListener('click', e => {
+    const el = e.target.closest('.tw');
+    if (el) { e.preventDefault(); e.stopPropagation(); wordTip(el); return; }
+    if (!e.target.closest('#wordTip')) hideTip();
+  }, true);
+  window.addEventListener('scroll', hideTip, { passive: true });
+  window.addEventListener('hashchange', hideTip);
   const sayBtns = text => `<button class="btn round big" data-say="${esc(text)}" title="Nghe">🔊</button><button class="btn round" data-say="${esc(text)}" data-slow="1" title="Nghe chậm">🐢</button>`;
 
   // ---------------- Router ----------------
@@ -688,8 +724,9 @@
       box.innerHTML = `
         <div class="card speak-card">
           <div class="q-top"><span class="muted small">Câu ${i + 1}/${items.length}</span><div class="bar thin"><i style="width:${okList.length / items.length * 100}%"></i></div><span class="small">✅ ${okList.length}</span></div>
-          <div class="say-en">${esc(p.en)} ${okList.includes(p.en) ? '✅' : ''}</div>
+          <div class="say-en">${tapWords(p.en)} ${okList.includes(p.en) ? '✅' : ''}</div>
           <div class="say-vi">${esc(p.vi)}</div>
+          <div class="tap-hint">👆 Chạm vào từng từ để nghe riêng từ đó</div>
           <div class="row center">${sayBtns(p.en)}</div>
           ${SR ? `<button class="mic" id="mic" title="Bấm để nói">🎙️</button><div class="muted small">Nghe mẫu → bấm mic → đọc to câu trên</div>`
                : `<div class="row center"><button class="btn good" id="selfOk">👍 Tôi nói tốt rồi</button><button class="btn warn" id="selfNo">🔁 Cần luyện thêm</button></div>`}
@@ -725,7 +762,7 @@
       box.innerHTML = `
         <div class="card">
           <h3>🎭 Nhập vai</h3>
-          <p class="muted">Máy sẽ đọc lời nhân vật kia. Đến lượt bạn thì bấm mic và nói câu của mình.</p>
+          <p class="muted">Máy sẽ đọc lời nhân vật kia. Đến lượt bạn thì bấm mic và nói câu của mình. 👆 Chạm vào từ nào chưa rõ để nghe riêng từ đó.</p>
           <div class="row"><span>Bạn đóng vai:</span>${speakers.map(s => `<button class="btn small ${s === role ? 'primary' : ''}" data-role="${esc(s)}">${esc(s)}</button>`).join('')}</div>
           <label class="switch"><input type="checkbox" id="hideMine"> Ẩn câu mẫu của tôi (khó hơn – chỉ xem nghĩa tiếng Việt)</label>
           <div class="row"><button class="btn primary" id="go">▶ Bắt đầu</button></div>
@@ -744,7 +781,7 @@
         if (l.s !== role) {
           const d = document.createElement('div');
           d.className = 'line ' + (l.s === first ? 'left' : 'right');
-          d.innerHTML = `<div class="who">${esc(l.s)}</div><div class="bubble"><button class="mini" data-say="${esc(l.en)}">🔊</button><span class="en">${esc(l.en)}</span><span class="vi" style="display:block">${esc(l.vi)}</span></div>`;
+          d.innerHTML = `<div class="who">${esc(l.s)}</div><div class="bubble"><button class="mini" data-say="${esc(l.en)}">🔊</button><span class="en">${tapWords(l.en)}</span><span class="vi" style="display:block">${esc(l.vi)}</span></div>`;
           log.appendChild(d); d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           await speak(l.en, { pitch: 1.15 });
           await sleep(300);
@@ -767,7 +804,7 @@
         d.className = 'turn';
         d.innerHTML = `<div class="small muted">🙋 Lượt của bạn (${esc(l.s)})</div>
           <div class="say-vi">${esc(l.vi)}</div>
-          <div class="say-en en ${hideMine ? 'hide' : ''}" style="font-size:1.15rem">${esc(l.en)}</div>
+          <div class="say-en en ${hideMine ? 'hide' : ''}" style="font-size:1.15rem">${tapWords(l.en)}</div>
           <div class="row center"><button class="btn small" data-say="${esc(l.en)}">🔊 Nghe mẫu</button>${hideMine ? '<button class="btn small" data-show>👁️ Hiện câu</button>' : ''}</div>
           ${SR ? '<button class="mic small-mic">🎙️</button>' : '<button class="btn good" data-said>✅ Tôi đã nói</button>'}
           <div class="res"></div>

@@ -439,3 +439,17 @@ mark { background: #fbe6a6; color: inherit; border-radius: 4px; padding: 0 2px; 
 @keyframes upd-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .upd-x { border: 0; background: transparent; color: #fff6e8; font-size: 1rem; cursor: pointer; padding: 4px 8px; }
 .ver-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+
+/* ---------- 👆 Chạm từng từ để nghe ---------- */
+.tw { cursor: pointer; border-radius: 6px; padding: 0 1px; transition: background .12s; -webkit-tap-highlight-color: transparent; }
+.tw:hover { background: var(--primary-soft); }
+.tw.on { background: #f7dfb5; box-shadow: 0 0 0 2px #f7dfb5; }
+.wd.tw.on { box-shadow: 0 0 0 2px var(--primary-2); }
+.say-en .tw { text-decoration: underline dotted rgba(139, 90, 43, .35); text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.tap-hint { font-size: .8rem; color: var(--muted); margin: 4px 0 2px; }
+.word-tip { position: fixed; z-index: 70; display: none; max-width: min(320px, calc(100vw - 16px)); background: var(--card); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: 0 10px 28px rgba(60, 40, 20, .22); padding: 10px 12px; font-size: .95rem; text-align: left; animation: pop-in .15s ease-out; }
+.wt-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.wt-top b { font-size: 1.1rem; margin-right: 2px; }
+.wt-mean { margin-top: 4px; }
+.wt-note { font-size: .85rem; color: var(--muted); margin-top: 2px; }
