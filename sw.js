@@ -4,7 +4,7 @@
    - Đăng nhập / đồng bộ (Firebase, googleapis): không can thiệp. */
 const CACHE = 'english-daily-v14';
 const CORE = [
-  './', 'index.html', 'css/style.css', 'js/data.js', 'js/glossary.js', 'js/grammar.js', 'js/app.js', 'js/firebase-config.js', 'js/sync.js',
+  './', 'index.html', 'css/style.css', 'js/data.js', 'js/glossary.js', 'js/grammar.js', 'js/vocab4.js', 'js/app.js', 'js/firebase-config.js', 'js/sync.js',
   'js/vendor/firebase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 

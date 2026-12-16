@@ -163,7 +163,8 @@
   const LEVELS = [
     { n: 1, name: 'Cơ bản' },
     { n: 2, name: 'Mở rộng' },
-    { n: 3, name: 'Nâng cao' }
+    { n: 3, name: 'Nâng cao' },
+    { n: 4, name: 'Chuyên sâu' }
   ];
   const UNLOCK = 0.8; // thuộc ≥ 80% (8/10 từ) của cấp trước thì mở khóa cấp sau
   const lvOf = w => w.level || 1; // từ không có "level" được coi là cấp 1 (tương thích dữ liệu cũ)
@@ -335,7 +336,20 @@
     return `<a class="topic-card ${t.group}" href="#/topic/${t.id}">
       <div class="ic">${t.icon}</div><div class="t">${esc(t.name)}</div><div class="s">${esc(t.en)}</div>
       <div class="dots">${SKILLS.map(s => `<span class="dot ${skillDone(t.id, s.id) ? 'on' : ''}" title="${s.name}">${s.short}</span>`).join('')}</div>
-      <div class="bar thin"><i style="width:${pct}%"></i></div></a>`;
+      <div class="bar thin"><i style="width:${pct}%"></i></div>${hasNewWords(t) ? '<span class="new-badge">🆕 Từ mới</span>' : ''}</a>`;
+  }
+  // Chủ đề đã mở cấp "Chuyên sâu" (thuộc ≥ 8/10 từ Nâng cao) mà chưa thuộc hết từ mới
+  const hasNewWords = t => wordsAt(t, 4).length > 0 && levelOpen(t, 4) && knownAt(t, 4) < wordsAt(t, 4).length;
+  function newWordsCard() {
+    const open = TOPICS.filter(hasNewWords);
+    const near = TOPICS.filter(t => wordsAt(t, 4).length && !levelOpen(t, 4) && levelOpen(t, 3) && knownAt(t, 3) > 0);
+    if (!open.length && !near.length) return '';
+    return `<section class="card nw-card">
+      <div class="nw-head"><span class="srs-ic">🆕</span><div><b>${open.length ? `Từ vựng mới cho ${open.length} chủ đề bạn đã học xong` : 'Sắp mở từ vựng mới'}</b>
+        <div class="muted small">${open.length ? 'Cấp “Chuyên sâu” – 10 từ mới mỗi chủ đề. Chạm để học ngay:' : 'Thuộc ≥ 8/10 từ cấp “Nâng cao” để mở 10 từ mới “Chuyên sâu”:'}</div></div></div>
+      <div class="nw-list">${open.map(t => `<a class="chip nw-chip" data-lv4="${t.id}" href="#/topic/${t.id}/vocab">${t.icon} ${esc(t.name)} <span class="muted">${knownAt(t, 4)}/${wordsAt(t, 4).length}</span></a>`).join('')}
+        ${near.map(t => `<a class="chip nw-chip locked" href="#/topic/${t.id}/vocab">🔒 ${t.icon} ${esc(t.name)} <span class="muted">${knownAt(t, 3)}/${needAt(t, 3)}</span></a>`).join('')}</div>
+    </section>`;
   }
   function needBackup() {
     if (S.xp < 30) return false; // mới học chút thì chưa cần nhắc
@@ -363,6 +377,7 @@
     </section>
 
     ${srsHomeCard()}
+    ${newWordsCard()}
 
     <a class="card pb-entry" href="#/phrasebook">
       <span class="pb-entry-ic">🔎</span>
@@ -409,6 +424,7 @@
       <p class="muted small">🔎 Đi du lịch: dùng “Sổ tay” để tra nhanh câu cần nói, kể cả khi không có mạng.</p>
       <p class="muted small">💾 Sao lưu / khôi phục tiến độ: bấm ⚙️ ở góc trên bên phải.</p>
     </section>`;
+    $$('[data-lv4]').forEach(a => a.addEventListener('click', () => { tp(a.dataset.lv4).vocabLevel = 4; save(); }));
     const bn = $('#bkNow');
     if (bn) {
       bn.onclick = () => { window.EnglishDailyBackup.exportFile(); renderHome(); };
@@ -561,74 +577,105 @@
       nextBtn.onclick = () => { i++; draw(); };
       if (q.audio) speak(q.audio);
 
-      if (q.type === 'mcq') {
-        body.innerHTML = `<div class="opts">${q.options.map((o, k) => `<button class="btn opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
-        $$('.opt', body).forEach(b => b.onclick = () => {
-          const pick = q.options[+b.dataset.k], ok = pick === q.correct;
-          $$('.opt', body).forEach(x => { x.disabled = true; if (q.options[+x.dataset.k] === q.correct) x.classList.add('right'); });
-          if (!ok) b.classList.add('wrong');
-          answered(ok, (ok ? '🎉 Chính xác!' : '❌ Chưa đúng.') + (q.reveal ? ` <span>${q.reveal}</span>` : ''));
-        });
-      } else if (q.type === 'type') {
-        const ans0 = q.answers[0];
-        body.innerHTML = `<input class="text-in" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.ph || 'Gõ câu tiếng Anh…'}">
-          <div class="row"><button class="btn primary" id="chk">Kiểm tra</button><button class="btn" id="hintB">💡 Gợi ý</button><span class="hint" id="hintT"></span></div>`;
-        const inp = $('#tin', body); setTimeout(() => inp.focus(), 50);
-        let tries = 0, hintLv = 0;
-        // Gợi ý 2 mức: lần 1 chỉ hiện chữ đầu mỗi từ; lần 2 hiện thêm nửa đầu mỗi từ
-        // (trong câu, từ ngắn ≤ 3 chữ hiện đủ; nếu đáp án chỉ có 1 từ thì vẫn che nửa sau)
-        const hintWord = (w, lv) => {
-          const n = (w.match(/[A-Za-z]/g) || []).length;
-          const show = lv === 1 ? 1 : (n <= 3 && ans0.includes(' ')) ? n : Math.ceil(n / 2);
-          let seen = 0;
-          return w.replace(/[A-Za-z]/g, c => (seen++ < show ? c : '_'));
-        };
-        $('#hintB', body).onclick = () => {
-          if (hintLv >= 2) return;
-          hintLv++;
-          $('#hintT', body).textContent = ans0.split(' ').map(w => hintWord(w, hintLv)).join(' ');
-          const hb = $('#hintB', body);
-          if (hintLv === 1) hb.textContent = '💡 Gợi ý thêm';
-          else hb.disabled = true;
-          inp.focus();
-        };
-        const check = () => {
-          const v = inp.value.trim(); if (!v) return inp.focus();
-          const nv = norm(v);
-          let best = 0; q.answers.forEach(a => { best = Math.max(best, sim(nv, norm(a))); });
-          const tail = `<div>Đáp án: <b>${esc(ans0)}</b> <button class="mini" data-say="${esc(ans0)}">🔊</button></div>${q.reveal ? `<div class="small">${esc(q.reveal)}</div>` : ''}`;
-          if (best === 1) { lock(); answered(true, '🎉 Chính xác! ' + tail); }
-          else if (best >= 0.85) { lock(); answered(true, '👌 Gần đúng – chú ý chính tả nhé. ' + tail, 'near'); }
-          else if (tries === 0) { tries++; fb.className = 'feedback bad'; fb.innerHTML = '❌ Chưa đúng, thử lại một lần nữa (có thể bấm 💡 Gợi ý).'; inp.select(); }
-          else { lock(); answered(false, '❌ Chưa đúng. ' + tail); }
-        };
-        const lock = () => { inp.disabled = true; $('#chk', body).disabled = true; $('#hintB', body).disabled = true; };
-        $('#chk', body).onclick = check;
-        inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (inp.disabled) nextBtn.click(); else check(); } };
-      } else if (q.type === 'order') {
-        let pool = q.words.map((w, k) => ({ w, k })), picked = [];
-        body.innerHTML = `<div class="chips answer" id="ans"></div><div class="chips" id="pool"></div>
-          <div class="row"><button class="btn primary" id="chk">Kiểm tra</button><button class="btn" id="clr">↺ Làm lại</button></div>`;
-        const ansEl = $('#ans', body), poolEl = $('#pool', body);
-        const paint = () => {
-          ansEl.innerHTML = picked.map((o, j) => `<button class="chip" data-j="${j}">${esc(o.w)}</button>`).join('') || '<span class="muted small">Chạm vào các từ bên dưới theo đúng thứ tự…</span>';
-          poolEl.innerHTML = pool.map((o, j) => `<button class="chip" data-j="${j}">${esc(o.w)}</button>`).join('');
-          $$('.chip', ansEl).forEach(c => c.onclick = () => { pool.push(picked.splice(+c.dataset.j, 1)[0]); paint(); });
-          $$('.chip', poolEl).forEach(c => c.onclick = () => { picked.push(pool.splice(+c.dataset.j, 1)[0]); paint(); });
-        };
-        paint();
-        $('#clr', body).onclick = () => { pool = pool.concat(picked); picked = []; paint(); };
-        $('#chk', body).onclick = () => {
-          if (pool.length) { fb.className = 'feedback near'; fb.innerHTML = 'Hãy dùng hết tất cả các từ nhé.'; return; }
-          const ok = norm(picked.map(o => o.w).join(' ')) === norm(q.answer);
-          $('#chk', body).disabled = true; $('#clr', body).disabled = true;
-          $$('.chip', body).forEach(c => c.disabled = true);
-          answered(ok, (ok ? '🎉 Chính xác! ' : '❌ Chưa đúng. Đáp án: ') + `<b>${esc(q.answer)}</b> <button class="mini" data-say="${esc(q.answer)}">🔊</button>`);
-          if (ok) speak(q.answer);
-        };
-      }
+      qWidget(q, body, fb, answered, nextBtn);
     }
     draw();
+  }
+  // Vẽ phần trả lời của 1 câu hỏi (dùng chung cho bài tập, Ôn tập nhanh, Ôn tập hôm nay)
+  // answered(ok, html, cls) được gọi đúng 1 lần khi người học trả lời xong.
+  function qWidget(q, body, fb, answered, nextBtn) {
+    if (q.type === 'mcq') {
+      body.innerHTML = `<div class="opts">${q.options.map((o, k) => `<button class="btn opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
+      $$('.opt', body).forEach(b => b.onclick = () => {
+        const pick = q.options[+b.dataset.k], ok = pick === q.correct;
+        $$('.opt', body).forEach(x => { x.disabled = true; if (q.options[+x.dataset.k] === q.correct) x.classList.add('right'); });
+        if (!ok) b.classList.add('wrong');
+        answered(ok, (ok ? '🎉 Chính xác!' : '❌ Chưa đúng.') + (q.reveal ? ` <span>${q.reveal}</span>` : ''));
+      });
+    } else if (q.type === 'type') {
+      const ans0 = q.answers[0];
+      body.innerHTML = `<input class="text-in" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.ph || 'Gõ câu tiếng Anh…'}">
+        <div class="row"><button class="btn primary" id="chk">Kiểm tra</button><button class="btn" id="hintB">💡 Gợi ý</button><span class="hint" id="hintT"></span></div>`;
+      const inp = $('#tin', body); setTimeout(() => inp.focus(), 50);
+      let tries = 0, hintLv = 0;
+      // Gợi ý 2 mức: lần 1 chỉ hiện chữ đầu mỗi từ; lần 2 hiện thêm nửa đầu mỗi từ
+      // (trong câu, từ ngắn ≤ 3 chữ hiện đủ; nếu đáp án chỉ có 1 từ thì vẫn che nửa sau)
+      const hintWord = (w, lv) => {
+        const n = (w.match(/[A-Za-z]/g) || []).length;
+        const show = lv === 1 ? 1 : (n <= 3 && ans0.includes(' ')) ? n : Math.ceil(n / 2);
+        let seen = 0;
+        return w.replace(/[A-Za-z]/g, c => (seen++ < show ? c : '_'));
+      };
+      $('#hintB', body).onclick = () => {
+        if (hintLv >= 2) return;
+        hintLv++;
+        $('#hintT', body).textContent = ans0.split(' ').map(w => hintWord(w, hintLv)).join(' ');
+        const hb = $('#hintB', body);
+        if (hintLv === 1) hb.textContent = '💡 Gợi ý thêm';
+        else hb.disabled = true;
+        inp.focus();
+      };
+      const check = () => {
+        const v = inp.value.trim(); if (!v) return inp.focus();
+        const nv = norm(v);
+        let best = 0; q.answers.forEach(a => { best = Math.max(best, sim(nv, norm(a))); });
+        const tail = `<div>Đáp án: <b>${esc(ans0)}</b> <button class="mini" data-say="${esc(ans0)}">🔊</button></div>${q.reveal ? `<div class="small">${esc(q.reveal)}</div>` : ''}`;
+        if (best === 1) { lock(); answered(true, '🎉 Chính xác! ' + tail); }
+        else if (best >= 0.85) { lock(); answered(true, '👌 Gần đúng – chú ý chính tả nhé. ' + tail, 'near'); }
+        else if (tries === 0) { tries++; fb.className = 'feedback bad'; fb.innerHTML = '❌ Chưa đúng, thử lại một lần nữa (có thể bấm 💡 Gợi ý).'; inp.select(); }
+        else { lock(); answered(false, '❌ Chưa đúng. ' + tail); }
+      };
+      const lock = () => { inp.disabled = true; $('#chk', body).disabled = true; $('#hintB', body).disabled = true; };
+      $('#chk', body).onclick = check;
+      inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (inp.disabled) nextBtn.click(); else check(); } };
+    } else if (q.type === 'order') {
+      let pool = q.words.map((w, k) => ({ w, k })), picked = [];
+      body.innerHTML = `<div class="chips answer" id="ans"></div><div class="chips" id="pool"></div>
+        <div class="row"><button class="btn primary" id="chk">Kiểm tra</button><button class="btn" id="clr">↺ Làm lại</button></div>`;
+      const ansEl = $('#ans', body), poolEl = $('#pool', body);
+      const paint = () => {
+        ansEl.innerHTML = picked.map((o, j) => `<button class="chip" data-j="${j}">${esc(o.w)}</button>`).join('') || '<span class="muted small">Chạm vào các từ bên dưới theo đúng thứ tự…</span>';
+        poolEl.innerHTML = pool.map((o, j) => `<button class="chip" data-j="${j}">${esc(o.w)}</button>`).join('');
+        $$('.chip', ansEl).forEach(c => c.onclick = () => { pool.push(picked.splice(+c.dataset.j, 1)[0]); paint(); });
+        $$('.chip', poolEl).forEach(c => c.onclick = () => { picked.push(pool.splice(+c.dataset.j, 1)[0]); paint(); });
+      };
+      paint();
+      $('#clr', body).onclick = () => { pool = pool.concat(picked); picked = []; paint(); };
+      $('#chk', body).onclick = () => {
+        if (pool.length) { fb.className = 'feedback near'; fb.innerHTML = 'Hãy dùng hết tất cả các từ nhé.'; return; }
+        const ok = norm(picked.map(o => o.w).join(' ')) === norm(q.answer);
+        $('#chk', body).disabled = true; $('#clr', body).disabled = true;
+        $$('.chip', body).forEach(c => c.disabled = true);
+        answered(ok, (ok ? '🎉 Chính xác! ' : '❌ Chưa đúng. Đáp án: ') + `<b>${esc(q.answer)}</b> <button class="mini" data-say="${esc(q.answer)}">🔊</button>`);
+        if (ok) speak(q.answer);
+      };
+    } else if (q.type === 'match') {
+      // Nối từ với nghĩa: chạm 1 từ tiếng Anh rồi chạm nghĩa của nó
+      const L = shuffle(q.pairs.map((p, k) => ({ p, k }))), R = shuffle(q.pairs.map((p, k) => ({ p, k })));
+      body.innerHTML = `<div class="match" style="grid-template-rows:repeat(${q.pairs.length},auto)">${L.map(o => `<button class="btn m-it" data-side="l" data-k="${o.k}">${esc(o.p.en)}</button>`).join('')}${R.map(o => `<button class="btn m-it" data-side="r" data-k="${o.k}">${esc(o.p.vi)}</button>`).join('')}</div>`;
+      let sel = { l: null, r: null }, miss = 0, done = 0;
+      const its = $$('.m-it', body);
+      its.forEach(b => b.onclick = () => {
+        const side = b.dataset.side;
+        if (side === 'l') speak(q.pairs[+b.dataset.k].en);
+        its.filter(x => x.dataset.side === side).forEach(x => x.classList.remove('sel'));
+        sel[side] = b; b.classList.add('sel');
+        if (!sel.l || !sel.r) return;
+        const a = sel.l, c = sel.r; sel = { l: null, r: null };
+        a.classList.remove('sel'); c.classList.remove('sel');
+        if (a.dataset.k === c.dataset.k) {
+          a.disabled = c.disabled = true; a.classList.add('right'); c.classList.add('right');
+          if (++done === q.pairs.length) {
+            const ok = miss <= 1;
+            answered(ok, (miss === 0 ? '🎉 Nối đúng hết, không sai lần nào!' : ok ? `👍 Nối xong – sai ${miss} lần.` : `💪 Nối xong nhưng sai ${miss} lần. Xem lại các cặp nhé:`)
+              + (ok ? '' : `<div class="small">${q.pairs.map(p => `<b>${esc(p.en)}</b> = ${esc(p.vi)}`).join(' · ')}</div>`), ok ? (miss ? 'near' : 'ok') : 'bad');
+          }
+        } else {
+          miss++; a.classList.add('wrong'); c.classList.add('wrong');
+          setTimeout(() => { a.classList.remove('wrong'); c.classList.remove('wrong'); }, 600);
+        }
+      });
+    }
   }
   function orderQ(p) {
     const words = p.en.split(' ');
@@ -930,10 +977,13 @@
   // ---------------- Ôn tập nhanh ----------------
   const REVIEW_MODES = [
     { id: 'mix', icon: '🎲', name: 'Trộn tất cả', desc: 'Mỗi lượt một ít đủ kiểu' },
+    { id: 'choose', icon: '🎯', name: 'Chọn nghĩa', desc: '4 đáp án, chọn nghĩa đúng' },
+    { id: 'game', icon: '🎮', name: 'Trò chơi từ', desc: 'Nối từ, Đúng/Sai, điền chữ thiếu' },
     { id: 'listen', icon: '🎧', name: 'Nghe hiểu', desc: 'Nghe từ, nghe câu, chọn câu đáp' },
     { id: 'spell', icon: '✍️', name: 'Chính tả', desc: 'Tự gõ từ và câu tiếng Anh' },
     { id: 'build', icon: '🧩', name: 'Điền từ & ghép câu', desc: 'Điền chỗ trống, sắp xếp câu, loại từ' },
-    { id: 'talk', icon: '💬', name: 'Giao tiếp', desc: 'Người ta nói vậy, bạn đáp sao?' }
+    { id: 'talk', icon: '💬', name: 'Giao tiếp', desc: 'Người ta nói vậy, bạn đáp sao?' },
+    { id: 'grammar', icon: '📐', name: 'Ngữ pháp', desc: 'Chọn đáp án, tìm câu viết đúng' }
   ];
   function renderReview() {
     let pool = TOPICS.filter(t => S.topics[t.id] && S.topics[t.id].visited);
@@ -979,7 +1029,64 @@
       for (const x of shuffle(from.length > 6 ? from : allWords)) { if (!seen.has(x[key])) { seen.add(x[key]); out.push(x); } if (out.length >= n) break; }
       return out;
     };
+    const strip = h => String(h).replace(/<[^>]+>/g, '');
+    // Ngữ pháp: ưu tiên bài liên quan tới các chủ đề đã học
+    const pids = new Set(pool.map(t => t.id));
+    const gRel = GRAMMAR.filter(g => (g.topics || []).some(id => pids.has(id)));
+    const gSrc = gRel.length >= 3 ? gRel : GRAMMAR;
+    const gQuiz = shuffle(gSrc.flatMap(g => g.quiz.map(q => ({ g, q }))));
+    const gMist = shuffle(gSrc.flatMap(g => (g.mistakes || []).map(m => ({ g, m }))));
+    let gi = 0, mi = 0;
     const QB = {
+      // Nhìn từ → chọn 1 trong 4 nghĩa
+      enToVi() {
+        const w = nextWord();
+        return { type: 'mcq', prompt: '🎯 Từ này nghĩa là gì? Chọn 1 trong 4 đáp án', text: w.en, audio: w.en, options: shuffle([w.vi, ...others(w, 'vi').map(x => x.vi)]), correct: w.vi, reveal: `<b>${esc(w.en)}</b> ${esc(w.ipa || '')} = ${esc(w.vi)}` };
+      },
+      // Nối 5 từ với nghĩa
+      match() {
+        const ps = [], seen = new Set();
+        for (let n = 0; n < 40 && ps.length < 5; n++) { const w = nextWord(); if (!seen.has(w.en) && !seen.has(w.vi)) { seen.add(w.en); seen.add(w.vi); ps.push({ en: w.en, vi: w.vi }); } }
+        return { type: 'match', prompt: '🔗 Nối từ tiếng Anh với nghĩa đúng <span class="muted small">(chạm 1 từ bên trái rồi chạm nghĩa bên phải)</span>', pairs: ps };
+      },
+      // Đúng hay sai?
+      tf() {
+        const w = nextWord(), truth = Math.random() < 0.5;
+        const shown = truth ? w.vi : others(w, 'vi', 1)[0].vi;
+        return { type: 'mcq', prompt: '✅❌ Đúng hay sai?', audio: w.en, text: `${w.en} = ${shown}`, options: ['✅ Đúng', '❌ Sai'], correct: truth ? '✅ Đúng' : '❌ Sai',
+          reveal: `<b>${esc(w.en)}</b> = ${esc(w.vi)}` };
+      },
+      // Điền chữ cái còn thiếu
+      missing() {
+        let w = nextWord(), n = 0;
+        while ((w.en.includes(' ') || w.en.replace(/[^a-z]/gi, '').length < 4) && n++ < 30) w = nextWord();
+        if (w.en.includes(' ') || w.en.length < 4) return QB.spellFromVi();
+        const idx = [...w.en].map((c, k) => k).filter(k => k > 0 && /[a-z]/i.test(w.en[k]));
+        const hide = new Set(shuffle(idx).slice(0, Math.max(1, Math.round(idx.length * 0.4))));
+        const pat = [...w.en].map((c, k) => hide.has(k) ? '_' : c).join(' ');
+        return { type: 'type', prompt: `🔡 Điền chữ còn thiếu để được từ có nghĩa “${esc(w.vi)}”`, text: pat, answers: [w.en], ph: 'Gõ cả từ…', reveal: w.ipa || '' };
+      },
+      // Câu tiếng Việt → chọn câu tiếng Anh đúng
+      phraseViToEn() {
+        const p = nextPhrase();
+        const opts = [p.en, ...shuffle(phrases.filter(x => x.en !== p.en)).slice(0, 3).map(x => x.en)];
+        return { type: 'mcq', prompt: '🎯 Câu tiếng Anh nào có nghĩa là:', text: p.vi, options: shuffle(opts), correct: p.en, reveal: `<button class="mini" data-say="${esc(p.en)}">🔊</button>` };
+      },
+      // Ngữ pháp: câu hỏi trắc nghiệm từ các bài ngữ pháp
+      grammar() {
+        if (!gQuiz.length) return QB.cloze();
+        const { g, q } = gQuiz[gi++ % gQuiz.length];
+        return { type: 'mcq', prompt: `📐 ${g.icon} ${esc(g.title)}`, text: q.q, options: q.options, correct: q.options[q.a],
+          reveal: `${esc(q.why || '')} <a class="small rv-glink" href="#/grammar/${g.id}">📐 Xem bài →</a>` };
+      },
+      // Tìm câu viết đúng
+      fixMistake() {
+        if (!gMist.length) return QB.grammar();
+        const { g, m } = gMist[mi++ % gMist.length];
+        const right = strip(m[1]), wrong = strip(m[0]);
+        return { type: 'mcq', prompt: `🔍 Câu nào viết <b>đúng</b>? <span class="muted small">(${g.icon} ${esc(g.title)})</span>`, options: shuffle([right, wrong]), correct: right,
+          reveal: `<span class="small">✗ ${esc(wrong)} → ✓ ${m[1]}<br>${esc(m[2] || '')}</span>` };
+      },
       // Nghe từ → chọn nghĩa
       listenMeaning() {
         const w = nextWord();
@@ -1051,7 +1158,10 @@
       }
     };
     const plans = {
-      mix: ['listenMeaning', 'viToEn', 'pos', 'cloze', 'reply', 'phraseMeaning', 'cloze', 'order', 'spellFromVi', 'spellFromAudio'],
+      mix: ['enToVi', 'listenMeaning', 'match', 'tf', 'viToEn', 'cloze', 'reply', 'grammar', 'missing', 'spellFromAudio'],
+      choose: ['enToVi', 'enToVi', 'enToVi', 'enToVi', 'listenMeaning', 'listenMeaning', 'viToEn', 'viToEn', 'phraseMeaning', 'phraseViToEn'],
+      game: ['match', 'tf', 'tf', 'missing', 'match', 'tf', 'missing', 'pos', 'missing', 'match'],
+      grammar: ['grammar', 'grammar', 'grammar', 'fixMistake', 'grammar', 'fixMistake', 'grammar', 'fixMistake', 'grammar', 'fixMistake'],
       listen: ['listenMeaning', 'listenMeaning', 'listenMeaning', 'phraseMeaning', 'phraseMeaning', 'phraseMeaning', 'replyAudio', 'replyAudio', 'spellFromAudio', 'dictation'],
       spell: ['spellFromVi', 'spellFromVi', 'spellFromVi', 'spellFromAudio', 'spellFromAudio', 'spellFromAudio', 'cloze', 'dictation', 'dictation', 'order'],
       build: ['cloze', 'cloze', 'cloze', 'cloze', 'order', 'order', 'order', 'pos', 'pos', 'pos'],
@@ -1059,7 +1169,7 @@
     };
     const qs = (plans[mode] || plans.mix).map(k => k === 'replyAudio' ? QB.reply(true) : QB[k]());
     // không xáo trộn hoàn toàn ở chế độ trộn: đi từ dễ (chọn) tới khó (gõ) cho đỡ nản
-    return mode === 'mix' ? shuffle(qs.slice(0, 5)).concat(shuffle(qs.slice(5))) : shuffle(qs);
+    return mode === 'mix' ? shuffle(qs.slice(0, 5)).concat(shuffle(qs.slice(5))) : mode === 'grammar' ? qs : shuffle(qs);
   }
 
 
@@ -1125,10 +1235,57 @@
       <span class="btn primary small">Ôn ngay →</span></a>`;
   }
 
+  const SRS_MODES = [
+    { id: 'choice', icon: '🎯', name: 'Chọn nghĩa' },
+    { id: 'mix', icon: '🔀', name: 'Nhiều dạng' },
+    { id: 'card', icon: '🃏', name: 'Lật thẻ' }
+  ];
+  // Tạo 1 câu hỏi cho từ cần ôn. "Chọn nghĩa": nhìn + nghe từ, chọn 1 trong 4 nghĩa.
+  // "Nhiều dạng": xoay vòng chọn nghĩa / chọn từ / nghe chọn từ / điền chữ thiếu / điền vào câu / tự gõ.
+  const SRS_KINDS = ['enToVi', 'viToEn', 'listenEn', 'missing', 'cloze', 'spell'];
+  function srsQuestion(w, t, mode, n) {
+    const pick = (key, k = 3) => {
+      const seen = new Set([w[key]]), out = [];
+      for (const x of shuffle(t.vocab).concat(shuffle(TOPICS.flatMap(x => x.vocab)))) {
+        if (!seen.has(x[key])) { seen.add(x[key]); out.push(x[key]); }
+        if (out.length >= k) break;
+      }
+      return out;
+    };
+    let kind = mode === 'choice' ? 'enToVi' : SRS_KINDS[(n + Math.floor(Math.random() * 2)) % SRS_KINDS.length];
+    const single = !w.en.includes(' ') && w.en.replace(/[^a-z]/gi, '').length >= 4;
+    let cl = null;
+    if (kind === 'cloze') {
+      const re = new RegExp('\\b' + w.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      const ps = shuffle(t.phrases.concat(t.dialogue)).filter(p => re.test(p.en) && p.en.trim().toLowerCase() !== w.en.toLowerCase());
+      if (ps.length) cl = { p: ps[0], re }; else kind = 'viToEn';
+    }
+    if (kind === 'missing' && !single) kind = 'listenEn';
+    const tail = `<b>${esc(w.en)}</b> ${esc(w.ipa || '')} = ${esc(w.vi)}`;
+    switch (kind) {
+      case 'viToEn':
+        return { type: 'mcq', prompt: '🎯 Chọn từ tiếng Anh có nghĩa là:', text: w.vi, options: shuffle([w.en, ...pick('en')]), correct: w.en, reveal: tail };
+      case 'listenEn':
+        return { type: 'mcq', prompt: '🎧 Nghe và chọn từ bạn nghe được', audio: w.en, options: shuffle([w.en, ...pick('en')]), correct: w.en, reveal: tail };
+      case 'missing': {
+        const idx = [...w.en].map((c, k) => k).filter(k => k > 0 && /[a-z]/i.test(w.en[k]));
+        const hide = new Set(shuffle(idx).slice(0, Math.max(1, Math.round(idx.length * 0.4))));
+        return { type: 'type', prompt: `🔡 Điền chữ còn thiếu – từ có nghĩa “${esc(w.vi)}”`, text: [...w.en].map((c, k) => hide.has(k) ? '_' : c).join(' '), answers: [w.en], ph: 'Gõ cả từ…', reveal: w.ipa || '' };
+      }
+      case 'cloze':
+        return { type: 'mcq', prompt: `🧩 Chọn từ điền vào chỗ trống <span class="muted small">(nghĩa: ${esc(cl.p.vi)})</span>`, text: cl.p.en.replace(cl.re, '_____'),
+          options: shuffle([w.en, ...pick('en')]), correct: w.en, reveal: `${tail}<br><span class="small">${esc(cl.p.en)}</span>` };
+      case 'spell':
+        return { type: 'type', prompt: '✍️ Gõ từ tiếng Anh có nghĩa là:', text: w.vi, answers: [w.en], ph: 'Gõ từ tiếng Anh…', reveal: w.ipa || '' };
+      default:
+        return { type: 'mcq', prompt: '🎯 Từ này nghĩa là gì?', big: w.en, ipa: w.ipa, audio: w.en, options: shuffle([w.vi, ...pick('vi')]), correct: w.vi, reveal: tail };
+    }
+  }
+
   function renderSrs() {
     if (srsMigrate()) save();
     const head = `<a class="back" href="#/">← Trang chủ</a>
-      <div class="topic-title"><span class="big-icon">🧠</span><div><h1>Ôn tập hôm nay</h1><div class="muted">Nghe từ, tự nhớ nghĩa rồi bấm “Hiện nghĩa” để kiểm tra.</div></div></div>`;
+      <div class="topic-title"><span class="big-icon">🧠</span><div><h1>Ôn tập hôm nay</h1><div class="muted">Trả lời đúng = nhớ, từ sẽ hẹn ôn xa hơn. Sai thì hỏi lại cuối lượt và ôn lại ngày mai.</div></div></div>`;
     const queue = srsDue().slice(0, SRS_MAX);
     if (!queue.length) {
       const nx = srsNextDate();
@@ -1141,16 +1298,64 @@
     const firstTry = new Set(queue), requeued = new Set();
     let i = 0, shown = false, good = 0, again = 0;
     const left = srsDue().length - queue.length;
+    let mode = S.settings.srsMode || 'choice';
+    if (!SRS_MODES.some(m => m.id === mode)) mode = 'choice';
+    const modeBar = () => `<div class="seg srs-modes">${SRS_MODES.map(m => `<button class="seg-btn ${m.id === mode ? 'active' : ''}" data-sm="${m.id}">${m.icon} ${m.name}</button>`).join('')}</div>`;
+    function bindModes() {
+      $$('[data-sm]').forEach(b => b.onclick = () => { if (b.dataset.sm === mode) return; mode = S.settings.srsMode = b.dataset.sm; save(); shown = false; draw(); });
+    }
+    // Chấm điểm 1 từ: 0 = Quên, 1 = Nhớ, 2 = Dễ
+    function grade(en, g, retry) {
+      if (g === 0 || !retry) srsRate(en, g);
+      if (g > 0 && !retry && !S.known[en]) { S.known[en] = true; delete S.half[en]; } // nhớ được khi ôn → tính là đã thuộc
+      if (g === 0) {
+        again++;
+        if (!requeued.has(en)) { requeued.add(en); queue.push(en); } // ôn lại thêm 1 lần cuối lượt
+        save();
+      } else if (firstTry.has(en)) { good++; firstTry.delete(en); addXP(1); }
+      else save();
+      firstTry.delete(en);
+      i++; shown = false; draw();
+    }
     function draw() {
       if (i >= queue.length) return finish();
       const en = queue[i], { w, t } = WORDS[en], r = S.srs[en] || { step: 0 };
       const retry = requeued.has(en); // lần ôn lại trong cùng lượt sau khi đã quên: nhớ ra thì vẫn hẹn ngày mai
       const lbl = g => inDays(g === 0 || retry ? 1 : SRS_DAYS[srsNextStep(r, g)]);
-      app.innerHTML = head + `<div class="card srs-box">
-        <div class="q-top"><span class="muted small">${i + 1}/${queue.length}</span><div class="bar thin"><i style="width:${i / queue.length * 100}%"></i></div></div>
+      const info = `<div class="muted small center">${t.icon} ${esc(t.name)}${S.half[en] ? ' · 🤔 đang nhớ mang máng' : (r.lapses || 0) >= 2 ? ' · <span class="srs-hard">từ hay quên</span>' : ''}</div>`;
+      const top = `<div class="q-top"><span class="muted small">${i + 1}/${queue.length}</span><div class="bar thin"><i style="width:${i / queue.length * 100}%"></i></div></div>`;
+      if (mode !== 'card') {
+        const q = srsQuestion(w, t, mode, i);
+        app.innerHTML = head + modeBar() + `<div class="card srs-box">${top}${info}
+          <p class="q-prompt">${q.prompt}</p>
+          ${q.big ? `<div class="srs-word">${esc(q.big)}</div><div class="ipa center">${esc(q.ipa || '')}</div>` : ''}
+          ${q.audio ? `<div class="row center">${sayBtns(q.audio)}</div>` : ''}
+          ${q.text ? `<div class="q-text">${esc(q.text)}</div>` : ''}
+          <div id="qBody"></div><div id="fb" class="feedback"></div>
+          <div class="srs-after hidden" id="srsAfter">
+            <button class="btn primary" id="qNext"></button>
+            <button class="btn" id="srsEasy">😎 Dễ quá<small>ôn lại sau ${lbl(2)}</small></button>
+          </div></div>`;
+        const nextBtn = $('#qNext'), after = $('#srsAfter');
+        let res = null;
+        nextBtn.onclick = () => { if (res !== null) grade(en, res ? 1 : 0, retry); };
+        $('#srsEasy').onclick = () => grade(en, 2, retry);
+        qWidget(q, $('#qBody'), $('#fb'), (ok, html, cls) => {
+          res = ok;
+          const fb = $('#fb'); fb.className = 'feedback ' + (cls || (ok ? 'ok' : 'bad')); fb.innerHTML = html;
+          nextBtn.innerHTML = ok ? `🙂 Nhớ rồi – tiếp →<small>ôn lại sau ${lbl(1)}</small>` : `Tiếp →<small>sẽ hỏi lại từ này</small>`;
+          $('#srsEasy').classList.toggle('hidden', !ok || retry);
+          after.classList.remove('hidden'); nextBtn.focus();
+          if (!q.audio || !ok) speak(w.en);
+        }, nextBtn);
+        if (q.audio) speak(q.audio);
+        bindModes();
+        return;
+      }
+      app.innerHTML = head + modeBar() + `<div class="card srs-box">${top}
         <div class="srs-word">${esc(w.en)}</div>
         <div class="ipa center">${esc(w.ipa || '')}</div>
-        <div class="muted small center">${t.icon} ${esc(t.name)}${S.half[en] ? ' · 🤔 đang nhớ mang máng' : (r.lapses || 0) >= 2 ? ' · <span class="srs-hard">từ hay quên</span>' : ''}</div>
+        ${info}
         <div class="row center">${sayBtns(w.en)}</div>
         ${shown ? `<div class="srs-mean">${esc(w.vi)}</div>
           <p class="muted small center">Bạn nhớ từ này thế nào?</p>
@@ -1161,20 +1366,9 @@
           </div>`
         : `<div class="row center"><button class="btn primary" id="srsShow">👀 Hiện nghĩa</button></div>`}
       </div>`;
+      bindModes();
       if (!shown) { $('#srsShow').onclick = () => { shown = true; draw(); }; speak(w.en); return; }
-      $$('[data-g]').forEach(b => b.onclick = () => {
-        const g = +b.dataset.g;
-        if (g === 0 || !retry) srsRate(en, g);
-        if (g > 0 && !retry && !S.known[en]) { S.known[en] = true; delete S.half[en]; } // nhớ được khi ôn → tính là đã thuộc
-        if (g === 0) {
-          again++;
-          if (!requeued.has(en)) { requeued.add(en); queue.push(en); } // ôn lại thêm 1 lần cuối lượt
-          save();
-        } else if (firstTry.has(en)) { good++; firstTry.delete(en); addXP(1); }
-        else save();
-        firstTry.delete(en);
-        i++; shown = false; draw();
-      });
+      $$('[data-g]').forEach(b => b.onclick = () => grade(en, +b.dataset.g, retry));
     }
     function finish() {
       addXP(5, '🧠 Ôn tập xong!');

@@ -455,7 +455,7 @@ mark { background: #fbe6a6; color: inherit; border-radius: 4px; padding: 0 2px; 
 .wt-note { font-size: .85rem; color: var(--muted); margin-top: 2px; }
 
 /* ---------- ⚡ Ôn tập nhanh: chọn chế độ ---------- */
-.rv-modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+.rv-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
 .rv-mode { font: inherit; text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; color: var(--ink); box-shadow: var(--shadow); }
 .rv-mode:hover { border-color: var(--primary-2); }
 .rv-mode.on { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -464,5 +464,38 @@ mark { background: #fbe6a6; color: inherit; border-radius: 4px; padding: 0 2px; 
 .rv-mode b { font-size: .95rem; }
 .rv-mode small { color: var(--muted); font-size: .76rem; line-height: 1.3; }
 @media (max-width: 760px) {
-  .rv-modes { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 150px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  .rv-modes { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .rv-mode { padding: 8px 4px; align-items: center; text-align: center; }
+  .rv-mode small { display: none; }
+  .rv-mode b { font-size: .78rem; line-height: 1.2; }
 }
+
+/* ---------- 🆕 Từ vựng cấp Chuyên sâu ---------- */
+.topic-card { position: relative; }
+.new-badge { position: absolute; top: 8px; right: 8px; background: #3fa66b; color: #fff; font-size: .7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+.nw-card { border-left: 5px solid #3fa66b; }
+.nw-head { display: flex; gap: 12px; align-items: center; }
+.nw-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.nw-chip { text-decoration: none; color: inherit; }
+.nw-chip.locked { opacity: .65; }
+
+/* ---------- 🔗 Nối từ với nghĩa ---------- */
+.match { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; gap: 8px 10px; }
+.m-it { width: 100%; justify-content: center; text-align: center; font-weight: 600; min-height: 48px; white-space: normal; line-height: 1.25; transition: background .2s; }
+.m-it.sel { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+.m-it.right { background: var(--good-soft); border-color: var(--good); color: #146c35; opacity: .7; }
+.m-it.wrong { background: var(--bad-soft); border-color: var(--bad); color: #991b1b; animation: m-shake .3s; }
+@keyframes m-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+/* ---------- 🧠 Ôn tập hôm nay: chọn kiểu ôn ---------- */
+.srs-modes .seg-btn { padding: 8px 4px; font-size: .9rem; }
+.srs-box .q-prompt { margin-top: 10px; }
+.srs-box .opts { max-width: 520px; margin: 0 auto; }
+.srs-box .text-in { max-width: 520px; }
+.srs-after { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; max-width: 520px; margin: 12px auto 0; }
+.srs-after.hidden { display: none; }
+.srs-after .btn { flex-direction: column; gap: 2px; padding: 10px 6px; }
+.srs-after small { font-size: .75rem; font-weight: 500; opacity: .85; }
+.srs-after #srsEasy.hidden { display: none; }
+.srs-after:has(#srsEasy.hidden) { grid-template-columns: 1fr; }
+.rv-glink { color: var(--primary); font-weight: 600; white-space: nowrap; }
