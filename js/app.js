@@ -20,6 +20,8 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const app = $('#app');
+  // Phần mở rộng (js/more.js) đăng ký trang, thẻ trang chủ… vào đây
+  const EXT = { routes: {}, home: [], afterHome: [], merge: [], xp: [], topicLinks: [] };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const sample = (a, n) => shuffle(a).slice(0, n);
@@ -130,6 +132,7 @@
     m.gram = Object.assign({}, a.gram, b.gram); // bài ngữ pháp đã làm: máy nào xong cũng giữ
     m.lastBackup = [a.lastBackup, b.lastBackup].filter(Boolean).sort().pop() || null;
     m.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
+    EXT.merge.forEach(f => { try { f(a, b, m, newer); } catch (e) { /* ignore */ } });
     return normalizeState(m);
   }
   const tp = id => (S.topics[id] = S.topics[id] || {});
@@ -148,7 +151,9 @@
       S.streak = S.lastStudy === ymd(y) ? S.streak + 1 : 1;
       S.lastStudy = t;
     }
-    S.xp += n; S.today.xp += n; save(); updateHeader();
+    S.xp += n; S.today.xp += n;
+    EXT.xp.forEach(f => { try { f(t, n); } catch (e) { /* ignore */ } });
+    save(); updateHeader();
     if (before < S.goal && S.today.xp >= S.goal) toast('🎯 Hoàn thành mục tiêu hôm nay! Giỏi lắm!', 3000);
     else toast(msg ? `${msg} +${n} XP` : `+${n} XP`);
   }
@@ -313,7 +318,8 @@
     stopAll();
     $$('.big-view').forEach(e => e.remove());
     const h = location.hash.replace(/^#\/?/, '').split('/');
-    if (h[0] === 'topic' && byId[h[1]]) renderTopic(byId[h[1]], h[2] || 'vocab');
+    if (EXT.routes[h[0]]) EXT.routes[h[0]](h);
+    else if (h[0] === 'topic' && byId[h[1]]) renderTopic(byId[h[1]], h[2] || 'vocab');
     else if (h[0] === 'review') renderReview();
     else if (h[0] === 'alphabet') renderAlphabet();
     else if (h[0] === 'srs') renderSrs();
@@ -378,6 +384,7 @@
 
     ${srsHomeCard()}
     ${newWordsCard()}
+    ${EXT.home.map(f => { try { return f(); } catch (e) { return ''; } }).join('')}
 
     <a class="card pb-entry" href="#/phrasebook">
       <span class="pb-entry-ic">🔎</span>
@@ -425,6 +432,7 @@
       <p class="muted small">💾 Sao lưu / khôi phục tiến độ: bấm ⚙️ ở góc trên bên phải.</p>
     </section>`;
     $$('[data-lv4]').forEach(a => a.addEventListener('click', () => { tp(a.dataset.lv4).vocabLevel = 4; save(); }));
+    EXT.afterHome.forEach(f => { try { f(); } catch (e) { /* ignore */ } });
     const bn = $('#bkNow');
     if (bn) {
       bn.onclick = () => { window.EnglishDailyBackup.exportFile(); renderHome(); };
@@ -448,6 +456,7 @@
     app.innerHTML = `
       <a class="back" href="#/">← Trang chủ</a>
       <div class="topic-title"><span class="big-icon">${t.icon}</span><div><h1>${esc(t.name)}</h1><div class="muted">${esc(t.en)}</div></div></div>
+      ${EXT.topicLinks.length ? `<div class="topic-links">${EXT.topicLinks.map(f => f(t)).join('')}</div>` : ''}
       <nav class="tabs" id="tabs">${tabsHTML(t, tab)}</nav>
       <div id="pane"></div>`;
     const pane = $('#pane');
@@ -594,8 +603,8 @@
       });
     } else if (q.type === 'type') {
       const ans0 = q.answers[0];
-      body.innerHTML = `<input class="text-in" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.ph || 'Gõ câu tiếng Anh…'}">
-        <div class="row"><button class="btn primary" id="chk">Kiểm tra</button><button class="btn" id="hintB">💡 Gợi ý</button><span class="hint" id="hintT"></span></div>`;
+      body.innerHTML = `<input class="text-in" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false"${q.inputmode ? ` inputmode="${q.inputmode}"` : ''} placeholder="${q.ph || 'Gõ câu tiếng Anh…'}">
+        <div class="row"><button class="btn primary" id="chk">Kiểm tra</button><button class="btn" id="hintB"${q.digits ? ' hidden' : ''}>💡 Gợi ý</button><span class="hint" id="hintT"></span></div>`;
       const inp = $('#tin', body); setTimeout(() => inp.focus(), 50);
       let tries = 0, hintLv = 0;
       // Gợi ý 2 mức: lần 1 chỉ hiện chữ đầu mỗi từ; lần 2 hiện thêm nửa đầu mỗi từ
@@ -617,11 +626,12 @@
       };
       const check = () => {
         const v = inp.value.trim(); if (!v) return inp.focus();
-        const nv = norm(v);
-        let best = 0; q.answers.forEach(a => { best = Math.max(best, sim(nv, norm(a))); });
-        const tail = `<div>Đáp án: <b>${esc(ans0)}</b> <button class="mini" data-say="${esc(ans0)}">🔊</button></div>${q.reveal ? `<div class="small">${esc(q.reveal)}</div>` : ''}`;
+        const nf = x => q.digits ? String(x).replace(/\D/g, '') : norm(x); // bài nghe số: chỉ so các chữ số
+        const nv = nf(v);
+        let best = 0; q.answers.forEach(a => { best = Math.max(best, sim(nv, nf(a))); });
+        const tail = `<div>Đáp án: <b>${q.show || esc(ans0)}</b> <button class="mini" data-say="${esc(q.digits && q.audio ? q.audio : ans0)}">🔊</button></div>${q.reveal ? `<div class="small">${esc(q.reveal)}</div>` : ''}`;
         if (best === 1) { lock(); answered(true, '🎉 Chính xác! ' + tail); }
-        else if (best >= 0.85) { lock(); answered(true, '👌 Gần đúng – chú ý chính tả nhé. ' + tail, 'near'); }
+        else if (best >= 0.85 && !q.exact) { lock(); answered(true, '👌 Gần đúng – chú ý chính tả nhé. ' + tail, 'near'); }
         else if (tries === 0) { tries++; fb.className = 'feedback bad'; fb.innerHTML = '❌ Chưa đúng, thử lại một lần nữa (có thể bấm 💡 Gợi ý).'; inp.select(); }
         else { lock(); answered(false, '❌ Chưa đúng. ' + tail); }
       };
@@ -1940,6 +1950,15 @@
     merge: mergeStates,
     toast
   };
+
+  // ---------------- Phần mở rộng (js/more.js) ----------------
+  const ED = {
+    get S() { return S; }, save, addXP, toast, speak, stopAll, sayBtns, esc, $, $$, shuffle, ymd, app, norm, sim,
+    runQuiz, qWidget, orderQ, buildReview, srsQuestion, srsAdd, srsForgot, srsDue, WORDS, TOPICS, byId, PATH, GRAMMAR,
+    topicPct, skillDone, wordsAt, knownAt, openWords, levelOpen, tp, recognize, recErr, scoreSpeech, scoreHTML, hasSR: !!SR,
+    tapWords, route, renderHome, updateHeader, EXT, dayAfter, fmtDay, runTokenNow: () => runToken
+  };
+  (window.EDX || []).forEach(f => { try { f(ED); } catch (e) { console.error(e); } });
 
   // ---------------- Khởi động ----------------
   updateHeader();
