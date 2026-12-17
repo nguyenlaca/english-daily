@@ -637,3 +637,17 @@ html[data-theme='dark'] .badge.on { border-color: #7a5a24; }
 html[data-theme='dark'] dialog::backdrop { background: rgba(0, 0, 0, .6); }
 .num-modes { grid-template-columns: repeat(6, 1fr); }
 @media (max-width: 760px) { .num-modes { grid-template-columns: repeat(3, 1fr); } }
+
+/* Ô chọn giờ / ngày trên iPhone (Safari tự vẽ kiểu riêng, bỏ qua width nên bị tràn khung) */
+input[type='time'].text-in, input[type='date'].text-in {
+  -webkit-appearance: none; appearance: none;
+  display: block; width: 100%; min-width: 0; max-width: 100%;
+  min-height: 50px; background: var(--card); color: var(--ink); text-align: left; line-height: 1.3;
+}
+input[type='time'].text-in::-webkit-date-and-time-value, input[type='date'].text-in::-webkit-date-and-time-value { text-align: left; margin: 0; }
+input[type='time'].text-in::-webkit-calendar-picker-indicator, input[type='date'].text-in::-webkit-calendar-picker-indicator { opacity: .6; cursor: pointer; }
+.set-card label, .trip-form label { min-width: 0; max-width: 100%; }
+.time-lbl { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.rem-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rem-row .btn { align-self: stretch; justify-content: center; padding-left: 8px; padding-right: 8px; }
+@media (max-width: 360px) { .rem-row { grid-template-columns: 1fr; } }

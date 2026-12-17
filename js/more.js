@@ -355,7 +355,7 @@
     app.innerHTML = head('✈️', tr.date ? 'Sửa chuyến đi' : 'Sắp đi du lịch', 'Nhập ngày đi và các tình huống bạn sẽ gặp – web sẽ chia lộ trình học mỗi ngày tới ngày bay.') + `
       <form class="card trip-form" id="tripForm">
         <div class="my-grid">
-          <label>📅 Ngày đi<input class="text-in" type="date" id="tDate" required min="${today()}" value="${tr.date || ymd(d0)}"></label>
+          <label class="time-lbl">📅 Ngày đi<input class="text-in" type="date" id="tDate" required min="${today()}" value="${tr.date || ymd(d0)}"></label>
           <label>📍 Đi đâu? <span class="muted small">(không bắt buộc)</span><input class="text-in" id="tDest" maxlength="40" placeholder="ví dụ: Singapore, Nhật Bản…" value="${esc(tr.dest || '')}"></label>
         </div>
         <p><b>Bạn sẽ gặp những tình huống nào?</b> <span class="muted small">(chạm để chọn / bỏ chọn)</span></p>
