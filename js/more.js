@@ -656,17 +656,20 @@
     ensure(); syncMine();
     const s = S(), n = BADGES.filter(earned).length;
     const mineN = MY.vocab.length;
-    const tiles = [
+    const practice = [
       ['#/nums', '🔢', 'Nghe số & giá tiền', 'Giá, giờ, số phòng, 13 hay 30'],
-      ['#/pron', '🗣️', 'Phát âm chuẩn', 'Cặp âm người Việt hay nhầm'],
+      ...(ED.EXT.tools || []).map(f => { try { return f(); } catch (e) { return null; } }).filter(Boolean),
+      ['#/pron', '🗣️', 'Phát âm chuẩn', 'Cặp âm người Việt hay nhầm']
+    ];
+    const tiles = [
       ['#/trip', '✈️', 'Sắp đi du lịch', s.trip && s.trip.date && daysLeft(s.trip.date) >= 0 ? `Còn ${daysLeft(s.trip.date)} ngày` : 'Lộ trình đếm ngược'],
       ['#/mywords', '📒', 'Sổ từ của tôi', mineN ? `${mineN} từ` : 'Tự ghi từ mới'],
       ['#/test', '📝', 'Kiểm tra', s.placement ? `Trình độ: ${s.placement.level.split(' (')[0]}` : 'Trình độ & chủ đề'],
       ['#/stats', '📊', 'Thống kê', `${knownCount()} từ đã thuộc`],
       ['#/badges', '🏅', 'Thành tích', `${n}/${BADGES.length} huy hiệu`]
     ];
-    return tripCard() + `<h2 class="section-title">🧰 Luyện thêm</h2>
-      <div class="tool-grid">${tiles.map(([h, i, t, d]) => `<a class="tool" href="${h}"><span class="tool-ic">${i}</span><b>${t}</b><small>${esc(d)}</small></a>`).join('')}</div>`;
+    const grid = ts => `<div class="tool-grid">${ts.map(([h, i, t, d]) => `<a class="tool" href="${h}"><span class="tool-ic">${i}</span><b>${t}</b><small>${esc(d)}</small></a>`).join('')}</div>`;
+    return tripCard() + `<h2 class="section-title">🧰 Luyện kỹ năng du lịch</h2>${grid(practice)}<h2 class="section-title">📈 Tiến độ & công cụ</h2>${grid(tiles)}`;
   });
   ED.EXT.afterHome.push(() => setTimeout(checkBadges, 800));
 
@@ -680,5 +683,8 @@
     stats: renderStats,
     badges: renderBadges
   });
+  // Cho js/more2.js dùng lại: câu hỏi nghe số, danh sách thành tích
+  ED.numQ = () => NQ[pick(Object.keys(NQ))]();
+  ED.BADGES = BADGES;
   ensure(); syncMine(); applyTheme(); setupSettings();
 });

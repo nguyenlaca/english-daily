@@ -21,7 +21,7 @@
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const app = $('#app');
   // Phần mở rộng (js/more.js) đăng ký trang, thẻ trang chủ… vào đây
-  const EXT = { routes: {}, home: [], afterHome: [], merge: [], xp: [], topicLinks: [] };
+  const EXT = { routes: {}, home: [], afterHome: [], merge: [], xp: [], topicLinks: [], answer: [], tools: [] };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const sample = (a, n) => shuffle(a).slice(0, n);
@@ -575,6 +575,7 @@
         ${title ? `<h3>${title}</h3>` : ''}
         <div class="q-top"><span class="muted small">Câu ${i + 1}/${qs.length}</span><div class="bar thin"><i style="width:${i / qs.length * 100}%"></i></div><span class="small">✅ ${score}</span></div>
         <p class="q-prompt">${q.prompt}</p>
+        ${q.html ? `<div class="q-html">${q.html}</div>` : ''}
         ${q.audio ? `<div class="row center">${sayBtns(q.audio)}</div>` : ''}
         ${q.text ? `<div class="q-text">${esc(q.text)}</div>` : ''}
         <div id="qBody"></div>
@@ -596,7 +597,9 @@
   }
   // Vẽ phần trả lời của 1 câu hỏi (dùng chung cho bài tập, Ôn tập nhanh, Ôn tập hôm nay)
   // answered(ok, html, cls) được gọi đúng 1 lần khi người học trả lời xong.
-  function qWidget(q, body, fb, answered, nextBtn) {
+  function qWidget(q, body, fb, answered0, nextBtn) {
+    // báo cho phần mở rộng (âm báo đúng/sai…) rồi mới xử lý như cũ
+    const answered = (ok, html, cls) => { EXT.answer.forEach(f => { try { f(ok, cls); } catch (e) { /* ignore */ } }); answered0(ok, html, cls); };
     if (q.type === 'mcq') {
       body.innerHTML = `<div class="opts">${q.options.map((o, k) => `<button class="btn opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
       $$('.opt', body).forEach(b => b.onclick = () => {
