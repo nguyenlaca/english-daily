@@ -100,8 +100,8 @@
           </div>
         </div>
 
-        <div class="backup-box">
-          <h3>💾 Sao lưu tiến độ học</h3>
+        <details class="backup-box" id="backupBox" open>
+          <summary class="bk-sum"><span id="backupTitle">💾 Sao lưu tiến độ học</span></summary>
           <p class="muted small" id="backupInfo"></p>
           <div class="row">
             <button type="button" class="btn primary" id="exportFile">⬇️ Tải file sao lưu</button>
@@ -116,7 +116,7 @@
             <textarea class="text-in code-in" id="codeIn" placeholder="Dán mã sao lưu vào đây rồi bấm Khôi phục…"></textarea>
             <div class="row"><button type="button" class="btn small" id="importCode">⬆️ Khôi phục từ mã</button></div>
           </details>
-        </div>
+        </details>
 
         <p class="muted small">💡 Dùng Chrome hoặc Edge để phần <b>Nói</b> (nhận giọng nói) hoạt động tốt nhất. Trên điện thoại, nên cài thêm giọng tiếng Anh trong cài đặt máy.</p>
         <button type="button" class="btn danger small reset-btn" id="resetAll">🗑️ Xóa toàn bộ tiến độ</button>

@@ -357,7 +357,11 @@
         ${near.map(t => `<a class="chip nw-chip locked" href="#/topic/${t.id}/vocab">🔒 ${t.icon} ${esc(t.name)} <span class="muted">${knownAt(t, 3)}/${needAt(t, 3)}</span></a>`).join('')}</div>
     </section>`;
   }
+  // Đã đăng nhập tài khoản (tiến độ tự lưu lên máy chủ)? sync.js báo qua EnglishDailyApp.setAccount
+  const ACC_KEY = 'englishDaily.account';
+  const signedIn = () => { try { return localStorage.getItem(ACC_KEY) === '1'; } catch (e) { return false; } };
   function needBackup() {
+    if (signedIn()) return false; // đã đồng bộ lên tài khoản thì không cần nhắc tải file sao lưu
     if (S.xp < 30) return false; // mới học chút thì chưa cần nhắc
     const days = iso => iso ? (Date.now() - new Date(iso).getTime()) / 86400000 : Infinity;
     return days(S.lastBackup) > 7 && days(S.backupSnooze) > 3;
@@ -1786,9 +1790,14 @@
   $('#goalSel').onchange = e => { S.goal = +e.target.value; save(); };
   $('#testVoice').onclick = () => speak('Welcome to Vietnam! Have a nice trip.');
   $('#resetAll').onclick = () => {
-    if (confirm('Xóa toàn bộ tiến độ học? Không thể hoàn tác.' + (window.EnglishDailySync && window.EnglishDailySync.signedIn() ? '\nTiến độ trên tài khoản (mọi máy) cũng sẽ bị xóa.' : ''))) {
+    const acc = signedIn() || (window.EnglishDailySync && window.EnglishDailySync.signedIn());
+    if (!confirm('Xóa toàn bộ tiến độ học?' + (acc ? '\nTiến độ trên tài khoản (mọi máy) cũng sẽ bị xóa.' : '') +
+      '\n\n💾 Trước khi xóa, web sẽ tự tải về một file sao lưu – lỡ bấm nhầm thì dùng file này để khôi phục.')) return;
+    if (S.xp > 0 || Object.keys(S.known).length) exportFile(); // bản dự phòng phòng khi bấm nhầm
+    setTimeout(() => {
       S = fresh(); S.epoch = Date.now(); save(); updateHeader(); $('#settings').close(); route();
-    }
+      toast('🗑️ Đã xóa tiến độ. File sao lưu đã được tải về máy.', 3200);
+    }, 700);
   };
   // Bấm ra vùng tối bên ngoài hộp Cài đặt cũng đóng hộp
   $('#settings').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
@@ -1798,8 +1807,13 @@
   const fmtDate = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); };
   function backupInfo() {
     const el = $('#backupInfo'); if (!el) return;
-    el.innerHTML = (S.lastBackup ? `Lần sao lưu gần nhất: <b>${fmtDate(S.lastBackup)}</b>.` : 'Bạn <b>chưa sao lưu</b> lần nào.') +
-      ' Nên tải file sao lưu mỗi tuần, cất vào Google Drive hoặc Zalo “Cloud của tôi”.';
+    const acc = signedIn(), last = S.lastBackup ? `Lần tải file gần nhất: <b>${fmtDate(S.lastBackup)}</b>.` : '';
+    el.innerHTML = acc
+      ? `☁️ Tiến độ đã <b>tự động lưu vào tài khoản Google</b>, không cần tải file nữa. Phần này chỉ để giữ thêm một bản riêng phòng khi cần. ${last}`
+      : `${last || 'Bạn <b>chưa sao lưu</b> lần nào.'} Nên tải file sao lưu mỗi tuần, cất vào Google Drive hoặc Zalo “Cloud của tôi”. Hoặc đăng nhập Google ở trên để tiến độ tự lưu.`;
+    const box = $('#backupBox'), title = $('#backupTitle');
+    if (title) title.textContent = acc ? '💾 Sao lưu thủ công (dự phòng)' : '💾 Sao lưu tiến độ học';
+    if (box) { box.classList.toggle('collapsed-ok', acc); box.open = !acc; }
   }
   function backupPayload() {
     return { app: 'english-daily', version: 1, exportedAt: new Date().toISOString(), data: S };
@@ -1948,6 +1962,15 @@
     },
     onSave: f => saveHooks.push(f),
     merge: mergeStates,
+    // sync.js báo đã đăng nhập / đăng xuất → ẩn hoặc hiện lời nhắc sao lưu
+    setAccount(on) {
+      const was = signedIn();
+      try { if (on) localStorage.setItem(ACC_KEY, '1'); else localStorage.removeItem(ACC_KEY); } catch (e) { /* ignore */ }
+      if (was !== !!on) {
+        backupInfo();
+        if ((!location.hash || location.hash === '#/' || location.hash === '#') && !$('#settings').open) renderHome();
+      }
+    },
     toast
   };
 

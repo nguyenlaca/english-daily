@@ -651,3 +651,12 @@ input[type='time'].text-in::-webkit-calendar-picker-indicator, input[type='date'
 .rem-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .rem-row .btn { align-self: stretch; justify-content: center; padding-left: 8px; padding-right: 8px; }
 @media (max-width: 360px) { .rem-row { grid-template-columns: 1fr; } }
+
+/* 💾 Sao lưu: thu gọn khi đã đăng nhập (tiến độ tự lưu lên tài khoản) */
+.backup-box > summary.bk-sum { font-size: 1rem; font-weight: 700; color: var(--ink); margin: 0; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.backup-box > summary.bk-sum::-webkit-details-marker { display: none; }
+.backup-box > summary.bk-sum::after { content: '▾'; color: var(--muted); font-size: .9rem; transition: transform .2s; }
+.backup-box[open] > summary.bk-sum::after { transform: rotate(180deg); }
+.backup-box[open] > summary.bk-sum { margin-bottom: 6px; }
+.backup-box.collapsed-ok:not([open]) { padding: 12px 14px; }
+.backup-box.collapsed-ok > summary.bk-sum { color: var(--muted); font-weight: 600; font-size: .95rem; }

@@ -80,7 +80,7 @@ async function start() {
 
   onAuth(null);
   fb.getRedirectResult(auth).catch(e => showLoginError(e));
-  fb.onAuthStateChanged(auth, u => { user = u; onAuth(u); if (u) sync(); });
+  fb.onAuthStateChanged(auth, u => { user = u; onAuth(u); if (App.setAccount) App.setAccount(!!u); if (u) sync(); });
 
   loginBtn.onclick = async () => {
     try { await fb.signInWithPopup(auth, provider); }
