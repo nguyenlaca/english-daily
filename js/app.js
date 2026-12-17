@@ -21,7 +21,7 @@
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const app = $('#app');
   // Phần mở rộng (js/more.js) đăng ký trang, thẻ trang chủ… vào đây
-  const EXT = { routes: {}, home: [], afterHome: [], merge: [], xp: [], topicLinks: [], answer: [], tools: [], tip: [], preXP: [] };
+  const EXT = { routes: {}, home: [], afterHome: [], merge: [], xp: [], topicLinks: [], answer: [], tools: [], tip: [], preXP: [], stats: [] };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const sample = (a, n) => shuffle(a).slice(0, n);
@@ -601,7 +601,7 @@
   // answered(ok, html, cls) được gọi đúng 1 lần khi người học trả lời xong.
   function qWidget(q, body, fb, answered0, nextBtn) {
     // báo cho phần mở rộng (âm báo đúng/sai…) rồi mới xử lý như cũ
-    const answered = (ok, html, cls) => { EXT.answer.forEach(f => { try { f(ok, cls); } catch (e) { /* ignore */ } }); answered0(ok, html, cls); };
+    const answered = (ok, html, cls) => { EXT.answer.forEach(f => { try { f(ok, cls, q); } catch (e) { /* ignore */ } }); answered0(ok, html, cls); };
     if (q.type === 'mcq') {
       body.innerHTML = `<div class="opts">${q.options.map((o, k) => `<button class="btn opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
       $$('.opt', body).forEach(b => b.onclick = () => {

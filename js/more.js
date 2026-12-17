@@ -571,6 +571,7 @@
         <details class="small"><summary>Xem dạng bảng</summary><table class="vlist">${days.slice().reverse().map((d, i) => `<tr><td>${ED.fmtDay(d)}</td><td style="text-align:right">${xs[13 - i]} XP</td></tr>`).join('')}</table></details>
         <p class="muted small">Ghi nhận từ khi có tính năng này; những ngày trước đó chưa có số liệu.</p>
       </div>
+      ${(ED.EXT.stats || []).map(f => { try { return f(s) || ''; } catch (e) { return ''; } }).join('')}
       <div class="card"><h3>🗺️ Tiến độ từng chủ đề</h3><div class="trip-list">${ED.TOPICS.map(t => {
         const k = t.vocab.filter(w => s.known[w.en]).length, pct = Math.round(ED.topicPct(t.id) * 100);
         return `<a class="trip-row" href="#/topic/${t.id}"><span class="ic">${t.icon}</span><span class="nm">${esc(t.name)}<small>📚 ${k}/${t.vocab.length} từ · ${pct}% kỹ năng</small></span><span class="bar thin"><i style="width:${pct}%"></i></span><span class="pc">${pct}%</span></a>`;
@@ -661,17 +662,19 @@
       ...(ED.EXT.tools || []).map(f => { try { return f(); } catch (e) { return null; } }).filter(Boolean),
       ['#/pron', '🗣️', 'Phát âm chuẩn', 'Cặp âm người Việt hay nhầm', 'ear']
     ];
-    // Chia ô luyện tập thành 2 nhóm: nghe – phát âm và giao tiếp đời thực
-    const ear = practice.filter(x => x[4] === 'ear'), life = practice.filter(x => x[4] !== 'ear');
+    // Chia ô luyện tập theo nhóm: nghe – phát âm, giao tiếp đời thực, đọc – chơi – sửa lỗi; nhóm 'prog' vào phần tiến độ
+    const grp = g => practice.filter(x => (x[4] || 'life') === g);
     const tiles = [
       ['#/trip', '✈️', 'Sắp đi du lịch', s.trip && s.trip.date && daysLeft(s.trip.date) >= 0 ? `Còn ${daysLeft(s.trip.date)} ngày` : 'Lộ trình đếm ngược'],
       ['#/mywords', '📒', 'Sổ từ của tôi', mineN ? `${mineN} từ` : 'Tự ghi từ mới'],
       ['#/test', '📝', 'Kiểm tra', s.placement ? `Trình độ: ${s.placement.level.split(' (')[0]}` : 'Trình độ & chủ đề'],
       ['#/stats', '📊', 'Thống kê', `${knownCount()} từ đã thuộc`],
-      ['#/badges', '🏅', 'Thành tích', `${n}/${BADGES.length} huy hiệu`]
+      ['#/badges', '🏅', 'Thành tích', `${n}/${BADGES.length} huy hiệu`],
+      ...grp('prog')
     ];
     const grid = ts => `<div class="tool-grid">${ts.map(([h, i, t, d]) => `<a class="tool" href="${h}"><span class="tool-ic">${i}</span><b>${t}</b><small>${esc(d)}</small></a>`).join('')}</div>`;
-    return tripCard() + `<h2 class="section-title">🎧 Luyện nghe & phát âm</h2>${grid(ear)}<h2 class="section-title">💬 Giao tiếp & đời thực</h2>${grid(life)}<h2 class="section-title">📈 Tiến độ & công cụ</h2>${grid(tiles)}`;
+    const sec = (t, ts) => ts.length ? `<h2 class="section-title">${t}</h2>${grid(ts)}` : '';
+    return tripCard() + sec('🎧 Luyện nghe & phát âm', grp('ear')) + sec('💬 Giao tiếp & đời thực', grp('life')) + sec('📖 Đọc, chơi & sửa lỗi', grp('fun')) + sec('📈 Tiến độ & công cụ', tiles);
   });
   ED.EXT.afterHome.push(() => setTimeout(checkBadges, 800));
 

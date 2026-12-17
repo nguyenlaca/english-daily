@@ -1145,5 +1145,5 @@
     chat: h => (chatById[h[1]] ? renderChat(chatById[h[1]]) : renderChats()),
     natural: renderNatural
   });
-  Object.assign(ED, { stressQ, natQ, diffWords, questsFor, CHATS, STRESS });
+  Object.assign(ED, { stressQ, natQ, diffWords, questsFor, CHATS, STRESS, QUEST: { QK, QPOOL, bump } });
 });
