@@ -657,10 +657,12 @@
     const s = S(), n = BADGES.filter(earned).length;
     const mineN = MY.vocab.length;
     const practice = [
-      ['#/nums', '🔢', 'Nghe số & giá tiền', 'Giá, giờ, số phòng, 13 hay 30'],
+      ['#/nums', '🔢', 'Nghe số & giá tiền', 'Giá, giờ, số phòng, 13 hay 30', 'ear'],
       ...(ED.EXT.tools || []).map(f => { try { return f(); } catch (e) { return null; } }).filter(Boolean),
-      ['#/pron', '🗣️', 'Phát âm chuẩn', 'Cặp âm người Việt hay nhầm']
+      ['#/pron', '🗣️', 'Phát âm chuẩn', 'Cặp âm người Việt hay nhầm', 'ear']
     ];
+    // Chia ô luyện tập thành 2 nhóm: nghe – phát âm và giao tiếp đời thực
+    const ear = practice.filter(x => x[4] === 'ear'), life = practice.filter(x => x[4] !== 'ear');
     const tiles = [
       ['#/trip', '✈️', 'Sắp đi du lịch', s.trip && s.trip.date && daysLeft(s.trip.date) >= 0 ? `Còn ${daysLeft(s.trip.date)} ngày` : 'Lộ trình đếm ngược'],
       ['#/mywords', '📒', 'Sổ từ của tôi', mineN ? `${mineN} từ` : 'Tự ghi từ mới'],
@@ -669,7 +671,7 @@
       ['#/badges', '🏅', 'Thành tích', `${n}/${BADGES.length} huy hiệu`]
     ];
     const grid = ts => `<div class="tool-grid">${ts.map(([h, i, t, d]) => `<a class="tool" href="${h}"><span class="tool-ic">${i}</span><b>${t}</b><small>${esc(d)}</small></a>`).join('')}</div>`;
-    return tripCard() + `<h2 class="section-title">🧰 Luyện kỹ năng du lịch</h2>${grid(practice)}<h2 class="section-title">📈 Tiến độ & công cụ</h2>${grid(tiles)}`;
+    return tripCard() + `<h2 class="section-title">🎧 Luyện nghe & phát âm</h2>${grid(ear)}<h2 class="section-title">💬 Giao tiếp & đời thực</h2>${grid(life)}<h2 class="section-title">📈 Tiến độ & công cụ</h2>${grid(tiles)}`;
   });
   ED.EXT.afterHome.push(() => setTimeout(checkBadges, 800));
 
@@ -686,5 +688,15 @@
   // Cho js/more2.js dùng lại: câu hỏi nghe số, danh sách thành tích
   ED.numQ = () => NQ[pick(Object.keys(NQ))]();
   ED.BADGES = BADGES;
+  // Lưu nhanh 1 từ vào sổ (dùng ở bảng chạm-từ): từ có sẵn trong bài thì chỉ đưa vào lịch ôn
+  ED.addMine = (en, vi, ex) => {
+    const s = ensure(); en = String(en || '').trim().replace(/\s+/g, ' ');
+    if (!en) return false;
+    const builtIn = ED.WORDS[en] && ED.WORDS[en].t !== MY;
+    if (!builtIn) { if (!vi) return false; s.mine[en] = { en, vi, ex: ex || '', t: Date.now() }; syncMine(); }
+    ED.srsAdd(en); save();
+    setTimeout(checkBadges, 600);
+    return builtIn ? 'lesson' : 'mine';
+  };
   ensure(); syncMine(); applyTheme(); setupSettings();
 });

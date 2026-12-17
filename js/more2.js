@@ -891,10 +891,10 @@
 
   // ---------------- Ô “Luyện thêm” ở trang chủ ----------------
   if (ED.EXT.tools) ED.EXT.tools.push(
-    () => ['#/announce', '📢', 'Nghe thông báo', best('ann') != null ? `Cao nhất: ${best('ann')}%` : 'Loa sân bay, tàu xe'],
-    () => ['#/signs', '🪧', 'Biển báo & giấy tờ', best('sign') != null ? `Cao nhất: ${best('sign')}%` : 'Vé, thực đơn, hóa đơn'],
-    () => ['#/arrival', '🛂', 'Tờ khai nhập cảnh', best('form') != null ? `Điền đúng ${best('form')}%` : 'Hiểu & điền thử'],
-    () => ['#/patterns', '🧩', 'Khung câu vạn năng', `${PATTERNS.length} khung, nói được trăm câu`]
+    () => ['#/announce', '📢', 'Nghe thông báo', best('ann') != null ? `Cao nhất: ${best('ann')}%` : 'Loa sân bay, tàu xe', 'ear'],
+    () => ['#/signs', '🪧', 'Biển báo & giấy tờ', best('sign') != null ? `Cao nhất: ${best('sign')}%` : 'Vé, thực đơn, hóa đơn', 'life'],
+    () => ['#/arrival', '🛂', 'Tờ khai nhập cảnh', best('form') != null ? `Điền đúng ${best('form')}%` : 'Hiểu & điền thử', 'life'],
+    () => ['#/patterns', '🧩', 'Khung câu vạn năng', `${PATTERNS.length} khung, nói được trăm câu`, 'life']
   );
 
   // ---------------- Đăng ký trang ----------------

@@ -781,3 +781,133 @@ select.arr-in { text-transform: none; font-family: inherit; }
 html[data-theme='dark'] .ann-tx { background: rgba(0, 0, 0, .25); }
 html[data-theme='dark'] .arr-story { background: #2f251e; }
 html[data-theme='dark'] .feedback .ann-tx { color: inherit; }
+
+/* ======================================================================
+   Đợt 4: nói đuổi · trọng âm · nghe chép · chat tình huống · nói tự nhiên · nhiệm vụ
+   ====================================================================== */
+.grow { flex: 1; min-width: 0; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.sel { font: inherit; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); flex: 1 1 200px; min-width: 0; max-width: 100%; }
+.how-card summary { cursor: pointer; }
+.how-list { margin: 10px 0 0; padding-left: 22px; display: grid; gap: 6px; }
+
+/* 🎙️ Nói đuổi */
+.sh-sent { font-size: 1.35rem; font-weight: 700; text-align: center; margin: 12px 0 4px; padding: 14px; background: var(--accent-soft); border-radius: 14px; transition: filter .2s; }
+.sh-sent.blur { filter: blur(7px); user-select: none; }
+.sh-vi { text-align: center; margin-bottom: 6px; }
+.sh-rec { display: grid; gap: 4px; justify-items: center; margin-top: 6px; }
+.sh-mic { min-width: 240px; }
+.sh-meter { width: 100%; max-width: 420px; display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: center; font-weight: 600; }
+.sh-meter .bar { grid-column: 1 / -1; }
+.rec-dot { width: 12px; height: 12px; border-radius: 50%; background: #bbb; }
+.sh-meter.on .rec-dot { background: var(--bad); animation: rec-blink 1s infinite; }
+@keyframes rec-blink { 50% { opacity: .25; } }
+.sh-self { text-align: center; margin-top: 10px; padding: 10px; border-radius: 12px; background: var(--primary-soft); }
+.sh-phase { text-align: center; font-size: 1.1rem; margin: 12px 0 6px; min-height: 1.6em; }
+.bar.sh-gap { height: 10px; max-width: 420px; margin: 0 auto 6px; }
+.bar.sh-gap i { background: var(--accent); }
+
+/* 🥁 Trọng âm */
+.st-rules { display: grid; gap: 10px; margin-top: 10px; }
+.st-rule { padding: 10px 12px; border-radius: 12px; background: var(--bg); }
+.st-ex { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.st-ex .chip { padding: 4px 10px; font-size: .9rem; }
+.st-odd { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 4px 0; }
+.st-odd .odd { font-weight: 700; text-decoration: underline; }
+
+/* ✍️ Nghe chép */
+.dc-in { margin-top: 12px; resize: vertical; min-height: 64px; }
+.dc-hint { margin-top: 8px; font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; background: var(--bg); padding: 8px 10px; border-radius: 10px; word-break: break-word; }
+.dc-score { font-size: 1.05rem; margin-bottom: 6px; }
+.dc-score b { font-size: 1.3rem; }
+.dc-diff { font-size: 1.15rem; line-height: 2; color: var(--ink); }
+.dw { display: inline-block; padding: 0 6px; border-radius: 7px; line-height: 1.6; margin: 1px 0; }
+.dw s { opacity: .7; margin-right: 2px; }
+.dw.ok { background: var(--good-soft); color: #146c35; }
+.dw.near { background: #fff3c4; color: #7a5b00; }
+.dw.bad { background: var(--bad-soft); color: #991b1b; }
+.dw.miss { background: #ffe4cc; color: #9a3f06; border-bottom: 2px dashed #e0782f; }
+.dw.extra { background: transparent; color: var(--muted); }
+.dc-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+.dc-full { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink); }
+.dc-en { font-weight: 700; font-size: 1.1rem; }
+.dc-sum { display: grid; gap: 8px; margin: 12px 0; }
+.dc-sum-row { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--bg); }
+.dc-pct { font-weight: 700; min-width: 48px; text-align: center; padding: 2px 6px; border-radius: 8px; }
+.dc-pct.hi { background: var(--good-soft); color: #146c35; }
+.dc-pct.lo { background: var(--bad-soft); color: #991b1b; }
+
+/* 💬 Chat tình huống */
+.chat-list { display: grid; gap: 10px; }
+.chat-item { display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 16px; }
+.chat-item .grow { display: flex; flex-direction: column; }
+.chat-ic { font-size: 2rem; }
+.chat-stars { white-space: nowrap; font-size: .9rem; color: var(--primary); font-weight: 600; }
+.chat-card { padding: 14px; }
+.chat-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.chat-who { font-size: 1.05rem; }
+.chat-log { display: flex; flex-direction: column; gap: 10px; padding: 12px 0; }
+.chat-msg { display: flex; gap: 8px; align-items: flex-end; max-width: 88%; }
+.chat-msg.me { align-self: flex-end; flex-direction: row-reverse; }
+.chat-msg .av { font-size: 1.6rem; line-height: 1; }
+.chat-msg .cb { position: relative; background: #f3e9da; padding: 10px 14px; border-radius: 18px 18px 18px 4px; }
+.chat-msg.bot .cb { padding-right: 42px; }
+.chat-msg.me .cb { background: var(--primary); color: #fff; border-radius: 18px 18px 4px 18px; }
+.chat-msg .cb .mini { position: absolute; right: 6px; top: 6px; background: var(--card); }
+.chat-msg .en { font-weight: 600; }
+.chat-msg .said { opacity: .85; }
+.chat-card .vi { display: none; font-size: .88rem; opacity: .8; margin-top: 2px; font-weight: 400; }
+.chat-card.show-vi .vi { display: block; }
+.cb.typing { display: flex; gap: 4px; padding: 14px 16px !important; }
+.cb.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: typing 1s infinite; }
+.cb.typing i:nth-child(2) { animation-delay: .15s; }
+.cb.typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes typing { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+.chat-note { align-self: flex-end; max-width: 92%; font-size: .9rem; padding: 8px 12px; border-radius: 12px; }
+.chat-note.s2 { background: var(--good-soft); color: #146c35; }
+.chat-note.s1 { background: #fff3c4; color: #7a5b00; }
+.chat-note.s0 { background: var(--bad-soft); color: #991b1b; }
+.chat-nar { align-self: center; text-align: center; font-size: .92rem; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 6px 14px; }
+.chat-choices { display: grid; gap: 8px; }
+.chat-choices .opt { flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.chat-end { text-align: center; padding: 10px 0; }
+.chat-keep { text-align: left; display: grid; gap: 6px; margin: 12px 0; padding: 12px; border-radius: 14px; background: var(--bg); }
+.chat-keep .ck { display: flex; gap: 8px; align-items: center; }
+
+/* 😎 Nói tự nhiên */
+.nat-tabs { grid-template-columns: repeat(2, 1fr); }
+.nat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.nat-item { margin: 0; padding: 14px 16px; display: grid; gap: 6px; }
+.nat-ctx { font-weight: 700; color: var(--primary); }
+.nat-bad { color: var(--muted); }
+.nat-good { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.nat-good .ng { white-space: normal; }
+.nat-note { font-size: .9rem; background: var(--bg); padding: 8px 10px; border-radius: 10px; }
+
+/* 🎁 Nhiệm vụ hằng ngày */
+.quest-card { border-left: 5px solid #7c9cd8; }
+.quest-card.done { border-left-color: #3fa66b; }
+.quest-card .card-head { margin-bottom: 6px; }
+.frz { font-weight: 700; background: #e6f0ff; color: #2c5aa0; padding: 3px 10px; border-radius: 999px; font-size: .9rem; }
+.q-rows { display: grid; gap: 6px; }
+.q-row { display: grid; grid-template-columns: 28px 1fr auto; gap: 2px 8px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--bg); color: inherit; }
+a.q-row:hover { background: var(--primary-soft); }
+.q-row .qi { font-size: 1.15rem; }
+.q-row .qv { font-weight: 700; font-size: .9rem; }
+.q-row .bar { grid-column: 2 / -1; display: block; }
+.q-row.ok .qn { text-decoration: line-through; opacity: .7; }
+
+/* ➕ bảng chạm-từ */
+.wt-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.wt-act .mini { font: inherit; font-size: .85rem; color: var(--ink); text-decoration: none; }
+.wt-act .mini:disabled { opacity: .6; cursor: default; }
+
+/* 🌙 tối */
+html[data-theme='dark'] .chat-msg .cb { background: #352a21; }
+html[data-theme='dark'] .chat-msg.me .cb { background: var(--primary); }
+html[data-theme='dark'] .chat-note.s2, html[data-theme='dark'] .dw.ok, html[data-theme='dark'] .dc-pct.hi { color: #86efac; }
+html[data-theme='dark'] .chat-note.s1, html[data-theme='dark'] .dw.near { background: #3a3215; color: #f1d27a; }
+html[data-theme='dark'] .chat-note.s0, html[data-theme='dark'] .dw.bad, html[data-theme='dark'] .dc-pct.lo { color: #fca5a5; }
+html[data-theme='dark'] .dw.miss { background: #3d2715; color: #f6b77a; }
+html[data-theme='dark'] .frz { background: #1f2c40; color: #9ec2ff; }
+html[data-theme='dark'] .sel { background: #1f1813; }

@@ -21,7 +21,7 @@
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const app = $('#app');
   // Phần mở rộng (js/more.js) đăng ký trang, thẻ trang chủ… vào đây
-  const EXT = { routes: {}, home: [], afterHome: [], merge: [], xp: [], topicLinks: [], answer: [], tools: [] };
+  const EXT = { routes: {}, home: [], afterHome: [], merge: [], xp: [], topicLinks: [], answer: [], tools: [], tip: [], preXP: [] };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const sample = (a, n) => shuffle(a).slice(0, n);
@@ -143,6 +143,7 @@
     return (S.lastStudy === ymd(new Date()) || S.lastStudy === ymd(y)) ? S.streak : 0;
   }
   function addXP(n, msg) {
+    EXT.preXP.forEach(f => { try { f(); } catch (e) { /* ignore */ } }); // ví dụ: dùng ❄️ giữ chuỗi trước khi tính chuỗi ngày
     const t = ymd(new Date());
     if (S.today.date !== t) S.today = { date: t, xp: 0 };
     const before = S.today.xp;
@@ -293,7 +294,8 @@
     const mean = g ? `${posChip(g.pos)} ${esc(g.vi)}` : v ? esc(v.vi) : '';
     tip.innerHTML = `<div class="wt-top"><b>${esc(w)}</b>${ipa ? ` <span class="ipa">${esc(ipa)}</span>` : ''}
       <button class="mini" data-say="${esc(w)}" title="Nghe lại">🔊</button><button class="mini" data-say="${esc(w)}" data-slow="1" title="Nghe chậm">🐢</button></div>
-      ${mean ? `<div class="wt-mean">${mean}</div>` : ''}${g && g.base && g.base !== lw ? `<div class="wt-note">↩️ Dạng gốc: ${esc(g.base)}</div>` : ''}`;
+      ${mean ? `<div class="wt-mean">${mean}</div>` : ''}${g && g.base && g.base !== lw ? `<div class="wt-note">↩️ Dạng gốc: ${esc(g.base)}</div>` : ''}
+      ${EXT.tip.map(f => { try { return f(w, lw, g, el, v) || ''; } catch (e) { return ''; } }).join('')}`;
     const r = el.getBoundingClientRect();
     tip.style.display = 'block';
     const tw = tip.offsetWidth, th = tip.offsetHeight;
