@@ -1242,17 +1242,32 @@
     const r = S.srs[en];
     S.srs[en] = { due: dayAfter(1), step: 0, t: Date.now(), lapses: r ? r.lapses || 0 : 0 };
   }
-  // Khoảng cách (ngày) nếu chấm điểm: 0 = Quên, 1 = Nhớ, 2 = Dễ
+  // Khoảng cách (ngày) nếu chấm điểm: 0 = Quên, 1 = Nhớ, 2 = Dễ, 3 = Siêu dễ (ít nhất 15 ngày)
   function srsNextStep(r, grade) { return grade === 0 ? 0 : Math.min(SRS_DAYS.length - 1, (r.step || 0) + grade); }
+  const SUPER_DAYS = 15;
+  // Từ đã từng chấm "Siêu dễ" (easy > 0): trả lời đúng thì tự lên 1 bậc (Nhớ → Dễ, Dễ → Siêu dễ) để hẹn xa hơn,
+  // và luôn xếp cuối lượt ôn để ưu tiên các từ khác. Quên thì mất dấu "siêu dễ".
+  const srsBoost = (r, g) => (g > 0 && (r.easy || 0) > 0 ? Math.min(3, g + 1) : g);
+  function srsPlan(r, grade) {
+    const g = srsBoost(r, grade);
+    if (g === 0) return { g, step: 0, days: 1 };
+    if (g === 3) return { g, step: Math.min(SRS_DAYS.length - 1, (r.step || 0) + 3), days: Math.max(SUPER_DAYS, SRS_DAYS[srsNextStep(r, 2)] * 2) };
+    const step = srsNextStep(r, g);
+    return { g, step, days: SRS_DAYS[step] };
+  }
   function srsRate(en, grade) {
     const r = S.srs[en] || { step: 0, lapses: 0 };
-    const step = srsNextStep(r, grade);
-    S.srs[en] = { due: dayAfter(grade === 0 ? 1 : SRS_DAYS[step]), step, t: Date.now(), lapses: (r.lapses || 0) + (grade === 0 ? 1 : 0) };
+    const p = srsPlan(r, grade);
+    const out = { due: dayAfter(p.days), step: p.step, t: Date.now(), lapses: (r.lapses || 0) + (p.g === 0 ? 1 : 0) };
+    if (grade === 3) out.easy = (r.easy || 0) + 1;
+    else if (p.g > 0 && r.easy) out.easy = r.easy;
+    S.srs[en] = out;
   }
   function srsDue() {
     const today = ymd(new Date());
+    const easy = en => ((S.srs[en].easy || 0) > 0 ? 1 : 0);
     return Object.keys(S.srs).filter(en => WORDS[en] && S.srs[en].due <= today)
-      .sort((a, b) => S.srs[a].due.localeCompare(S.srs[b].due) || (S.srs[b].lapses || 0) - (S.srs[a].lapses || 0));
+      .sort((a, b) => easy(a) - easy(b) || S.srs[a].due.localeCompare(S.srs[b].due) || (S.srs[b].lapses || 0) - (S.srs[a].lapses || 0));
   }
   function srsNextDate() {
     const today = ymd(new Date());
@@ -1359,8 +1374,11 @@
       if (i >= queue.length) return finish();
       const en = queue[i], { w, t } = WORDS[en], r = S.srs[en] || { step: 0 };
       const retry = requeued.has(en); // lần ôn lại trong cùng lượt sau khi đã quên: nhớ ra thì vẫn hẹn ngày mai
-      const lbl = g => inDays(g === 0 || retry ? 1 : SRS_DAYS[srsNextStep(r, g)]);
-      const info = `<div class="muted small center">${t.icon} ${esc(t.name)}${S.half[en] ? ' · 🤔 đang nhớ mang máng' : (r.lapses || 0) >= 2 ? ' · <span class="srs-hard">từ hay quên</span>' : ''}</div>`;
+      const lbl = g => inDays(g === 0 || retry ? 1 : srsPlan(r, g).days);
+      const isEasy = (r.easy || 0) > 0; // từ đã đánh dấu siêu dễ: "Nhớ" đã tự hẹn xa như "Dễ" nên ẩn nút "Dễ"
+      const superTip = 'Từ quá dễ: hẹn ôn sau ít nhất 15 ngày. Lần sau trả lời đúng sẽ hẹn xa hơn nữa và từ này luôn xếp cuối lượt ôn.';
+      const superToast = () => toast(`🚀 “${w.en}”: hẹn ôn sau ${lbl(3)}, xếp cuối lượt ôn`, 2200);
+      const info = `<div class="muted small center">${t.icon} ${esc(t.name)}${S.half[en] ? ' · 🤔 đang nhớ mang máng' : (r.lapses || 0) >= 2 ? ' · <span class="srs-hard">từ hay quên</span>' : isEasy ? ' · 🚀 từ siêu dễ' : ''}</div>`;
       const top = `<div class="q-top"><span class="muted small">${i + 1}/${queue.length}</span><div class="bar thin"><i style="width:${i / queue.length * 100}%"></i></div></div>`;
       if (mode !== 'card') {
         const q = srsQuestion(w, t, mode, i);
@@ -1373,16 +1391,20 @@
           <div class="srs-after hidden" id="srsAfter">
             <button class="btn primary" id="qNext"></button>
             <button class="btn" id="srsEasy">😎 Dễ quá<small>ôn lại sau ${lbl(2)}</small></button>
+            <button class="btn super" id="srsSuper" title="${superTip}">🚀 Siêu dễ<small>ôn lại sau ${lbl(3)}</small></button>
           </div></div>`;
         const nextBtn = $('#qNext'), after = $('#srsAfter');
         let res = null;
         nextBtn.onclick = () => { if (res !== null) grade(en, res ? 1 : 0, retry); };
         $('#srsEasy').onclick = () => grade(en, 2, retry);
+        $('#srsSuper').onclick = () => { grade(en, 3, retry); superToast(); }; // báo sau khi chấm để không bị thông báo +XP che mất
         qWidget(q, $('#qBody'), $('#fb'), (ok, html, cls) => {
           res = ok;
           const fb = $('#fb'); fb.className = 'feedback ' + (cls || (ok ? 'ok' : 'bad')); fb.innerHTML = html;
           nextBtn.innerHTML = ok ? `🙂 Nhớ rồi – tiếp →<small>ôn lại sau ${lbl(1)}</small>` : `Tiếp →<small>sẽ hỏi lại từ này</small>`;
-          $('#srsEasy').classList.toggle('hidden', !ok || retry);
+          $('#srsEasy').classList.toggle('hidden', !ok || retry || isEasy);
+          $('#srsSuper').classList.toggle('hidden', !ok || retry);
+          after.dataset.n = 1 + (ok && !retry ? (isEasy ? 1 : 2) : 0);
           after.classList.remove('hidden'); nextBtn.focus();
           if (!q.audio || !ok) speak(w.en);
         }, nextBtn);
@@ -1397,16 +1419,17 @@
         <div class="row center">${sayBtns(w.en)}</div>
         ${shown ? `<div class="srs-mean">${esc(w.vi)}</div>
           <p class="muted small center">Bạn nhớ từ này thế nào?</p>
-          <div class="srs-grade">
+          <div class="srs-grade g${2 + (isEasy ? 0 : 1) + (retry ? 0 : 1)}">
             <button class="btn warn" data-g="0">😕 Quên<small>${lbl(0)}</small></button>
             <button class="btn good" data-g="1">🙂 Nhớ<small>${lbl(1)}</small></button>
-            <button class="btn" data-g="2">😎 Dễ<small>${lbl(2)}</small></button>
+            ${isEasy ? '' : `<button class="btn" data-g="2">😎 Dễ<small>${lbl(2)}</small></button>`}
+            ${retry ? '' : `<button class="btn super" data-g="3" title="${superTip}">🚀 Siêu dễ<small>${lbl(3)}</small></button>`}
           </div>`
         : `<div class="row center"><button class="btn primary" id="srsShow">👀 Hiện nghĩa</button></div>`}
       </div>`;
       bindModes();
       if (!shown) { $('#srsShow').onclick = () => { shown = true; draw(); }; speak(w.en); return; }
-      $$('[data-g]').forEach(b => b.onclick = () => grade(en, +b.dataset.g, retry));
+      $$('[data-g]').forEach(b => b.onclick = () => { grade(en, +b.dataset.g, retry); if (b.dataset.g === '3') superToast(); });
     }
     function finish() {
       addXP(5, '🧠 Ôn tập xong!');

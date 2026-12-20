@@ -497,7 +497,9 @@ mark { background: #fbe6a6; color: inherit; border-radius: 4px; padding: 0 2px; 
 .srs-after .btn { flex-direction: column; gap: 2px; padding: 10px 6px; }
 .srs-after small { font-size: .75rem; font-weight: 500; opacity: .85; }
 .srs-after #srsEasy.hidden { display: none; }
-.srs-after:has(#srsEasy.hidden) { grid-template-columns: 1fr; }
+.srs-after[data-n="1"] { grid-template-columns: 1fr; }
+.srs-after[data-n="2"] { grid-template-columns: 2fr 1fr; }
+.srs-after[data-n="3"] { grid-template-columns: 2fr 1fr 1fr; max-width: 640px; }
 .rv-glink { color: var(--primary); font-weight: 600; white-space: nowrap; }
 
 /* ======================================================================
@@ -1141,3 +1143,16 @@ html[data-theme='dark'] .g-streak { color: #fdba74; }
 /* Chỗ trống trong câu điền từ: mỗi từ 1 ô dài cố định, không gợi ý số chữ cái */
 .q-blank { display: inline-block; width: 3.4em; height: .95em; margin: 0 .12em; border-bottom: 3px solid var(--accent); vertical-align: baseline; }
 .q-blank + .q-blank { margin-left: .3em; }
+
+/* 🚀 Siêu dễ – hẹn ôn ≥ 15 ngày, xếp cuối lượt ôn */
+.btn.super { background: #eef0ff; border-color: #c9cff7; color: #3b3f9e; }
+.btn.super:hover { background: #e2e6ff; }
+.srs-grade.g2 { grid-template-columns: repeat(2, 1fr); }
+.srs-grade.g4 { grid-template-columns: repeat(4, 1fr); max-width: 580px; }
+@media (max-width: 560px) {
+  .srs-grade.g4 { grid-template-columns: repeat(2, 1fr); }
+  .srs-after[data-n="3"] { grid-template-columns: 1fr 1fr; }
+  .srs-after[data-n="3"] #qNext { grid-column: 1 / -1; }
+}
+html[data-theme='dark'] .btn.super { background: #23264a; border-color: #3c4180; color: #b8bfff; }
+html[data-theme='dark'] .btn.super:hover { background: #2c3060; }
