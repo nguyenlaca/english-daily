@@ -1137,3 +1137,7 @@ html[data-theme='dark'] .cal-c.fz { background: #3b6fb8; }
 html[data-theme='dark'] .cal-c.fut { background: transparent; }
 html[data-theme='dark'] .cal-c.now { outline-color: #f1e6d8; }
 html[data-theme='dark'] .g-streak { color: #fdba74; }
+
+/* Chỗ trống trong câu điền từ: mỗi từ 1 ô dài cố định, không gợi ý số chữ cái */
+.q-blank { display: inline-block; width: 3.4em; height: .95em; margin: 0 .12em; border-bottom: 3px solid var(--accent); vertical-align: baseline; }
+.q-blank + .q-blank { margin-left: .3em; }

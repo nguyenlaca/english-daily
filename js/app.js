@@ -25,6 +25,24 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const sample = (a, n) => shuffle(a).slice(0, n);
+  // Chỗ trống trong câu: mỗi TỪ của đáp án là 1 ô trống dài cố định (không gợi ý số chữ cái),
+  // khi hiển thị đổi "_____" thành ô gạch chân.
+  const wordCount = s => String(s).trim().split(/\s+/).length;
+  const blankFor = s => String(s).trim().split(/\s+/).map(() => '_____').join(' ');
+  const qTextHTML = t => esc(t).replace(/_{3,}/g, '<span class="q-blank" role="img" aria-label="chỗ trống"></span>');
+  // Phương án nhiễu: ưu tiên cùng số từ với đáp án để số ô trống không làm lộ đáp án
+  function sameShape(ans, list, n = 3, bad = () => false) {
+    const k0 = wordCount(ans), seen = new Set([String(ans).toLowerCase()]), out = [];
+    for (const strict of [true, false]) {
+      for (const x of list) {
+        if (out.length >= n) return out;
+        const k = String(x).toLowerCase();
+        if (seen.has(k) || bad(x) || (strict && wordCount(x) !== k0)) continue;
+        seen.add(k); out.push(x);
+      }
+    }
+    return out;
+  }
   const pad = n => String(n).padStart(2, '0');
   const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -579,7 +597,7 @@
         <p class="q-prompt">${q.prompt}</p>
         ${q.html ? `<div class="q-html">${q.html}</div>` : ''}
         ${q.audio ? `<div class="row center">${sayBtns(q.audio)}</div>` : ''}
-        ${q.text ? `<div class="q-text">${esc(q.text)}</div>` : ''}
+        ${q.text ? `<div class="q-text">${qTextHTML(q.text)}</div>` : ''}
         <div id="qBody"></div>
         <div id="fb" class="feedback"></div>
         <div class="row end"><button class="btn primary hidden" id="qNext">${i + 1 < qs.length ? 'Câu tiếp →' : 'Xem kết quả'}</button></div>`;
@@ -1146,9 +1164,10 @@
         }));
         if (!cands.length) return QB.viToEn();
         const { p, w, re } = cands[Math.floor(Math.random() * cands.length)];
-        const blank = p.en.replace(re, '_____');
-        const opts = [w.en, ...others(w, 'en', 3, words.filter(x => !re.test(x.en) && !p.en.toLowerCase().includes(x.en.toLowerCase()))).map(x => x.en)];
-        return { type: 'mcq', prompt: `🧩 Chọn từ đúng điền vào chỗ trống <span class="muted small">(nghĩa: ${esc(p.vi)})</span>`, text: blank, options: shuffle(opts), correct: w.en, reveal: `<b>${esc(p.en)}</b> – ${esc(p.vi)} <button class="mini" data-say="${esc(p.en)}">🔊</button>` };
+        const blank = p.en.replace(re, m => blankFor(m));
+        const inSent = x => re.test(x) || p.en.toLowerCase().includes(String(x).toLowerCase());
+        const opts = [w.en, ...sameShape(w.en, shuffle(words).concat(shuffle(allWords)).map(x => x.en), 3, inSent)];
+        return { type: 'mcq', prompt: `🧩 Chọn ${wordCount(w.en) > 1 ? 'cụm từ' : 'từ'} đúng điền vào chỗ trống <span class="muted small">(nghĩa: ${esc(p.vi)})</span>`, text: blank, options: shuffle(opts), correct: w.en, reveal: `<b>${esc(p.en)}</b> – ${esc(p.vi)} <button class="mini" data-say="${esc(p.en)}">🔊</button>` };
       },
       // Sắp xếp câu
       order() {
@@ -1292,8 +1311,8 @@
         return { type: 'type', prompt: `🔡 Điền chữ còn thiếu – từ có nghĩa “${esc(w.vi)}”`, text: [...w.en].map((c, k) => hide.has(k) ? '_' : c).join(' '), answers: [w.en], ph: 'Gõ cả từ…', reveal: w.ipa || '' };
       }
       case 'cloze':
-        return { type: 'mcq', prompt: `🧩 Chọn từ điền vào chỗ trống <span class="muted small">(nghĩa: ${esc(cl.p.vi)})</span>`, text: cl.p.en.replace(cl.re, '_____'),
-          options: shuffle([w.en, ...pick('en')]), correct: w.en, reveal: `${tail}<br><span class="small">${esc(cl.p.en)}</span>` };
+        return { type: 'mcq', prompt: `🧩 Chọn ${wordCount(w.en) > 1 ? 'cụm từ' : 'từ'} điền vào chỗ trống <span class="muted small">(nghĩa: ${esc(cl.p.vi)})</span>`, text: cl.p.en.replace(cl.re, m => blankFor(m)),
+          options: shuffle([w.en, ...sameShape(w.en, shuffle(t.vocab).concat(shuffle(TOPICS.flatMap(x => x.vocab))).map(x => x.en), 3, x => cl.re.test(x) || cl.p.en.toLowerCase().includes(String(x).toLowerCase()))]), correct: w.en, reveal: `${tail}<br><span class="small">${esc(cl.p.en)}</span>` };
       case 'spell':
         return { type: 'type', prompt: '✍️ Gõ từ tiếng Anh có nghĩa là:', text: w.vi, answers: [w.en], ph: 'Gõ từ tiếng Anh…', reveal: w.ipa || '' };
       default:
@@ -1349,7 +1368,7 @@
           <p class="q-prompt">${q.prompt}</p>
           ${q.big ? `<div class="srs-word">${esc(q.big)}</div><div class="ipa center">${esc(q.ipa || '')}</div>` : ''}
           ${q.audio ? `<div class="row center">${sayBtns(q.audio)}</div>` : ''}
-          ${q.text ? `<div class="q-text">${esc(q.text)}</div>` : ''}
+          ${q.text ? `<div class="q-text">${qTextHTML(q.text)}</div>` : ''}
           <div id="qBody"></div><div id="fb" class="feedback"></div>
           <div class="srs-after hidden" id="srsAfter">
             <button class="btn primary" id="qNext"></button>
