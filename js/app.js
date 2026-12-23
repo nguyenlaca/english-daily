@@ -1028,19 +1028,25 @@
   // ----- 📖 Đọc -----
   function paneRead(t, pane) {
     const r = t.reading;
-    const sentences = r.text.match(/[^.!?]+[.!?]+["”']?\s*/g) || [r.text];
-    const passageHTML = sentences.map((s, k) => `<span class="sent" data-s="${k}">${s.split(/(\s+)/).map(tok => /^\s+$/.test(tok) || !tok ? tok : `<span class="w">${esc(tok)}</span>`).join('')}</span>`).join('');
+    const splitS = txt => txt.match(/[^.!?]+[.!?]+["”']?\s*/g) || [txt];
+    const sentences = splitS(r.text);
+    // nghĩa tiếng Việt đặt ngay dưới từng câu (nếu số câu khớp), không thì hiện cả đoạn dịch như cũ
+    const viS = r.vi ? splitS(r.vi).map(x => x.trim()) : [];
+    const aligned = viS.length === sentences.length;
+    const passageHTML = sentences.map((s, k) => `<span class="sent" data-s="${k}">${s.split(/(\s+)/).map(tok => /^\s+$/.test(tok) || !tok ? tok : `<span class="w">${esc(tok)}</span>`).join('')}</span>`
+      + (aligned ? `<span class="sent-vi" data-s="${k}"><button class="mini" data-say="${esc(s.trim())}" aria-label="Nghe câu này">🔊</button>${esc(viS[k])}</span>` : '')).join('');
+    const trOn = !!(S.settings || {}).readTr;
     pane.innerHTML = `
       <div class="card">
         <div class="card-head"><h3>📖 ${esc(r.title)}</h3>
           <div class="row" style="margin:0">
             <button class="btn small primary" id="readAll">🔊 Đọc cả bài</button>
             <button class="btn small" id="stopR">⏹ Dừng</button>
-            <label class="switch"><input type="checkbox" id="showTr"> Bản dịch</label>
+            <label class="switch"><input type="checkbox" id="showTr"${trOn ? ' checked' : ''}> Bản dịch</label>
           </div></div>
-        <div class="passage" id="passage">${passageHTML}</div>
+        <div class="passage${aligned && trOn ? ' bi' : ''}" id="passage">${passageHTML}</div>
         <div class="word-info" id="winfo"><span class="muted">👆 Chạm vào một từ để nghe phát âm, xem <b>nghĩa</b>, <b>loại từ</b> (danh từ, động từ, tính từ…) và <b>họ từ</b>.</span></div>
-        <div class="translation" id="tr">${esc(r.vi)}</div>
+        ${aligned ? '' : `<div class="translation${trOn ? ' show' : ''}" id="tr">${esc(r.vi)}</div>`}
       </div>
       ${keysHTML(t)}
       <div class="card" id="rq">
@@ -1049,7 +1055,11 @@
         <button class="btn primary" id="startR">▶ Làm bài</button>
       </div>
       ${gramCardsHTML(t)}`;
-    $('#showTr').onchange = e => $('#tr').classList.toggle('show', e.target.checked);
+    $('#showTr').onchange = e => {
+      const on = e.target.checked;
+      S.settings.readTr = on; save();
+      if (aligned) $('#passage').classList.toggle('bi', on); else $('#tr').classList.toggle('show', on);
+    };
     $('#passage').onclick = e => {
       const w = e.target.closest('.w'); if (!w) return;
       const clean = w.textContent.replace(/[^A-Za-z'’-]/g, '').replace(/’/g, "'");
