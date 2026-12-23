@@ -615,6 +615,60 @@
     }
     draw();
   }
+  // ----- Nghe rồi viết lại cả câu: 2 cách làm -----
+  // 'tap' (mặc định, dễ): nghe rồi chạm các từ theo đúng thứ tự · 'type' (khó): tự gõ cả câu
+  const dictMode = () => ((S.settings || {}).dictMode === 'type' ? 'type' : 'tap');
+  const isSentDict = q => q.type === 'type' && !!q.audio && !q.digits && q.audio === q.answers[0] && /\s/.test(String(q.answers[0]).trim());
+  function setPrompt(body, html) {
+    const pr = body.parentElement && body.parentElement.querySelector('.q-prompt');
+    if (pr && html != null) pr.innerHTML = html;
+  }
+  function dictTap(q, body, fb, answered, nextBtn, toType) {
+    const ans = String(q.answers[0]).trim(), words = ans.split(/\s+/);
+    let pool = shuffle(words.map((w, k) => ({ w, k }))), picked = [], tries = 0;
+    for (let n = 0; n < 10 && words.length > 1 && pool.map(o => o.w).join(' ') === ans; n++) pool = shuffle(pool);
+    setPrompt(body, '🎧 Nghe rồi <b>chạm các từ theo đúng thứ tự</b> bạn nghe được');
+    body.innerHTML = `<div class="chips answer" id="ans"></div><div class="chips" id="pool"></div>
+      <div class="row"><button class="btn primary" id="chk">Kiểm tra</button><button class="btn" id="clr">↺ Làm lại</button>
+        ${q.reveal ? '<button class="btn" id="viB">🇻🇳 Xem nghĩa</button>' : ''}</div>
+      <div class="dict-vi" id="viT"></div>
+      <div class="dict-sw"><button class="btn small" id="toType">✍️ Muốn khó hơn? Tự gõ cả câu</button></div>`;
+    const ansEl = $('#ans', body), poolEl = $('#pool', body), chk = $('#chk', body), clr = $('#clr', body);
+    const paint = () => {
+      ansEl.innerHTML = picked.map((o, j) => `<button class="chip" data-j="${j}">${esc(o.w)}</button>`).join('') || '<span class="muted small">Chạm vào các từ bên dưới theo thứ tự bạn nghe được…</span>';
+      poolEl.innerHTML = pool.map((o, j) => `<button class="chip" data-j="${j}">${esc(o.w)}</button>`).join('');
+      $$('.chip', ansEl).forEach(c => c.onclick = () => { if (chk.disabled) return; pool.push(picked.splice(+c.dataset.j, 1)[0]); paint(); });
+      $$('.chip', poolEl).forEach(c => c.onclick = () => {
+        if (chk.disabled) return;
+        const o = pool.splice(+c.dataset.j, 1)[0]; picked.push(o); paint();
+        speak(o.w.replace(/[^A-Za-z0-9'’ -]/g, '')); // chạm từ nào nghe từ đó: nối âm với chữ
+      });
+    };
+    paint();
+    clr.onclick = () => { pool = pool.concat(picked); picked = []; fb.className = 'feedback'; fb.innerHTML = ''; paint(); };
+    const vb = $('#viB', body);
+    if (vb) vb.onclick = () => { $('#viT', body).textContent = '🇻🇳 ' + q.reveal; vb.disabled = true; };
+    $('#toType', body).onclick = () => { S.settings.dictMode = 'type'; save(); fb.className = 'feedback'; fb.innerHTML = ''; toType(); };
+    chk.onclick = () => {
+      if (pool.length) { fb.className = 'feedback near'; fb.innerHTML = 'Hãy dùng hết tất cả các từ nhé.'; return; }
+      const ok = picked.map(o => o.w).join(' ') === ans;
+      const tail = `<div>Câu đúng: <b>${esc(ans)}</b> <button class="mini" data-say="${esc(ans)}">🔊</button></div>${q.reveal ? `<div class="small">${esc(q.reveal)}</div>` : ''}`;
+      if (!ok && tries === 0) {
+        // lần sai đầu: giữ phần đầu đã đúng, trả các từ sau về hàng chờ để sửa
+        tries++;
+        let k = 0; while (k < picked.length && picked[k].w === words[k]) k++;
+        pool = pool.concat(picked.splice(k));
+        fb.className = 'feedback bad';
+        fb.innerHTML = k ? `❌ Đúng ${k} từ đầu rồi. Nghe lại 🔊 rồi chọn tiếp nhé.` : '❌ Chưa đúng ngay từ đầu. Nghe lại 🔊 (hoặc 🐢 nghe chậm) rồi thử lần nữa nhé.';
+        paint(); speak(ans, { slow: true });
+        return;
+      }
+      chk.disabled = true; clr.disabled = true;
+      $$('.chip', body).forEach(c => { c.disabled = true; });
+      answered(ok, (ok ? (tries ? '👍 Đúng rồi! ' : '🎉 Chính xác! ') : '❌ Chưa đúng. ') + tail, ok && tries ? 'near' : undefined);
+      if (ok) speak(ans);
+    };
+  }
   // Vẽ phần trả lời của 1 câu hỏi (dùng chung cho bài tập, Ôn tập nhanh, Ôn tập hôm nay)
   // answered(ok, html, cls) được gọi đúng 1 lần khi người học trả lời xong.
   function qWidget(q, body, fb, answered0, nextBtn) {
@@ -630,8 +684,18 @@
       });
     } else if (q.type === 'type') {
       const ans0 = q.answers[0];
+      const sentDict = isSentDict(q);
+      // Nghe rồi gõ lại cả câu: mặc định cho chạm chọn từ (dễ hơn); ai muốn khó thì chuyển sang tự gõ
+      if (sentDict && dictMode() === 'tap') return dictTap(q, body, fb, answered, nextBtn, () => qWidget(q, body, fb, answered0, nextBtn));
+      if (sentDict) setPrompt(body, q.prompt);
       body.innerHTML = `<input class="text-in" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false"${q.inputmode ? ` inputmode="${q.inputmode}"` : ''} placeholder="${q.ph || 'Gõ câu tiếng Anh…'}">
-        <div class="row"><button class="btn primary" id="chk">Kiểm tra</button><button class="btn" id="hintB"${q.digits ? ' hidden' : ''}>💡 Gợi ý</button><span class="hint" id="hintT"></span></div>`;
+        <div class="row"><button class="btn primary" id="chk">Kiểm tra</button><button class="btn" id="hintB"${q.digits ? ' hidden' : ''}>💡 Gợi ý</button><span class="hint" id="hintT"></span></div>
+        ${sentDict ? `<div class="dict-sw"><button class="btn small" id="toTap">🧩 Dễ hơn: chạm chọn từ</button>${q.reveal ? '<button class="btn small" id="viB">🇻🇳 Xem nghĩa</button><span class="dict-vi" id="viT"></span>' : ''}</div>` : ''}`;
+      if (sentDict) {
+        $('#toTap', body).onclick = () => { S.settings.dictMode = 'tap'; save(); fb.className = 'feedback'; fb.innerHTML = ''; qWidget(q, body, fb, answered0, nextBtn); };
+        const vb = $('#viB', body);
+        if (vb) vb.onclick = () => { $('#viT', body).textContent = q.reveal; vb.disabled = true; $('#tin', body).focus(); };
+      }
       const inp = $('#tin', body); setTimeout(() => inp.focus(), 50);
       let tries = 0, hintLv = 0;
       // Gợi ý 2 mức: lần 1 chỉ hiện chữ đầu mỗi từ; lần 2 hiện thêm nửa đầu mỗi từ
@@ -741,7 +805,7 @@
       </div>
       <div class="card" id="quizBox">
         <h3>🎧 Bài nghe (8 câu)</h3>
-        <p class="muted">5 câu nghe từ & chọn nghĩa, 3 câu nghe rồi gõ lại câu (chính tả).</p>
+        <p class="muted">5 câu nghe từ & chọn nghĩa, 3 câu nghe rồi ${dictMode() === 'tap' ? 'chạm chọn từ để ghép lại câu' : 'gõ lại câu (chính tả)'}.</p>
         <button class="btn primary" id="startQ">▶ Bắt đầu</button>
       </div>`;
     const dlg = $('#dlg');

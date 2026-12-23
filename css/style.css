@@ -1156,3 +1156,11 @@ html[data-theme='dark'] .g-streak { color: #fdba74; }
 }
 html[data-theme='dark'] .btn.super { background: #23264a; border-color: #3c4180; color: #b8bfff; }
 html[data-theme='dark'] .btn.super:hover { background: #2c3060; }
+
+/* Nghe rồi viết lại câu: chạm chọn từ (dễ) / tự gõ (khó) */
+.dict-vi { margin-top: 8px; color: var(--muted); font-style: italic; }
+.dict-vi:empty { display: none; }
+.dict-sw { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.dict-sw .btn.small { min-height: 34px; }
+.dict-sw .dict-vi { margin-top: 0; flex: 1 1 100%; }
+.chip:disabled { cursor: default; opacity: .85; transform: none; }
