@@ -351,6 +351,167 @@
   }
   window.addEventListener('hashchange', route);
 
+
+  // ---------------- 📅 Hôm nay học gì? Kế hoạch riêng theo dữ liệu đã học ----------------
+  // Lập 1 lần mỗi ngày (lưu ở S.plan) rồi tự đánh dấu ✅ khi làm xong.
+  // Thứ tự: ôn trước (từ đến hạn, câu sai, nghỉ lâu thì ôn nhanh) → học tiếp chủ đề đang dở → củng cố chỗ yếu
+  // (bài kiểm tra điểm thấp, kỹ năng ít luyện, ngữ pháp của chủ đề đã học, nhật ký) – phần củng cố xoay vòng theo ngày.
+  const PLAN_MIN = { vocab: 7, listen: 6, speak: 5, read: 6, write: 7 };
+  const dayNo = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+  const daysSince = d => (d ? Math.round((new Date(ymd(new Date())) - new Date(d)) / 86400000) : 999);
+  const skillsDone = id => SKILLS.filter(s => skillDone(id, s.id)).length;
+  const knownIn = t => t.vocab.filter(w => S.known[w.en]).length;
+  const speakN = id => ((S.topics[id] || {}).speakOk || []).length;
+  const testOf = id => (S.tests || {})['topic:' + id] || null;
+  const mistN = () => { try { return ED.mistakes ? ED.mistakes.load().length : 0; } catch (e) { return 0; } };
+  const jWords = id => (String((S.journal || {})[id] || '').match(/[A-Za-z']+/g) || []).length;
+  // Chủ đề đang học: chủ đề mở gần nhất nếu chưa xong, rồi tới chủ đề đã bắt đầu, rồi chủ đề tiếp theo trong lộ trình
+  function curTopicFor() {
+    const last = byId[S.lastTopic];
+    if (last && topicPct(last.id) < 1) return last;
+    const path = PATH.map(id => byId[id]);
+    return path.find(t => topicPct(t.id) > 0 && topicPct(t.id) < 1) || path.find(t => topicPct(t.id) < 1) || null;
+  }
+  const planKey = () => {
+    const h = location.hash.replace(/^#\/?/, '').split('/');
+    if (h[0] === 'topic' && h[1]) return `t:${h[1]}:${h[2] || 'vocab'}`;
+    if (h[0] === 'grammar' && h[1]) return 'g:' + h[1];
+    return { srs: 'srs', mistakes: 'mist', review: 'review' }[h[0]] || null;
+  };
+  function planTick(k, n = 1) {
+    const P = S.plan;
+    if (!k || !P || P.date !== ymd(new Date())) return;
+    P.c = P.c || {}; P.c[k] = (P.c[k] || 0) + n;
+  }
+  EXT.answer.push(() => { const k = planKey(); if (k && S.plan && S.plan.date === ymd(new Date())) { planTick(k); save(); } });
+
+  function skillItem(t, sk, grp, why) {
+    return { k: 'skill', grp, t: t.id, s: sk.id, href: `#/topic/${t.id}/${sk.id}`, icon: sk.icon, title: `${sk.name}: ${t.icon} ${t.name}`, why, min: PLAN_MIN[sk.id] || 6,
+      base: sk.id === 'speak' ? speakN(t.id) : knownIn(t) };
+  }
+  function planCands() {
+    const today = ymd(new Date()), C = [];
+    const due = srsDue().length, mist = mistN(), gap = daysSince(S.lastStudy);
+    // 1) Ôn trước
+    if (due) C.push({ k: 'srs', grp: 0, href: '#/srs', icon: '🧠', title: `Ôn ${Math.min(due, SRS_MAX)} từ sắp quên`,
+      why: `${due} từ đến hạn ôn hôm nay – ôn đúng lúc sắp quên thì nhớ rất lâu.`, min: Math.max(2, Math.round(Math.min(due, SRS_MAX) * 8 / 60)), base: due });
+    if (mist >= 3) C.push({ k: 'mist', grp: 0, href: '#/mistakes', icon: '📕', title: `Làm lại ${Math.min(mist, 8)} câu từng làm sai`,
+      why: `Sổ câu sai đang có ${mist} câu. Làm đúng 2 lần thì câu đó được gạch khỏi sổ.`, min: 3, n: Math.min(mist, 8) });
+    if (gap >= 3 && gap < 999 && !due && TOPICS.some(t => topicPct(t.id) > 0)) C.push({ k: 'review', grp: 0, href: '#/review', icon: '⚡', title: 'Ôn nhanh các chủ đề đã học',
+      why: `Bạn nghỉ ${gap} ngày rồi – khởi động vài câu ôn trước khi học bài mới.`, min: 4, n: 8 });
+    // 2) Học tiếp
+    if (!S.placement && S.xp < 60) C.push({ k: 'place', grp: 1, href: '#/test', icon: '🧪', title: 'Kiểm tra trình độ (5 phút)',
+      why: 'Mới bắt đầu: làm bài kiểm tra ngắn để web gợi ý đúng chỗ bắt đầu cho bạn.', min: 5 });
+    const cur = curTopicFor();
+    if (cur) {
+      const sk = SKILLS.find(x => !skillDone(cur.id, x.id)), n = skillsDone(cur.id);
+      C.push(skillItem(cur, sk, 1, n ? `Bạn đang học dở chủ đề này (xong ${n}/${SKILLS.length} kỹ năng) – làm tiếp phần ${sk.name}.`
+        : (S.topics[cur.id] || {}).visited ? `Bạn đã mở chủ đề này – bắt đầu với phần ${sk.name}.` : 'Chủ đề tiếp theo trong lộ trình học của bạn.'));
+    }
+    // 3) Củng cố chỗ yếu
+    const weak = TOPICS.map(t => ({ t, r: testOf(t.id) })).filter(x => x.r && x.r.best < 80 && x.r.date !== today).sort((a, b) => a.r.best - b.r.best)[0];
+    if (weak) C.push({ k: 'test', grp: 2, t: weak.t.id, href: `#/test/${weak.t.id}`, icon: '📝', title: `Làm lại bài kiểm tra: ${weak.t.icon} ${weak.t.name}`,
+      why: `Lần trước bạn đạt ${weak.r.last != null ? weak.r.last : weak.r.best}%${weak.r.last !== weak.r.best ? ` (cao nhất ${weak.r.best}%)` : ''} – cố đạt 80% để nhận 🏅.`, min: 5 });
+    const untested = PATH.map(id => byId[id]).find(t => topicPct(t.id) === 1 && !testOf(t.id));
+    if (untested) C.push({ k: 'test', grp: 2, t: untested.id, href: `#/test/${untested.id}`, icon: '📝', title: `Kiểm tra chủ đề: ${untested.icon} ${untested.name}`,
+      why: `Bạn đã xong cả ${SKILLS.length} kỹ năng nhưng chưa làm bài kiểm tra – kiểm tra để chắc là còn nhớ.`, min: 5 });
+    const studied = TOPICS.filter(t => topicPct(t.id) > 0);
+    if (studied.length) {
+      const cnt = SKILLS.map(x => ({ s: x, n: studied.filter(t => skillDone(t.id, x.id)).length }));
+      const mx = cnt.reduce((a, b) => (b.n > a.n ? b : a)), mn = cnt.reduce((a, b) => (b.n < a.n ? b : a));
+      if (mx.n - mn.n >= 2) {
+        const tt = [byId[S.lastTopic], ...studied.slice().sort((a, b) => skillsDone(b.id) - skillsDone(a.id))]
+          .find(t => t && !skillDone(t.id, mn.s.id) && !(cur && cur.id === t.id && SKILLS.find(x => !skillDone(cur.id, x.id)).id === mn.s.id));
+        if (tt) C.push(skillItem(tt, mn.s, 2, `${mn.s.name} là kỹ năng bạn ít luyện nhất (xong ở ${mn.n} chủ đề, còn ${mx.s.name}: ${mx.n} chủ đề).`));
+      }
+    }
+    const solid = new Set(studied.filter(t => skillsDone(t.id) >= 2).map(t => t.id));
+    const g = GRAMMAR.filter(x => !S.gram[x.id] && (x.topics || []).some(id => solid.has(id)))
+      .sort((a, b) => ((a.topics || []).includes(S.lastTopic) ? 0 : 1) - ((b.topics || []).includes(S.lastTopic) ? 0 : 1) || (a.level || 1) - (b.level || 1))[0];
+    if (g) {
+      const tid = (g.topics || []).includes(S.lastTopic) && solid.has(S.lastTopic) ? S.lastTopic : g.topics.find(id => solid.has(id)), gt = byId[tid];
+      C.push({ k: 'gram', grp: 2, g: g.id, href: `#/grammar/${g.id}`, icon: '📐', title: `Ngữ pháp: ${g.title}`,
+        why: `Cấu trúc này có trong bài của chủ đề ${gt.icon} ${gt.name} bạn đã học – học xong đọc và viết sẽ dễ hơn.`, min: 6 });
+    }
+    const jt = [byId[S.lastTopic], ...PATH.map(id => byId[id])].find(t => t && skillsDone(t.id) >= 2 && jWords(t.id) < 15);
+    if (jt) C.push({ k: 'jr', grp: 2, t: jt.id, href: `#/topic/${jt.id}/write`, icon: '📔', title: `Viết nhật ký: ${jt.icon} ${jt.name}`,
+      why: 'Viết 3–5 câu về chính bạn rồi bấm ✅ Chấm bài – tự viết giúp nhớ từ lâu hơn hẳn.', min: 6 });
+    // 4) Thêm nếu còn chỗ
+    if ((S.daily || {})[today] == null) C.push({ k: 'daily', grp: 3, href: '#/daily', icon: '🎯', title: 'Thử thách hôm nay – 10 câu', why: 'Trộn nhiều dạng bài để giữ phản xạ.', min: 4 });
+    if (studied.length && !C.some(c => c.k === 'review')) C.push({ k: 'review', grp: 3, href: '#/review', icon: '⚡', title: 'Ôn nhanh các chủ đề đã học', why: 'Vài câu ôn trộn từ những chủ đề bạn đã học.', min: 4, n: 8 });
+    const seen = new Set();
+    return C.filter(c => !seen.has(c.href) && seen.add(c.href));
+  }
+  function makePlan() {
+    const C = planCands(), N = S.goal >= 100 ? 5 : S.goal >= 50 ? 4 : 3, d = dayNo();
+    const g = n => C.filter(c => c.grp === n);
+    const g2 = g(2), r = g2.length ? d % g2.length : 0, main = g(1).slice(0, 2), rev = g(0);
+    const nRev = Math.min(rev.length, Math.max(1, N - main.length - (g2.length ? 1 : 0)));
+    let items = [...rev.slice(0, nRev), ...main, ...g2.slice(r), ...g2.slice(0, r)].slice(0, N);
+    if (items.length < N) items = items.concat(g(3)).slice(0, N);
+    if (!items.length) items = C.slice(0, N);
+    return { date: ymd(new Date()), gap: daysSince(S.lastStudy), items, c: {}, got: false };
+  }
+  function planDone(it) {
+    const today = ymd(new Date()), c = (S.plan && S.plan.c) || {};
+    switch (it.k) {
+      case 'srs': return srsDue().length <= Math.max(0, (it.base || 0) - SRS_MAX);
+      case 'mist': return (c.mist || 0) >= (it.n || 5) || mistN() === 0;
+      case 'review': return (c.review || 0) >= (it.n || 8);
+      case 'skill': {
+        const t = byId[it.t];
+        if (!t || skillDone(it.t, it.s) || (c[`t:${it.t}:${it.s}`] || 0) >= 5) return true;
+        if (it.s === 'speak') return speakN(it.t) >= (it.base || 0) + 3;
+        if (it.s === 'vocab') return knownIn(t) >= (it.base || 0) + 3;
+        return false;
+      }
+      case 'test': return (testOf(it.t) || {}).date === today;
+      case 'gram': return !!S.gram[it.g] || (c['g:' + it.g] || 0) >= 4;
+      case 'jr': return (c['jr:' + it.t] || 0) >= 1;
+      case 'daily': return (S.daily || {})[today] != null;
+      case 'place': return !!(S.placement && S.placement.date === today);
+      default: return false;
+    }
+  }
+  function planData() {
+    const studied = TOPICS.filter(t => topicPct(t.id) > 0), doneT = TOPICS.filter(t => topicPct(t.id) === 1).length;
+    const inSrs = Object.keys(S.srs).filter(en => WORDS[en]).length;
+    const forget = Object.keys(S.srs).filter(en => WORDS[en] && (S.srs[en].lapses || 0) >= 2).sort((a, b) => (S.srs[b].lapses || 0) - (S.srs[a].lapses || 0)).slice(0, 5);
+    const tests = TOPICS.map(t => [t, testOf(t.id)]).filter(x => x[1]);
+    const gap = daysSince(S.lastStudy);
+    const li = (ic, h) => `<li><span>${ic}</span><span>${h}</span></li>`;
+    return `<ul class="plan-data">
+      ${li('📚', `Đã thuộc <b>${Object.values(S.known).filter(Boolean).length}</b> từ · <b>${inSrs}</b> từ trong lịch ôn (${srsDue().length} từ đến hạn hôm nay)`)}
+      ${li('🗺️', `Xong <b>${doneT}</b>/${TOPICS.length} chủ đề, đang học dở ${studied.length - doneT}${curTopicFor() ? ` · gần nhất: ${curTopicFor().icon} ${esc(curTopicFor().name)}` : ''}`)}
+      ${studied.length ? li('⚖️', 'Kỹ năng đã xong: ' + SKILLS.map(x => `${x.icon} ${studied.filter(t => skillDone(t.id, x.id)).length}`).join(' · ')) : ''}
+      ${li('📕', `Sổ câu sai: <b>${mistN()}</b> câu`)}
+      ${tests.length ? li('📝', 'Bài kiểm tra: ' + tests.map(([t, r]) => `${t.icon} ${r.best}%`).join(' · ')) : ''}
+      ${li('📐', `Ngữ pháp: ${GRAMMAR.filter(x => S.gram[x.id]).length}/${GRAMMAR.length} bài`)}
+      ${forget.length ? li('🔁', `Từ hay quên: ${forget.map(esc).join(', ')}`) : ''}
+      ${li('📆', gap === 0 ? 'Hôm nay bạn đã học rồi 👍' : gap === 1 ? 'Lần học gần nhất: hôm qua' : gap < 999 ? `Lần học gần nhất: ${gap} ngày trước` : 'Bạn mới bắt đầu học')}
+    </ul>`;
+  }
+  function planCard() {
+    const today = ymd(new Date());
+    if (!S.plan || S.plan.date !== today || !Array.isArray(S.plan.items) || !S.plan.items.length) { S.plan = makePlan(); save(); }
+    const P = S.plan, st = P.items.map(planDone), nd = st.filter(Boolean).length, all = nd === P.items.length;
+    const mins = P.items.reduce((a, it, i) => a + (st[i] ? 0 : it.min || 5), 0);
+    if (all && !P.got) { P.got = true; save(); setTimeout(() => addXP(15, '📅 Xong kế hoạch hôm nay!'), 700); }
+    const row = (it, ok, cls = '') => `<a class="plan-row${ok ? ' done' : ''}${cls}" href="${it.href}">
+        <span class="plan-ic">${ok ? '✅' : it.icon}</span>
+        <span class="plan-txt"><b>${esc(it.title)}</b><span class="muted small">${esc(it.why)}</span></span>
+        <span class="plan-min">${ok ? 'Xong' : `~${it.min} phút`}</span></a>`;
+    const extra = all ? planCands().filter(c => !P.items.some(x => x.href === c.href) && !planDone(c)).slice(0, 2) : [];
+    return `<section class="card plan-card${all ? ' done' : ''}" id="planCard">
+      <div class="card-head"><h3>📅 Hôm nay học gì?</h3><span class="plan-prog">${nd}/${P.items.length} xong</span></div>
+      <p class="muted small plan-sub">${all ? '🎉 Xong kế hoạch hôm nay! Mai có gợi ý mới.' : `Gợi ý riêng cho bạn, dựa trên những gì bạn đã học. Còn khoảng <b>${mins} phút</b>.`}${!all && P.gap >= 3 && P.gap < 999 ? ` Bạn nghỉ ${P.gap} ngày nên ôn lại trước nhé.` : ''}</p>
+      <div class="plan-rows">${P.items.map((it, i) => row(it, st[i])).join('')}</div>
+      ${extra.length ? `<div class="muted small plan-more">➕ Còn sức thì học thêm:</div><div class="plan-rows">${extra.map(it => row(it, false, ' extra')).join('')}</div>` : ''}
+      <details class="plan-why"><summary>📊 Gợi ý dựa trên dữ liệu học của bạn</summary>${planData()}
+        <p class="muted small">Thứ tự gợi ý: ôn từ sắp quên và câu từng sai trước → học tiếp chủ đề đang dở → củng cố chỗ còn yếu. Mỗi ngày đổi một phần để không nhàm.</p></details>
+    </section>`;
+  }
+
   // ---------------- Trang chủ ----------------
   function dailyPhrase() {
     const all = TOPICS.filter(t => t.group === 'travel').flatMap(t => t.phrases);
@@ -387,7 +548,7 @@
     return days(S.lastBackup) > 7 && days(S.backupSnooze) > 3;
   }
   function renderHome() {
-    const next = PATH.map(id => byId[id]).find(t => topicPct(t.id) < 1) || byId[PATH[0]];
+    const next = curTopicFor() || byId[PATH[0]];
     const tip = dailyPhrase();
     const goalPct = Math.min(100, todayXP() / S.goal * 100);
     const learned = Object.values(S.known).filter(Boolean).length;
@@ -406,6 +567,7 @@
       </div>
     </section>
 
+    ${planCard()}
     ${srsHomeCard()}
     ${newWordsCard()}
     ${EXT.home.map(f => { try { return f(); } catch (e) { return ''; } }).join('')}
@@ -476,7 +638,7 @@
   function renderTopic(t, tab) {
     if (!SKILLS.some(s => s.id === tab)) tab = 'vocab';
     curTopic = { t, tab };
-    tp(t.id).visited = true; save();
+    tp(t.id).visited = true; S.lastTopic = t.id; save();
     app.innerHTML = `
       <a class="back" href="#/">← Trang chủ</a>
       <div class="topic-title"><span class="big-icon">${t.icon}</span><div><h1>${esc(t.name)}</h1><div class="muted">${esc(t.en)}</div></div></div>
@@ -1222,7 +1384,7 @@
       return r;
     }
     const ck = $('#jrCheck');
-    if (ck) ck.onclick = () => { const r = runCheck(); if (r && r.level === 'good') toast('🎉 Bài viết rất tốt!', 1800); resBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    if (ck) ck.onclick = () => { const r = runCheck(); if (r && r.words >= 10) { planTick('jr:' + t.id); save(); } if (r && r.level === 'good') toast('🎉 Bài viết rất tốt!', 1800); resBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
     const mb = $('#jrModelB');
     if (mb) mb.onclick = () => { const m = $('#jrModel'); m.hidden = !m.hidden; mb.textContent = m.hidden ? '📖 Xem bài mẫu' : '📖 Ẩn bài mẫu'; };
     $('#jrCopy').onclick = async () => {
@@ -1236,7 +1398,7 @@
     $('#jrSave').onclick = () => {
       const n = count();
       const first = !S.journal[t.id] && n >= 15;
-      S.journal[t.id] = jr.value; save();
+      S.journal[t.id] = jr.value; if (n >= 15) planTick('jr:' + t.id); save();
       if (first) addXP(10, '📔 Đã lưu nhật ký!'); else toast('💾 Đã lưu' + (n < 15 ? ' (viết từ 15 từ trở lên để nhận XP)' : ''), 2200);
     };
     $('#startW').onclick = () => runQuiz($('#wq'), () => [

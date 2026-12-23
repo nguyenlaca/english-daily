@@ -1214,3 +1214,28 @@ html[data-theme='dark'] .jr-text mark.warn, html[data-theme='dark'] .jr-text mar
 html[data-theme='dark'] .jr-issue b { color: #86efac; }
 html[data-theme='dark'] .jr-issue.flash { background: #4d3d1a; }
 html[data-theme='dark'] .jr-model-vi { color: #f6d3ad; }
+
+/* 📅 Hôm nay học gì? */
+.plan-card { border-left: 5px solid var(--primary); }
+.plan-card.done { border-left-color: #3fa66b; }
+.plan-card .card-head { margin-bottom: 4px; }
+.plan-prog { font-weight: 700; font-size: .9rem; padding: 3px 10px; border-radius: 999px; background: var(--primary-soft); }
+.plan-card.done .plan-prog { background: var(--good-soft); color: var(--good); }
+.plan-sub { margin: 0 0 10px; }
+.plan-rows { display: grid; gap: 6px; }
+.plan-row { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; padding: 9px 10px; border-radius: 12px; background: var(--bg); color: inherit; text-decoration: none; }
+a.plan-row:hover { background: var(--primary-soft); }
+.plan-ic { font-size: 1.25rem; text-align: center; }
+.plan-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plan-txt b { line-height: 1.35; }
+.plan-txt .small { line-height: 1.4; }
+.plan-min { font-size: .8rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.plan-row.done .plan-txt b { text-decoration: line-through; opacity: .65; }
+.plan-row.done .plan-txt .small { opacity: .7; }
+.plan-row.done .plan-min { color: var(--good); }
+.plan-row.extra { background: transparent; border: 1px dashed var(--line); }
+.plan-more { margin: 10px 0 6px; }
+.plan-why { margin-top: 10px; }
+.plan-why summary { cursor: pointer; font-size: .9rem; font-weight: 600; color: var(--muted); }
+.plan-data { list-style: none; padding: 0; margin: 8px 0 4px; display: grid; gap: 5px; font-size: .9rem; }
+.plan-data li { display: grid; grid-template-columns: 26px 1fr; gap: 4px; line-height: 1.45; }
