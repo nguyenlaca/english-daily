@@ -675,7 +675,24 @@
     // báo cho phần mở rộng (âm báo đúng/sai…) rồi mới xử lý như cũ
     const answered = (ok, html, cls) => { EXT.answer.forEach(f => { try { f(ok, cls, q); } catch (e) { /* ignore */ } }); answered0(ok, html, cls); };
     if (q.type === 'mcq') {
-      body.innerHTML = `<div class="opts">${q.options.map((o, k) => `<button class="btn opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
+      const help = q.qVi || q.optVi || q.hint;
+      body.innerHTML = (help ? `<div class="q-help-row">${q.qVi || q.optVi ? '<button class="btn small" id="hViB">🇻🇳 Xem nghĩa</button>' : ''}${q.hint ? '<button class="btn small" id="hHintB">💡 Gợi ý</button>' : ''}</div>
+        <div class="q-help" id="hVi" hidden></div><div class="q-help hint-box" id="hHint" hidden></div>` : '')
+        + `<div class="opts">${q.options.map((o, k) => `<button class="btn opt" data-k="${k}">${q.optVi ? `<span class="opt-en">${esc(o)}</span>${q.optVi[o] && q.optVi[o] !== o ? `<span class="opt-vi" hidden>${esc(q.optVi[o])}</span>` : ''}` : esc(o)}</button>`).join('')}</div>`;
+      if (help) {
+        const vb = $('#hViB', body), hb = $('#hHintB', body);
+        if (vb) vb.onclick = () => {
+          const box = $('#hVi', body);
+          if (q.qVi) { box.innerHTML = `🇻🇳 ${esc(q.qVi)}`; box.hidden = false; }
+          $$('.opt-vi', body).forEach(x => { x.hidden = false; });
+          vb.disabled = true;
+        };
+        if (hb) hb.onclick = () => {
+          const box = $('#hHint', body);
+          box.innerHTML = q.hint; box.hidden = false; hb.disabled = true;
+          if (q.onHint) q.onHint();
+        };
+      }
       $$('.opt', body).forEach(b => b.onclick = () => {
         const pick = q.options[+b.dataset.k], ok = pick === q.correct;
         $$('.opt', body).forEach(x => { x.disabled = true; if (q.options[+x.dataset.k] === q.correct) x.classList.add('right'); });
@@ -1061,7 +1078,7 @@
       $('#tr').classList.toggle('show', on);
     };
     // tô sáng cặp câu Anh – Việt cùng số thứ tự
-    const mark = (k, cls) => $$('.sent, .sent-vi', pane).forEach(x => x.classList.toggle(cls, k != null && x.dataset.s === String(k)));
+    const mark = (k, cls) => { const ks = [].concat(k == null ? [] : k).map(String); $$('.sent, .sent-vi', pane).forEach(x => x.classList.toggle(cls, ks.includes(x.dataset.s))); };
     let pinned = null; // câu vừa chạm: giữ tô sáng; rê chuột qua câu khác chỉ tô tạm
     const pin = k => { pinned = k; mark(k, 'link'); };
     if (aligned) {
@@ -1094,8 +1111,17 @@
       mark(null, 'reading');
     };
     $('#stopR').onclick = () => { stopAll(); mark(null, 'reading'); };
+    // gợi ý: trích đúng câu trong bài có chứa đáp án (kèm nghĩa) và tô sáng câu đó trong bài
+    const hintHTML = q => {
+      const hs = (q.h || []).filter(i => sentences[i]);
+      if (!hs.length) return '💡 Tìm trong bài những từ giống với từ trong câu hỏi, đáp án nằm quanh đó.';
+      return `💡 Đáp án nằm ở ${hs.length > 1 ? 'hai câu' : 'câu'} này trong bài (đã tô sáng ở bài đọc):`
+        + hs.map(i => `<div class="hint-sent"><b>${esc(sentences[i].trim())}</b> <button class="mini" data-say="${esc(sentences[i].trim())}">🔊</button>${aligned ? `<div class="small">${esc(viS[i])}</div>` : ''}</div>`).join('');
+    };
     $('#startR').onclick = () => runQuiz($('#rq'), () => r.questions.map(q => ({
-      type: 'mcq', prompt: esc(q.q), options: shuffle(q.options), correct: q.options[q.a]
+      type: 'mcq', prompt: esc(q.q), options: shuffle(q.options), correct: q.options[q.a],
+      qVi: q.qv, optVi: q.ov ? Object.fromEntries(q.options.map((o, k) => [o, q.ov[k]])) : null,
+      hint: hintHTML(q), onHint: () => { if (q.h) pin(q.h); }
     })), (pct, after) => {
       if (pct >= 0.66) markDone(t, 'read');
       after.innerHTML = nextSkillLink(t, 'read');

@@ -1171,3 +1171,14 @@ html[data-theme='dark'] .btn.super:hover { background: #2c3060; }
 .dict-sw .btn.small { min-height: 34px; }
 .dict-sw .dict-vi { margin-top: 0; flex: 1 1 100%; }
 .chip:disabled { cursor: default; opacity: .85; transform: none; }
+
+/* Câu hỏi đọc hiểu: 🇻🇳 Xem nghĩa / 💡 Gợi ý */
+.q-help-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.q-help { margin: 0 0 10px; padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); color: #5c2b06; line-height: 1.55; }
+.q-help[hidden], .opt .opt-vi[hidden] { display: none; }
+.q-help .hint-sent { margin-top: 6px; }
+.q-help .hint-sent .small { opacity: .85; }
+.opt .opt-vi { margin-left: -2px; color: var(--muted); font-weight: 400; }
+.opt .opt-vi::before { content: '· '; }
+.opt.right .opt-vi, .opt.wrong .opt-vi { color: inherit; opacity: .8; }
+html[data-theme='dark'] .q-help { color: #f6d3ad; }

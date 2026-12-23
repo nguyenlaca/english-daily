@@ -71,9 +71,9 @@ window.TOPICS = [
       text: 'My name is Lan. I am thirty years old and I live in Da Nang, Vietnam. I work in an office. I am learning English again because I love traveling. Next year, I want to visit Australia. My friend Tom lives in Sydney. He is very friendly. Every evening, I study English for twenty minutes.',
       vi: 'Tôi tên là Lan. Tôi ba mươi tuổi và sống ở Đà Nẵng, Việt Nam. Tôi làm việc trong văn phòng. Tôi đang học lại tiếng Anh vì tôi yêu du lịch. Năm sau, tôi muốn đi Úc. Bạn tôi là Tom sống ở Sydney. Anh ấy rất thân thiện. Mỗi tối, tôi học tiếng Anh hai mươi phút.',
       questions: [
-        { q: 'Where does Lan live?', options: ['Hanoi', 'Da Nang', 'Sydney'], a: 1 },
-        { q: 'Why is Lan learning English?', options: ['For her job', 'Because she loves traveling', 'For school'], a: 1 },
-        { q: 'How long does she study every evening?', options: ['Ten minutes', 'Twenty minutes', 'One hour'], a: 1 }
+        { q: 'Where does Lan live?', options: ['Hanoi', 'Da Nang', 'Sydney'], a: 1, qv: 'Lan sống ở đâu?', ov: ['Hà Nội', 'Đà Nẵng', 'Sydney (Úc)'], h: [1] },
+        { q: 'Why is Lan learning English?', options: ['For her job', 'Because she loves traveling', 'For school'], a: 1, qv: 'Vì sao Lan học tiếng Anh?', ov: ['Vì công việc', 'Vì cô ấy thích đi du lịch', 'Để đi học ở trường'], h: [3] },
+        { q: 'How long does she study every evening?', options: ['Ten minutes', 'Twenty minutes', 'One hour'], a: 1, qv: 'Mỗi tối cô ấy học bao lâu?', ov: ['Mười phút', 'Hai mươi phút', 'Một tiếng'], h: [7] }
       ]
     },
     writing: [
@@ -146,9 +146,9 @@ window.TOPICS = [
       text: "Every day, Minh gets up at six o'clock. He has breakfast at half past six and goes to work at seven. He works from Monday to Friday. On Saturday, he plays football with his friends. On Sunday, he stays at home and watches movies. Next month, he will go to Bangkok for one week.",
       vi: 'Mỗi ngày, Minh dậy lúc sáu giờ. Anh ấy ăn sáng lúc sáu giờ rưỡi và đi làm lúc bảy giờ. Anh làm việc từ thứ Hai đến thứ Sáu. Thứ Bảy, anh đá bóng với bạn bè. Chủ nhật, anh ở nhà xem phim. Tháng sau, anh sẽ đi Bangkok một tuần.',
       questions: [
-        { q: 'What time does Minh get up?', options: ['6:00', '6:30', '7:00'], a: 0 },
-        { q: 'What does he do on Saturday?', options: ['He works', 'He plays football', 'He watches movies'], a: 1 },
-        { q: 'How long will he stay in Bangkok?', options: ['One day', 'One week', 'One month'], a: 1 }
+        { q: 'What time does Minh get up?', options: ['6:00', '6:30', '7:00'], a: 0, qv: 'Minh thức dậy lúc mấy giờ?', ov: ['6 giờ', '6 giờ rưỡi', '7 giờ'], h: [0] },
+        { q: 'What does he do on Saturday?', options: ['He works', 'He plays football', 'He watches movies'], a: 1, qv: 'Thứ Bảy anh ấy làm gì?', ov: ['Anh ấy đi làm', 'Anh ấy chơi bóng đá', 'Anh ấy xem phim'], h: [3] },
+        { q: 'How long will he stay in Bangkok?', options: ['One day', 'One week', 'One month'], a: 1, qv: 'Anh ấy sẽ ở Bangkok bao lâu?', ov: ['Một ngày', 'Một tuần', 'Một tháng'], h: [5] }
       ]
     },
     writing: [
@@ -219,9 +219,9 @@ window.TOPICS = [
       text: "Thu is a teacher in Can Tho. On weekdays, she wakes up at half past five. She goes jogging in the park and then has breakfast with her family. She goes to school by bicycle. In the afternoon, she comes home, cooks dinner and helps her son with his homework. In the evening, she relaxes and studies English for thirty minutes. She goes to bed at ten o'clock.",
       vi: 'Thu là giáo viên ở Cần Thơ. Vào ngày thường, cô dậy lúc năm giờ rưỡi. Cô chạy bộ trong công viên rồi ăn sáng cùng gia đình. Cô đến trường bằng xe đạp. Buổi chiều, cô về nhà, nấu bữa tối và giúp con trai làm bài tập. Buổi tối, cô thư giãn và học tiếng Anh ba mươi phút. Cô đi ngủ lúc mười giờ.',
       questions: [
-        { q: 'How does Thu go to school?', options: ['By bus', 'By bicycle', 'On foot'], a: 1 },
-        { q: 'What does she do after she wakes up?', options: ['She cooks dinner', 'She goes jogging', 'She studies English'], a: 1 },
-        { q: 'What time does she go to bed?', options: ['9:30', '10:00', '11:00'], a: 1 }
+        { q: 'How does Thu go to school?', options: ['By bus', 'By bicycle', 'On foot'], a: 1, qv: 'Thu đến trường bằng gì?', ov: ['Bằng xe buýt', 'Bằng xe đạp', 'Đi bộ'], h: [3] },
+        { q: 'What does she do after she wakes up?', options: ['She cooks dinner', 'She goes jogging', 'She studies English'], a: 1, qv: 'Cô ấy làm gì sau khi thức dậy?', ov: ['Cô ấy nấu bữa tối', 'Cô ấy đi chạy bộ', 'Cô ấy học tiếng Anh'], h: [1, 2] },
+        { q: 'What time does she go to bed?', options: ['9:30', '10:00', '11:00'], a: 1, qv: 'Cô ấy đi ngủ lúc mấy giờ?', ov: ['9 giờ rưỡi', '10 giờ', '11 giờ'], h: [6] }
       ]
     },
     writing: [
@@ -298,9 +298,9 @@ window.TOPICS = [
       text: 'Hoa is going to Singapore for her holiday. She arrives at the airport two hours early. First, she goes to the check-in counter and shows her passport. She checks in one suitcase and keeps a small backpack. Then she goes through security. Her flight is delayed for thirty minutes, so she buys a coffee and reads a book near gate five. At last, the flight is ready and she gets on the plane. She is very excited!',
       vi: 'Hoa đi Singapore nghỉ lễ. Cô đến sân bay sớm hai tiếng. Đầu tiên, cô đến quầy làm thủ tục và đưa hộ chiếu. Cô ký gửi một vali và giữ lại một ba lô nhỏ. Sau đó cô qua cửa an ninh. Chuyến bay bị hoãn ba mươi phút, nên cô mua cà phê và đọc sách gần cổng số năm. Cuối cùng, chuyến bay sẵn sàng và cô lên máy bay. Cô rất háo hức!',
       questions: [
-        { q: 'When does Hoa arrive at the airport?', options: ['Just on time', 'Two hours early', 'Thirty minutes late'], a: 1 },
-        { q: 'How many suitcases does she check in?', options: ['None', 'One', 'Two'], a: 1 },
-        { q: 'What does she do while she is waiting?', options: ['She sleeps', 'She buys coffee and reads', 'She goes shopping'], a: 1 }
+        { q: 'When does Hoa arrive at the airport?', options: ['Just on time', 'Two hours early', 'Thirty minutes late'], a: 1, qv: 'Hoa đến sân bay lúc nào?', ov: ['Vừa đúng giờ', 'Sớm hai tiếng', 'Trễ ba mươi phút'], h: [1] },
+        { q: 'How many suitcases does she check in?', options: ['None', 'One', 'Two'], a: 1, qv: 'Cô ấy ký gửi mấy chiếc vali?', ov: ['Không chiếc nào', 'Một chiếc', 'Hai chiếc'], h: [3] },
+        { q: 'What does she do while she is waiting?', options: ['She sleeps', 'She buys coffee and reads', 'She goes shopping'], a: 1, qv: 'Trong lúc chờ, cô ấy làm gì?', ov: ['Cô ấy ngủ', 'Cô ấy mua cà phê và đọc sách', 'Cô ấy đi mua sắm'], h: [5] }
       ]
     },
     writing: [
@@ -375,9 +375,9 @@ window.TOPICS = [
       text: "Nam and his wife stay at a small hotel near the beach. Their room is on the fourth floor and it has a beautiful sea view. Breakfast is free, and they love the fresh fruit. On the second night, the air conditioner stops working. Nam calls reception, and a man comes to fix it in ten minutes. On the last day, they check out at eleven o'clock and leave their luggage at the hotel until the evening.",
       vi: 'Nam và vợ ở một khách sạn nhỏ gần biển. Phòng của họ ở tầng bốn và có view biển rất đẹp. Bữa sáng miễn phí, và họ rất thích trái cây tươi. Đêm thứ hai, máy lạnh ngừng chạy. Nam gọi lễ tân, và một người đàn ông đến sửa trong mười phút. Ngày cuối, họ trả phòng lúc mười một giờ và gửi hành lý ở khách sạn đến tối.',
       questions: [
-        { q: 'What is special about their room?', options: ['It is very big', 'It has a sea view', 'It is very cheap'], a: 1 },
-        { q: 'What problem do they have?', options: ['There is no hot water', 'The air conditioner stops working', 'The Wi-Fi is slow'], a: 1 },
-        { q: 'What do they do on the last day?', options: ['Leave their luggage at the hotel', 'Stay one more night', 'Change their room'], a: 0 }
+        { q: 'What is special about their room?', options: ['It is very big', 'It has a sea view', 'It is very cheap'], a: 1, qv: 'Phòng của họ có gì đặc biệt?', ov: ['Phòng rất rộng', 'Phòng nhìn ra biển', 'Phòng rất rẻ'], h: [1] },
+        { q: 'What problem do they have?', options: ['There is no hot water', 'The air conditioner stops working', 'The Wi-Fi is slow'], a: 1, qv: 'Họ gặp vấn đề gì?', ov: ['Không có nước nóng', 'Máy lạnh bị hỏng', 'Wi-Fi chậm'], h: [3] },
+        { q: 'What do they do on the last day?', options: ['Leave their luggage at the hotel', 'Stay one more night', 'Change their room'], a: 0, qv: 'Ngày cuối họ làm gì?', ov: ['Gửi hành lý lại khách sạn', 'Ở thêm một đêm', 'Đổi phòng'], h: [5] }
       ]
     },
     writing: [
@@ -451,9 +451,9 @@ window.TOPICS = [
       text: 'Linh is in London for the first time. She wants to visit the British Museum, but she has no internet on her phone. She asks a woman at the bus stop for help. The woman says, "Go straight for two blocks, then turn left. The museum is next to a big bookshop." Linh follows the directions and finds the museum in fifteen minutes. She thinks people in London are very helpful.',
       vi: 'Linh đến London lần đầu. Cô muốn tham quan Bảo tàng Anh, nhưng điện thoại không có mạng. Cô nhờ một người phụ nữ ở trạm xe buýt giúp. Người phụ nữ nói: "Đi thẳng hai dãy nhà, rồi rẽ trái. Bảo tàng ở cạnh một hiệu sách lớn." Linh đi theo chỉ dẫn và tìm thấy bảo tàng sau mười lăm phút. Cô thấy người London rất nhiệt tình.',
       questions: [
-        { q: 'Why does Linh ask for help?', options: ['Her phone is broken', 'She has no internet', 'She lost her map'], a: 1 },
-        { q: 'What is next to the museum?', options: ['A bus stop', 'A bookshop', 'A park'], a: 1 },
-        { q: 'How long does it take her to find the museum?', options: ['Five minutes', 'Fifteen minutes', 'One hour'], a: 1 }
+        { q: 'Why does Linh ask for help?', options: ['Her phone is broken', 'She has no internet', 'She lost her map'], a: 1, qv: 'Vì sao Linh phải nhờ người giúp?', ov: ['Điện thoại cô ấy bị hỏng', 'Cô ấy không có Internet', 'Cô ấy làm mất bản đồ'], h: [1] },
+        { q: 'What is next to the museum?', options: ['A bus stop', 'A bookshop', 'A park'], a: 1, qv: 'Bên cạnh bảo tàng có gì?', ov: ['Một trạm xe buýt', 'Một hiệu sách', 'Một công viên'], h: [4] },
+        { q: 'How long does it take her to find the museum?', options: ['Five minutes', 'Fifteen minutes', 'One hour'], a: 1, qv: 'Cô ấy mất bao lâu để tìm thấy bảo tàng?', ov: ['Năm phút', 'Mười lăm phút', 'Một tiếng'], h: [5] }
       ]
     },
     writing: [
@@ -528,9 +528,9 @@ window.TOPICS = [
       text: 'In Japan, trains are fast and almost always on time. Last spring, Hanh traveled from Tokyo to Kyoto by Shinkansen, the bullet train. The trip took only about two hours and fifteen minutes. She bought a one-way ticket at a ticket machine and waited on the platform. In Kyoto, she used buses to visit old temples. A one-day bus pass was cheap and very useful.',
       vi: 'Ở Nhật, tàu rất nhanh và hầu như luôn đúng giờ. Mùa xuân năm ngoái, Hạnh đi từ Tokyo đến Kyoto bằng Shinkansen, tàu cao tốc. Chuyến đi chỉ mất khoảng hai tiếng mười lăm phút. Cô mua vé một chiều ở máy bán vé và chờ ở sân ga. Ở Kyoto, cô đi xe buýt để thăm các ngôi chùa cổ. Vé xe buýt một ngày rẻ và rất tiện.',
       questions: [
-        { q: 'How did Hanh travel to Kyoto?', options: ['By plane', 'By bullet train', 'By bus'], a: 1 },
-        { q: 'What kind of ticket did she buy?', options: ['A one-way ticket', 'A return ticket', 'A monthly ticket'], a: 0 },
-        { q: 'How did she get around Kyoto?', options: ['By taxi', 'By bus', 'On foot'], a: 1 }
+        { q: 'How did Hanh travel to Kyoto?', options: ['By plane', 'By bullet train', 'By bus'], a: 1, qv: 'Hạnh đi đến Kyoto bằng gì?', ov: ['Bằng máy bay', 'Bằng tàu cao tốc', 'Bằng xe buýt'], h: [1] },
+        { q: 'What kind of ticket did she buy?', options: ['A one-way ticket', 'A return ticket', 'A monthly ticket'], a: 0, qv: 'Cô ấy đã mua loại vé nào?', ov: ['Vé một chiều', 'Vé khứ hồi', 'Vé tháng'], h: [3] },
+        { q: 'How did she get around Kyoto?', options: ['By taxi', 'By bus', 'On foot'], a: 1, qv: 'Cô ấy đi lại ở Kyoto bằng gì?', ov: ['Bằng taxi', 'Bằng xe buýt', 'Đi bộ'], h: [4, 5] }
       ]
     },
     writing: [
@@ -604,9 +604,9 @@ window.TOPICS = [
       text: "On Saturday evening, Mai and her friend go to an Italian restaurant. The waiter gives them the menu and some water. Mai orders a mushroom pizza because she is vegetarian. Her friend orders spaghetti with chicken. The food is delicious, but the pizza is very big, so Mai can't finish it. For dessert, they share a chocolate cake. Finally, they ask for the bill and pay by card.",
       vi: 'Tối thứ Bảy, Mai và bạn đi ăn ở một nhà hàng Ý. Người phục vụ đưa thực đơn và nước. Mai gọi pizza nấm vì cô ăn chay. Bạn cô gọi mì spaghetti gà. Đồ ăn rất ngon, nhưng pizza quá to nên Mai ăn không hết. Tráng miệng, họ ăn chung một bánh sô-cô-la. Cuối cùng, họ gọi tính tiền và trả bằng thẻ.',
       questions: [
-        { q: 'Why does Mai order a mushroom pizza?', options: ['She is vegetarian', 'It is cheap', 'The waiter recommends it'], a: 0 },
-        { q: 'What is the problem with the pizza?', options: ['It is cold', 'It is too big', 'It is too spicy'], a: 1 },
-        { q: 'How do they pay?', options: ['In cash', 'By card', 'By phone'], a: 1 }
+        { q: 'Why does Mai order a mushroom pizza?', options: ['She is vegetarian', 'It is cheap', 'The waiter recommends it'], a: 0, qv: 'Vì sao Mai gọi pizza nấm?', ov: ['Cô ấy ăn chay', 'Vì nó rẻ', 'Vì người phục vụ gợi ý'], h: [2] },
+        { q: 'What is the problem with the pizza?', options: ['It is cold', 'It is too big', 'It is too spicy'], a: 1, qv: 'Chiếc pizza có vấn đề gì?', ov: ['Nó bị nguội', 'Nó quá to', 'Nó quá cay'], h: [4] },
+        { q: 'How do they pay?', options: ['In cash', 'By card', 'By phone'], a: 1, qv: 'Họ trả tiền bằng cách nào?', ov: ['Bằng tiền mặt', 'Bằng thẻ', 'Bằng điện thoại'], h: [6] }
       ]
     },
     writing: [
@@ -681,9 +681,9 @@ window.TOPICS = [
       text: 'Tuan visits a night market in Bangkok. There are many stalls selling clothes, food and souvenirs. He wants to buy gifts for his family. He finds a nice bag for his mother. The price is five hundred baht, but Tuan thinks it is too expensive. He asks for a discount, and the seller agrees to four hundred baht. He also buys three small elephant keychains for his friends. He pays in cash and keeps the receipt.',
       vi: 'Tuấn đi chợ đêm ở Bangkok. Có rất nhiều sạp bán quần áo, đồ ăn và quà lưu niệm. Anh muốn mua quà cho gia đình. Anh tìm được một chiếc túi đẹp cho mẹ. Giá là năm trăm baht, nhưng Tuấn thấy đắt quá. Anh xin bớt giá, và người bán đồng ý bán bốn trăm baht. Anh cũng mua ba móc khóa hình con voi nhỏ cho bạn bè. Anh trả tiền mặt và giữ lại biên lai.',
       questions: [
-        { q: 'Who is the bag for?', options: ['His friend', 'His mother', 'Himself'], a: 1 },
-        { q: 'How much does he finally pay for the bag?', options: ['500 baht', '400 baht', '300 baht'], a: 1 },
-        { q: 'What does he buy for his friends?', options: ['T-shirts', 'Keychains', 'Food'], a: 1 }
+        { q: 'Who is the bag for?', options: ['His friend', 'His mother', 'Himself'], a: 1, qv: 'Cái túi là để tặng ai?', ov: ['Bạn của anh ấy', 'Mẹ của anh ấy', 'Cho chính anh ấy'], h: [3] },
+        { q: 'How much does he finally pay for the bag?', options: ['500 baht', '400 baht', '300 baht'], a: 1, qv: 'Cuối cùng anh ấy trả bao nhiêu cho cái túi?', ov: ['500 baht', '400 baht', '300 baht'], h: [4, 5] },
+        { q: 'What does he buy for his friends?', options: ['T-shirts', 'Keychains', 'Food'], a: 1, qv: 'Anh ấy mua gì cho bạn bè?', ov: ['Áo thun', 'Móc khóa', 'Đồ ăn'], h: [6] }
       ]
     },
     writing: [
@@ -757,9 +757,9 @@ window.TOPICS = [
       text: "Ha Long Bay is one of the most famous places in Vietnam. Every year, millions of tourists come to see its beautiful limestone islands. Most visitors take a boat tour. On the tour, you can swim, go kayaking and visit caves. The best time to visit is from March to May or from September to November, when the weather is nice. Don't forget your camera, because the view is amazing!",
       vi: 'Vịnh Hạ Long là một trong những nơi nổi tiếng nhất Việt Nam. Mỗi năm, hàng triệu du khách đến ngắm những hòn đảo đá vôi tuyệt đẹp. Hầu hết du khách đi tour bằng thuyền. Trong tour, bạn có thể bơi, chèo thuyền kayak và thăm hang động. Thời điểm đẹp nhất để đến là từ tháng Ba đến tháng Năm hoặc từ tháng Chín đến tháng Mười Một, khi thời tiết dễ chịu. Đừng quên máy ảnh, vì cảnh ở đây tuyệt đẹp!',
       questions: [
-        { q: 'What do most visitors do?', options: ['Take a boat tour', 'Climb mountains', 'Go shopping'], a: 0 },
-        { q: 'Which activity is NOT mentioned?', options: ['Kayaking', 'Swimming', 'Fishing'], a: 2 },
-        { q: 'Which month is a good time to visit?', options: ['January', 'April', 'July'], a: 1 }
+        { q: 'What do most visitors do?', options: ['Take a boat tour', 'Climb mountains', 'Go shopping'], a: 0, qv: 'Phần lớn du khách làm gì?', ov: ['Đi tour bằng thuyền', 'Leo núi', 'Đi mua sắm'], h: [2] },
+        { q: 'Which activity is NOT mentioned?', options: ['Kayaking', 'Swimming', 'Fishing'], a: 2, qv: 'Hoạt động nào KHÔNG được nhắc đến trong bài?', ov: ['Chèo thuyền kayak', 'Bơi', 'Câu cá'], h: [3] },
+        { q: 'Which month is a good time to visit?', options: ['January', 'April', 'July'], a: 1, qv: 'Tháng nào là thời điểm đẹp để đến chơi?', ov: ['Tháng Một', 'Tháng Tư', 'Tháng Bảy'], h: [4] }
       ]
     },
     writing: [
@@ -832,9 +832,9 @@ window.TOPICS = [
       text: 'During his trip to Paris, Khoa felt sick. He had a headache and a fever. He went to a pharmacy near his hotel. The pharmacist spoke English and was very kind. She gave him some medicine and told him to drink lots of water and rest. After two days, Khoa felt much better and continued his trip. Now he always carries travel insurance and the phone number of the Vietnamese Embassy.',
       vi: 'Trong chuyến đi Paris, Khoa bị ốm. Anh bị đau đầu và sốt. Anh đến một hiệu thuốc gần khách sạn. Dược sĩ nói được tiếng Anh và rất tử tế. Cô đưa anh thuốc và dặn uống nhiều nước, nghỉ ngơi. Sau hai ngày, Khoa thấy khỏe hơn nhiều và tiếp tục chuyến đi. Giờ anh luôn mua bảo hiểm du lịch và mang theo số điện thoại của Đại sứ quán Việt Nam.',
       questions: [
-        { q: 'What was wrong with Khoa?', options: ['He lost his passport', 'He felt sick', 'He missed his flight'], a: 1 },
-        { q: 'Where did he go for help?', options: ['To a hospital', 'To a pharmacy', 'To the police'], a: 1 },
-        { q: 'What does he always carry now?', options: ['Extra money', 'Travel insurance', 'A big map'], a: 1 }
+        { q: 'What was wrong with Khoa?', options: ['He lost his passport', 'He felt sick', 'He missed his flight'], a: 1, qv: 'Khoa bị làm sao?', ov: ['Anh ấy mất hộ chiếu', 'Anh ấy bị ốm', 'Anh ấy lỡ chuyến bay'], h: [0] },
+        { q: 'Where did he go for help?', options: ['To a hospital', 'To a pharmacy', 'To the police'], a: 1, qv: 'Anh ấy đã đến đâu để được giúp?', ov: ['Đến bệnh viện', 'Đến hiệu thuốc', 'Đến đồn cảnh sát'], h: [2] },
+        { q: 'What does he always carry now?', options: ['Extra money', 'Travel insurance', 'A big map'], a: 1, qv: 'Bây giờ anh ấy luôn mang theo gì?', ov: ['Thêm tiền', 'Bảo hiểm du lịch', 'Một tấm bản đồ lớn'], h: [6] }
       ]
     },
     writing: [
@@ -911,9 +911,9 @@ window.TOPICS = [
       text: 'Last weekend, I met a tourist at a coffee shop in Hanoi. Her name was Emma, and she was from Canada. It was her first time in Vietnam. She had been here for a week, and she was traveling alone. She told me she loved the street food, especially pho and banh mi. We talked for an hour about culture, food and travel. Before she left, we took a photo together and promised to keep in touch.',
       vi: 'Cuối tuần trước, tôi gặp một du khách ở một quán cà phê tại Hà Nội. Cô ấy tên là Emma, đến từ Canada. Đó là lần đầu cô ấy đến Việt Nam. Cô ấy đã ở đây được một tuần và đi du lịch một mình. Cô ấy kể rằng mình rất thích đồ ăn đường phố, nhất là phở và bánh mì. Chúng tôi nói chuyện cả tiếng đồng hồ về văn hóa, ẩm thực và du lịch. Trước khi đi, chúng tôi chụp ảnh chung và hứa sẽ giữ liên lạc.',
       questions: [
-        { q: 'Where did the writer meet Emma?', options: ['At a hotel', 'At a coffee shop', 'At the airport'], a: 1 },
-        { q: 'How long had Emma been in Vietnam?', options: ['A day', 'A week', 'A month'], a: 1 },
-        { q: 'What did they promise?', options: ['To keep in touch', 'To travel together', 'To cook pho'], a: 0 }
+        { q: 'Where did the writer meet Emma?', options: ['At a hotel', 'At a coffee shop', 'At the airport'], a: 1, qv: 'Tác giả gặp Emma ở đâu?', ov: ['Ở khách sạn', 'Ở quán cà phê', 'Ở sân bay'], h: [0] },
+        { q: 'How long had Emma been in Vietnam?', options: ['A day', 'A week', 'A month'], a: 1, qv: 'Emma đã ở Việt Nam được bao lâu?', ov: ['Một ngày', 'Một tuần', 'Một tháng'], h: [3] },
+        { q: 'What did they promise?', options: ['To keep in touch', 'To travel together', 'To cook pho'], a: 0, qv: 'Họ đã hứa với nhau điều gì?', ov: ['Giữ liên lạc', 'Đi du lịch cùng nhau', 'Nấu phở'], h: [6] }
       ]
     },
     writing: [
@@ -987,9 +987,9 @@ window.TOPICS = [
       text: "When you travel abroad, you will not understand everything. That is normal. Native speakers often talk fast, so don't be shy. Just say: \"Sorry, could you speak more slowly?\" or \"Could you say that again?\" Most people are happy to help. If you still don't understand, ask them to write it down, or use a translation app on your phone. Smiling and body language also help a lot. Remember, every conversation makes your English better.",
       vi: 'Khi đi du lịch nước ngoài, bạn sẽ không hiểu hết mọi thứ. Điều đó là bình thường. Người bản xứ thường nói nhanh, nên đừng ngại. Cứ nói: “Xin lỗi, bạn nói chậm hơn được không?” hoặc “Bạn nói lại được không?” Hầu hết mọi người đều sẵn lòng giúp. Nếu vẫn chưa hiểu, hãy nhờ họ viết ra, hoặc dùng ứng dụng dịch trên điện thoại. Mỉm cười và ngôn ngữ cơ thể cũng giúp ích rất nhiều. Hãy nhớ, mỗi cuộc trò chuyện đều giúp tiếng Anh của bạn tốt hơn.',
       questions: [
-        { q: 'What should you do when people talk fast?', options: ['Walk away', 'Ask them to speak more slowly', 'Stop talking'], a: 1 },
-        { q: "What can help if you still don't understand?", options: ['A translation app', 'A map', 'A taxi'], a: 0 },
-        { q: 'What makes your English better?', options: ['Watching TV', 'Every conversation', 'Sleeping more'], a: 1 }
+        { q: 'What should you do when people talk fast?', options: ['Walk away', 'Ask them to speak more slowly', 'Stop talking'], a: 1, qv: 'Khi người ta nói nhanh, bạn nên làm gì?', ov: ['Bỏ đi', 'Nhờ họ nói chậm hơn', 'Thôi không nói nữa'], h: [2, 3] },
+        { q: "What can help if you still don't understand?", options: ['A translation app', 'A map', 'A taxi'], a: 0, qv: 'Nếu vẫn không hiểu thì cái gì có thể giúp bạn?', ov: ['Ứng dụng dịch', 'Bản đồ', 'Taxi'], h: [6] },
+        { q: 'What makes your English better?', options: ['Watching TV', 'Every conversation', 'Sleeping more'], a: 1, qv: 'Điều gì giúp tiếng Anh của bạn tốt hơn?', ov: ['Xem TV', 'Mỗi cuộc trò chuyện', 'Ngủ nhiều hơn'], h: [8] }
       ]
     },
     writing: [
@@ -1063,9 +1063,9 @@ window.TOPICS = [
       text: 'In Vietnam, the currency is the dong. Many visitors are surprised by the big numbers on the banknotes. A bowl of pho costs about fifty thousand dong. Cash is still very common, especially at markets and street food stalls. However, many shops and cafes now accept cards and QR codes. You can find ATMs in every city, but some charge a fee. It is a good idea to carry small change for taxis and tips.',
       vi: 'Ở Việt Nam, đơn vị tiền tệ là đồng. Nhiều du khách ngạc nhiên vì những con số lớn trên tờ tiền. Một tô phở giá khoảng năm mươi nghìn đồng. Tiền mặt vẫn rất phổ biến, nhất là ở chợ và quán ăn đường phố. Tuy nhiên, giờ nhiều cửa hàng và quán cà phê đã nhận thẻ và mã QR. Ở thành phố nào cũng có cây ATM, nhưng một số cây có thu phí. Nên mang theo tiền lẻ để trả taxi và tiền boa.',
       questions: [
-        { q: 'What is the currency of Vietnam?', options: ['The dollar', 'The dong', 'The baht'], a: 1 },
-        { q: 'Where is cash very common?', options: ['At markets and street food stalls', 'At banks', 'At hotels'], a: 0 },
-        { q: 'Why should you carry small change?', options: ['For taxis and tips', 'For the ATM', 'For the passport'], a: 0 }
+        { q: 'What is the currency of Vietnam?', options: ['The dollar', 'The dong', 'The baht'], a: 1, qv: 'Tiền của Việt Nam là gì?', ov: ['Đô la', 'Đồng', 'Baht (tiền Thái)'], h: [0] },
+        { q: 'Where is cash very common?', options: ['At markets and street food stalls', 'At banks', 'At hotels'], a: 0, qv: 'Tiền mặt được dùng nhiều ở đâu?', ov: ['Ở chợ và quán ăn đường phố', 'Ở ngân hàng', 'Ở khách sạn'], h: [3] },
+        { q: 'Why should you carry small change?', options: ['For taxis and tips', 'For the ATM', 'For the passport'], a: 0, qv: 'Vì sao bạn nên mang theo tiền lẻ?', ov: ['Để đi taxi và tiền tip', 'Để dùng ở cây ATM', 'Để làm hộ chiếu'], h: [6] }
       ]
     },
     writing: [
@@ -1139,9 +1139,9 @@ window.TOPICS = [
       text: 'When I travel, the first thing I do is buy a local SIM card. It is cheap and easy. At the airport, there are many small shops that sell tourist SIM cards. You just need your passport. With mobile data, I can use maps, book taxis and translate signs. Most hotels and cafes also have free Wi-Fi, so I just ask for the password. I always carry a power bank, because my phone battery dies quickly when I use maps all day.',
       vi: 'Khi đi du lịch, việc đầu tiên tôi làm là mua một thẻ SIM địa phương. Vừa rẻ vừa dễ. Ở sân bay có nhiều quầy nhỏ bán SIM du lịch. Bạn chỉ cần hộ chiếu. Có data di động, tôi có thể dùng bản đồ, đặt taxi và dịch biển hiệu. Hầu hết khách sạn và quán cà phê cũng có Wi-Fi miễn phí, nên tôi chỉ cần hỏi mật khẩu. Tôi luôn mang theo sạc dự phòng, vì điện thoại hết pin rất nhanh khi tôi dùng bản đồ cả ngày.',
       questions: [
-        { q: 'What do you need to buy a SIM card?', options: ['Your passport', 'A credit card', 'A photo'], a: 0 },
-        { q: 'What does the writer use mobile data for?', options: ['Watching movies', 'Maps, taxis and translation', 'Playing games'], a: 1 },
-        { q: 'Why does the writer carry a power bank?', options: ['The battery dies quickly', 'Hotels have no Wi-Fi', 'It is cheap'], a: 0 }
+        { q: 'What do you need to buy a SIM card?', options: ['Your passport', 'A credit card', 'A photo'], a: 0, qv: 'Bạn cần gì để mua SIM điện thoại?', ov: ['Hộ chiếu của bạn', 'Thẻ tín dụng', 'Một tấm ảnh'], h: [2, 3] },
+        { q: 'What does the writer use mobile data for?', options: ['Watching movies', 'Maps, taxis and translation', 'Playing games'], a: 1, qv: 'Tác giả dùng dữ liệu di động (4G) để làm gì?', ov: ['Xem phim', 'Xem bản đồ, gọi taxi và dịch', 'Chơi game'], h: [4] },
+        { q: 'Why does the writer carry a power bank?', options: ['The battery dies quickly', 'Hotels have no Wi-Fi', 'It is cheap'], a: 0, qv: 'Vì sao tác giả mang theo sạc dự phòng?', ov: ['Pin điện thoại nhanh hết', 'Khách sạn không có Wi-Fi', 'Vì nó rẻ'], h: [6] }
       ]
     },
     writing: [
@@ -1214,9 +1214,9 @@ window.TOPICS = [
       text: 'Vietnam is a long country, so the weather is different in each region. In the north, winter is cool and sometimes cold, while summer is hot and humid. The center has a rainy season from September to December, and there can be typhoons. In the south, it is warm all year, with a dry season from December to April. So, before you pack, always check the forecast for the place you are visiting.',
       vi: 'Việt Nam là một đất nước trải dài, nên mỗi miền có thời tiết khác nhau. Ở miền Bắc, mùa đông mát và đôi khi lạnh, còn mùa hè thì nóng và oi. Miền Trung có mùa mưa từ tháng Chín đến tháng Mười Hai, và có thể có bão. Ở miền Nam, trời ấm quanh năm, mùa khô từ tháng Mười Hai đến tháng Tư. Vì vậy, trước khi xếp hành lý, hãy luôn xem dự báo thời tiết của nơi bạn sắp đến.',
       questions: [
-        { q: 'What is summer like in the north?', options: ['Cool and dry', 'Hot and humid', 'Cold and windy'], a: 1 },
-        { q: 'When is the rainy season in the center?', options: ['September to December', 'December to April', 'June to August'], a: 0 },
-        { q: 'What should you do before you pack?', options: ['Buy an umbrella', 'Check the forecast', 'Book a tour'], a: 1 }
+        { q: 'What is summer like in the north?', options: ['Cool and dry', 'Hot and humid', 'Cold and windy'], a: 1, qv: 'Mùa hè ở miền Bắc thế nào?', ov: ['Mát và khô', 'Nóng và ẩm', 'Lạnh và nhiều gió'], h: [1] },
+        { q: 'When is the rainy season in the center?', options: ['September to December', 'December to April', 'June to August'], a: 0, qv: 'Mùa mưa ở miền Trung vào lúc nào?', ov: ['Từ tháng Chín đến tháng Mười Hai', 'Từ tháng Mười Hai đến tháng Tư', 'Từ tháng Sáu đến tháng Tám'], h: [2] },
+        { q: 'What should you do before you pack?', options: ['Buy an umbrella', 'Check the forecast', 'Book a tour'], a: 1, qv: 'Trước khi soạn hành lý, bạn nên làm gì?', ov: ['Mua ô (dù)', 'Xem dự báo thời tiết', 'Đặt tour'], h: [4] }
       ]
     },
     writing: [
@@ -1292,9 +1292,9 @@ window.TOPICS = [
       text: "There are five people in my family: my husband, our two children, my mother and me. We live in a small house in Hue. My husband is a teacher, and I work in a bank. Our son, Minh, is ten years old. He loves football. Our daughter, Mai, is six, and she likes drawing. My mother looks after the kids when we are at work. Every Sunday, we have lunch with my brother's family. I love my big, noisy family!",
       vi: 'Gia đình tôi có năm người: chồng tôi, hai con, mẹ tôi và tôi. Chúng tôi sống trong một ngôi nhà nhỏ ở Huế. Chồng tôi là giáo viên, còn tôi làm ở ngân hàng. Con trai chúng tôi, Minh, mười tuổi. Cháu rất mê bóng đá. Con gái chúng tôi, Mai, sáu tuổi và thích vẽ. Mẹ tôi trông các cháu khi chúng tôi đi làm. Chủ nhật nào chúng tôi cũng ăn trưa với gia đình anh trai tôi. Tôi yêu đại gia đình đông vui, ồn ào của mình!',
       questions: [
-        { q: 'How many people are there in the family?', options: ['Four', 'Five', 'Six'], a: 1 },
-        { q: 'What does the husband do?', options: ['He is a teacher', 'He works in a bank', 'He is a doctor'], a: 0 },
-        { q: 'Who looks after the kids?', options: ['Her brother', 'Her mother', 'A neighbor'], a: 1 }
+        { q: 'How many people are there in the family?', options: ['Four', 'Five', 'Six'], a: 1, qv: 'Gia đình có mấy người?', ov: ['Bốn', 'Năm', 'Sáu'], h: [0] },
+        { q: 'What does the husband do?', options: ['He is a teacher', 'He works in a bank', 'He is a doctor'], a: 0, qv: 'Người chồng làm nghề gì?', ov: ['Anh ấy là giáo viên', 'Anh ấy làm ở ngân hàng', 'Anh ấy là bác sĩ'], h: [2] },
+        { q: 'Who looks after the kids?', options: ['Her brother', 'Her mother', 'A neighbor'], a: 1, qv: 'Ai trông bọn trẻ?', ov: ['Anh trai cô ấy', 'Mẹ cô ấy', 'Một người hàng xóm'], h: [6] }
       ]
     },
     writing: [
@@ -1368,9 +1368,9 @@ window.TOPICS = [
       text: 'I usually have breakfast at seven. I like bread with eggs and a cup of coffee with milk. For lunch, I eat rice with fish or chicken and some vegetables. In the afternoon, I sometimes have fruit or a glass of juice. Dinner is my favorite meal, because I eat with my family. My mother often cooks soup and grilled pork. I try to drink a lot of water and eat less sugar.',
       vi: 'Tôi thường ăn sáng lúc bảy giờ. Tôi thích bánh mì với trứng và một ly cà phê sữa. Bữa trưa, tôi ăn cơm với cá hoặc gà và ít rau. Buổi chiều, thỉnh thoảng tôi ăn trái cây hoặc uống một ly nước ép. Bữa tối là bữa tôi thích nhất, vì tôi được ăn cùng gia đình. Mẹ tôi hay nấu canh và thịt lợn nướng. Tôi cố gắng uống nhiều nước và ăn ít đường.',
       questions: [
-        { q: 'What does the writer drink for breakfast?', options: ['Tea', 'Coffee with milk', 'Orange juice'], a: 1 },
-        { q: 'Why is dinner the favorite meal?', options: ['It is cheap', 'The writer eats with family', 'There is dessert'], a: 1 },
-        { q: 'What does the writer try to do?', options: ['Eat more meat', 'Drink a lot of water', 'Skip breakfast'], a: 1 }
+        { q: 'What does the writer drink for breakfast?', options: ['Tea', 'Coffee with milk', 'Orange juice'], a: 1, qv: 'Bữa sáng tác giả uống gì?', ov: ['Trà', 'Cà phê sữa', 'Nước cam'], h: [1] },
+        { q: 'Why is dinner the favorite meal?', options: ['It is cheap', 'The writer eats with family', 'There is dessert'], a: 1, qv: 'Vì sao bữa tối là bữa tác giả thích nhất?', ov: ['Vì nó rẻ', 'Vì tác giả được ăn cùng gia đình', 'Vì có món tráng miệng'], h: [4] },
+        { q: 'What does the writer try to do?', options: ['Eat more meat', 'Drink a lot of water', 'Skip breakfast'], a: 1, qv: 'Tác giả cố gắng làm gì?', ov: ['Ăn nhiều thịt hơn', 'Uống nhiều nước', 'Bỏ bữa sáng'], h: [6] }
       ]
     },
     writing: [
@@ -1442,9 +1442,9 @@ window.TOPICS = [
       text: "Next week, I am going to Da Lat. It is cool there, so I need to pack some warm clothes. I will take two pairs of pants, three T-shirts and a light jacket. My favorite is a dark green jacket that my sister gave me. I will also bring comfortable shoes, because I want to walk around the lake. For the evening, I will pack one nice dress in case we go to a restaurant. I don't need shorts or sandals this time.",
       vi: 'Tuần sau tôi đi Đà Lạt. Ở đó trời mát, nên tôi cần mang ít quần áo ấm. Tôi sẽ mang hai chiếc quần dài, ba áo phông và một áo khoác mỏng. Tôi thích nhất chiếc áo khoác xanh lá đậm mà chị gái tặng. Tôi cũng sẽ mang giày thoải mái, vì tôi muốn đi bộ quanh hồ. Cho buổi tối, tôi sẽ mang một chiếc váy đẹp phòng khi đi nhà hàng. Lần này tôi không cần quần soóc hay dép xăng-đan.',
       questions: [
-        { q: 'Why does the writer need warm clothes?', options: ['Da Lat is cool', 'It is raining', 'She is going to a party'], a: 0 },
-        { q: 'Who gave the writer the green jacket?', options: ['Her mother', 'Her sister', 'Her friend'], a: 1 },
-        { q: 'What will the writer NOT bring?', options: ['A dress', 'Comfortable shoes', 'Shorts'], a: 2 }
+        { q: 'Why does the writer need warm clothes?', options: ['Da Lat is cool', 'It is raining', 'She is going to a party'], a: 0, qv: 'Vì sao tác giả cần quần áo ấm?', ov: ['Vì Đà Lạt trời mát', 'Vì trời đang mưa', 'Vì cô ấy sắp đi dự tiệc'], h: [0, 1] },
+        { q: 'Who gave the writer the green jacket?', options: ['Her mother', 'Her sister', 'Her friend'], a: 1, qv: 'Ai đã tặng tác giả chiếc áo khoác xanh lá?', ov: ['Mẹ cô ấy', 'Chị (em) gái cô ấy', 'Bạn cô ấy'], h: [3] },
+        { q: 'What will the writer NOT bring?', options: ['A dress', 'Comfortable shoes', 'Shorts'], a: 2, qv: 'Tác giả sẽ KHÔNG mang theo gì?', ov: ['Một chiếc váy', 'Giày đi thoải mái', 'Quần short'], h: [6] }
       ]
     },
     writing: [
@@ -1517,9 +1517,9 @@ window.TOPICS = [
       text: 'I live in an apartment on the fifth floor of a building in Da Nang. It is not very big, but it is cozy. There is a living room, a kitchen, one bedroom and a bathroom. My favorite place is the balcony, because I can see the river from there. In the morning, I drink coffee on the balcony. I tidy up the apartment every Saturday. Next year, I want to rent a bigger apartment with a garden.',
       vi: 'Tôi sống trong một căn hộ ở tầng năm của một tòa nhà ở Đà Nẵng. Căn hộ không lớn lắm nhưng ấm cúng. Có một phòng khách, một nhà bếp, một phòng ngủ và một phòng tắm. Chỗ tôi thích nhất là ban công, vì từ đó tôi nhìn thấy dòng sông. Buổi sáng, tôi uống cà phê ngoài ban công. Thứ Bảy nào tôi cũng dọn dẹp căn hộ. Năm sau, tôi muốn thuê một căn hộ rộng hơn có vườn.',
       questions: [
-        { q: 'Which floor is the apartment on?', options: ['The second floor', 'The fifth floor', 'The tenth floor'], a: 1 },
-        { q: 'What can the writer see from the balcony?', options: ['The sea', 'The river', 'A park'], a: 1 },
-        { q: 'What does the writer want next year?', options: ['A bigger apartment', 'A new car', 'A dog'], a: 0 }
+        { q: 'Which floor is the apartment on?', options: ['The second floor', 'The fifth floor', 'The tenth floor'], a: 1, qv: 'Căn hộ ở tầng mấy?', ov: ['Tầng hai', 'Tầng năm', 'Tầng mười'], h: [0] },
+        { q: 'What can the writer see from the balcony?', options: ['The sea', 'The river', 'A park'], a: 1, qv: 'Từ ban công, tác giả nhìn thấy gì?', ov: ['Biển', 'Dòng sông', 'Một công viên'], h: [3] },
+        { q: 'What does the writer want next year?', options: ['A bigger apartment', 'A new car', 'A dog'], a: 0, qv: 'Năm sau tác giả muốn có gì?', ov: ['Một căn hộ rộng hơn', 'Một chiếc ô tô mới', 'Một con chó'], h: [6] }
       ]
     },
     writing: [
@@ -1593,9 +1593,9 @@ window.TOPICS = [
       text: 'My name is Hoa. I am a nurse at a hospital in Can Tho. I work full-time, from seven in the morning to four in the afternoon. My job is hard, but I love helping people. On weekends, I have a part-time job: I teach English to children. My husband is a chef. He works in a hotel restaurant and often comes home late. We are both busy, but we always have dinner together on our day off.',
       vi: 'Tôi tên là Hoa. Tôi là y tá ở một bệnh viện tại Cần Thơ. Tôi làm toàn thời gian, từ bảy giờ sáng đến bốn giờ chiều. Công việc vất vả nhưng tôi thích được giúp đỡ mọi người. Cuối tuần, tôi làm thêm bán thời gian: dạy tiếng Anh cho trẻ em. Chồng tôi là đầu bếp. Anh ấy làm ở nhà hàng của một khách sạn và hay về nhà muộn. Cả hai chúng tôi đều bận, nhưng vào ngày nghỉ chúng tôi luôn ăn tối cùng nhau.',
       questions: [
-        { q: 'Where does Hoa work?', options: ['At a school', 'At a hospital', 'At a hotel'], a: 1 },
-        { q: 'What does Hoa do on weekends?', options: ['She teaches English', 'She cooks in a restaurant', 'She sleeps all day'], a: 0 },
-        { q: "What is her husband's job?", options: ['A nurse', 'A teacher', 'A chef'], a: 2 }
+        { q: 'Where does Hoa work?', options: ['At a school', 'At a hospital', 'At a hotel'], a: 1, qv: 'Hoa làm việc ở đâu?', ov: ['Ở trường học', 'Ở bệnh viện', 'Ở khách sạn'], h: [1] },
+        { q: 'What does Hoa do on weekends?', options: ['She teaches English', 'She cooks in a restaurant', 'She sleeps all day'], a: 0, qv: 'Cuối tuần Hoa làm gì?', ov: ['Cô ấy dạy tiếng Anh', 'Cô ấy nấu ăn ở nhà hàng', 'Cô ấy ngủ cả ngày'], h: [4] },
+        { q: "What is her husband's job?", options: ['A nurse', 'A teacher', 'A chef'], a: 2, qv: 'Chồng cô ấy làm nghề gì?', ov: ['Y tá', 'Giáo viên', 'Đầu bếp'], h: [5] }
       ]
     },
     writing: [
@@ -1669,9 +1669,9 @@ window.TOPICS = [
       text: "I work from Monday to Friday, so I love my weekends. On Saturday morning, I play badminton with my colleagues. In the afternoon, I usually read a book or listen to music at home. On Saturday night, I hang out with friends. We often go to a cafe or sing karaoke. On Sunday, I go for a walk in the park and do some gardening. Last month, I took up drawing. I'm not very good at it yet, but it helps me relax.",
       vi: 'Tôi làm việc từ thứ Hai đến thứ Sáu, nên tôi rất thích cuối tuần. Sáng thứ Bảy, tôi chơi cầu lông với đồng nghiệp. Buổi chiều, tôi thường đọc sách hoặc nghe nhạc ở nhà. Tối thứ Bảy, tôi đi chơi với bạn bè. Chúng tôi hay đi cà phê hoặc hát karaoke. Chủ nhật, tôi đi dạo trong công viên và làm vườn một chút. Tháng trước, tôi bắt đầu học vẽ. Tôi vẽ chưa đẹp lắm, nhưng nó giúp tôi thư giãn.',
       questions: [
-        { q: 'Who does the writer play badminton with?', options: ['Family', 'Colleagues', 'Neighbors'], a: 1 },
-        { q: 'What does the writer do on Saturday night?', options: ['Hangs out with friends', 'Works overtime', 'Watches TV alone'], a: 0 },
-        { q: 'What new hobby did the writer take up?', options: ['Yoga', 'Drawing', 'Fishing'], a: 1 }
+        { q: 'Who does the writer play badminton with?', options: ['Family', 'Colleagues', 'Neighbors'], a: 1, qv: 'Tác giả chơi cầu lông với ai?', ov: ['Gia đình', 'Đồng nghiệp', 'Hàng xóm'], h: [1] },
+        { q: 'What does the writer do on Saturday night?', options: ['Hangs out with friends', 'Works overtime', 'Watches TV alone'], a: 0, qv: 'Tối thứ Bảy tác giả làm gì?', ov: ['Đi chơi với bạn bè', 'Làm thêm giờ', 'Xem TV một mình'], h: [3] },
+        { q: 'What new hobby did the writer take up?', options: ['Yoga', 'Drawing', 'Fishing'], a: 1, qv: 'Tác giả bắt đầu sở thích mới nào?', ov: ['Yoga', 'Vẽ', 'Câu cá'], h: [6] }
       ]
     },
     writing: [
