@@ -627,7 +627,7 @@
     const ans = String(q.answers[0]).trim(), words = ans.split(/\s+/);
     let pool = shuffle(words.map((w, k) => ({ w, k }))), picked = [], tries = 0;
     for (let n = 0; n < 10 && words.length > 1 && pool.map(o => o.w).join(' ') === ans; n++) pool = shuffle(pool);
-    setPrompt(body, '🎧 Nghe rồi <b>chạm các từ theo đúng thứ tự</b> bạn nghe được');
+    setPrompt(body, q.tapPrompt || '🎧 Nghe rồi <b>chạm các từ theo đúng thứ tự</b> bạn nghe được');
     body.innerHTML = `<div class="chips answer" id="ans"></div><div class="chips" id="pool"></div>
       <div class="row"><button class="btn primary" id="chk">Kiểm tra</button><button class="btn" id="clr">↺ Làm lại</button>
         ${q.reveal ? '<button class="btn" id="viB">🇻🇳 Xem nghĩa</button>' : ''}</div>
@@ -804,8 +804,9 @@
           </div>`).join('')}</div>
       </div>
       <div class="card" id="quizBox">
-        <h3>🎧 Bài nghe (8 câu)</h3>
-        <p class="muted">5 câu nghe từ & chọn nghĩa, 3 câu nghe rồi ${dictMode() === 'tap' ? 'chạm chọn từ để ghép lại câu' : 'gõ lại câu (chính tả)'}.</p>
+        <h3>🎧 Bài nghe về đoạn hội thoại (8 câu)</h3>
+        <p class="muted">Tất cả câu hỏi đều lấy từ đoạn hội thoại ở trên: 2 câu nghe từ, 3 câu hiểu nghĩa, 3 câu nghe rồi ${dictMode() === 'tap' ? 'chạm chọn từ để ghép lại câu' : 'gõ lại câu (chính tả)'}.</p>
+        <p class="muted small">💡 Nghe hội thoại 1–2 lần trước khi làm. Muốn luyện tai thật sự thì bật “Ẩn chữ tiếng Anh”.</p>
         <button class="btn primary" id="startQ">▶ Bắt đầu</button>
       </div>`;
     const dlg = $('#dlg');
@@ -827,19 +828,62 @@
     $('#startQ').onclick = () => {
       stopAll();
       runQuiz($('#quizBox'), () => {
-        const vw = openWords(t); // chỉ hỏi từ ở các cấp đã mở khóa
-        const vq = sample(vw, 5).map(w => ({
-          type: 'mcq', prompt: 'Nghe và chọn nghĩa đúng', audio: w.en,
-          options: shuffle([w.vi, ...sample(vw.filter(x => x !== w), 3).map(x => x.vi)]),
-          correct: w.vi, reveal: `<b>${esc(w.en)}</b> = ${esc(w.vi)}`
-        }));
-        const dq = sample(t.phrases, 3).map(p => ({ type: 'type', prompt: 'Nghe và gõ lại câu bạn nghe được', audio: p.en, answers: [p.en], reveal: p.vi }));
-        return [...vq, ...dq];
+        return dialogueQuiz(t);
       }, (pct, after) => {
         if (pct >= 0.6) markDone(t, 'listen');
         after.innerHTML = nextSkillLink(t, 'listen');
       });
     };
+  }
+
+  // Bài nghe của chủ đề: mọi câu hỏi đều lấy từ đoạn hội thoại vừa nghe
+  function dialogueQuiz(t) {
+    const D = t.dialogue, nw = l => l.en.trim().split(/\s+/).length;
+    const who = l => (l.s === 'You' ? 'bạn' : l.s), Who = l => (l.s === 'You' ? 'Bạn' : l.s);
+    const reveal = l => `<b>${esc(l.en)}</b> <button class="mini" data-say="${esc(l.en)}">🔊</button> = ${esc(l.vi)}`;
+    const distinct = (arr, key) => arr.filter((x, k) => arr.findIndex(y => key(y) === key(x)) === k);
+    // 1) 2 từ vựng có xuất hiện trong hội thoại
+    const text = D.map(l => l.en).join(' ');
+    const reOf = w => new RegExp('\\b' + w.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+    const inDlg = t.vocab.filter(w => reOf(w).test(text));
+    const vw = openWords(t), pool = distinct(vw.concat(t.vocab), w => w.vi);
+    const picks = sample(inDlg, 2).concat(sample(vw.filter(w => !inDlg.includes(w)), 2)).slice(0, 2);
+    const wq = picks.map(w => {
+      const line = D.find(l => reOf(w).test(l.en));
+      return {
+        type: 'mcq', prompt: line ? '🎧 Nghe từ có trong hội thoại và chọn nghĩa đúng' : '🎧 Nghe từ và chọn nghĩa đúng', audio: w.en,
+        options: shuffle([w.vi, ...sample(pool.filter(x => x.vi !== w.vi), 3).map(x => x.vi)]), correct: w.vi,
+        reveal: `<b>${esc(w.en)}</b> = ${esc(w.vi)}` + (line ? `<div class="small">💬 ${esc(Who(line))}: “${esc(line.en)}”</div>` : '')
+      };
+    });
+    // 2) 3 câu nghe hiểu: 2 câu chọn nghĩa + 1 câu chọn lời đáp tiếp theo
+    const lines = D.map((l, k) => ({ l, k }));
+    const dict = shuffle(lines.filter(o => nw(o.l) >= 3 && nw(o.l) <= 10)).slice(0, 3);
+    const dictK = dict.map(o => o.k);
+    const rest = shuffle(lines.filter(o => !dictK.includes(o.k))).concat(shuffle(lines.filter(o => dictK.includes(o.k))));
+    const viOpts = l => shuffle([l.vi, ...sample(distinct(D.filter(x => x.vi !== l.vi), x => x.vi), 3).map(x => x.vi)]);
+    const mq = rest.slice(0, 2).map(({ l }) => ({
+      type: 'mcq', prompt: `🎧 Nghe câu <b>${esc(who(l))}</b> nói trong hội thoại. Câu đó nghĩa là gì?`, audio: l.en,
+      options: viOpts(l), correct: l.vi, reveal: reveal(l)
+    }));
+    const used = rest.slice(0, 2).map(o => o.k);
+    const nxPool = lines.filter(o => o.k < D.length - 1 && D[o.k + 1].s !== o.l.s);
+    const nx = shuffle(nxPool.filter(o => !used.includes(o.k) && !dictK.includes(o.k + 1))).concat(shuffle(nxPool.filter(o => !used.includes(o.k))), shuffle(nxPool))[0];
+    const rq = nx ? (() => {
+      const a = D[nx.k + 1];
+      const others = distinct(D.filter((x, k) => k !== nx.k && k !== nx.k + 1 && x.en !== a.en), x => x.en);
+      return {
+        type: 'mcq', prompt: `🎧 Nghe câu <b>${esc(who(nx.l))}</b> nói. Trong hội thoại, ${esc(who(a))} đáp lại thế nào?`, audio: nx.l.en,
+        options: shuffle([a.en, ...sample(others, 3).map(x => x.en)]), correct: a.en,
+        reveal: `<div>${esc(Who(nx.l))}: ${reveal(nx.l)}</div><div>${esc(Who(a))}: ${reveal(a)}</div>`
+      };
+    })() : null;
+    // 3) 3 câu nghe rồi ghép/gõ lại – lấy đúng câu trong hội thoại
+    const dq = dict.map(({ l }) => ({
+      type: 'type', prompt: `Nghe và gõ lại câu ${esc(who(l))} nói trong hội thoại`, audio: l.en, answers: [l.en], reveal: l.vi,
+      tapPrompt: `🎧 Nghe câu <b>${esc(who(l))}</b> nói trong hội thoại rồi <b>chạm các từ theo đúng thứ tự</b>`
+    }));
+    return [...wq, ...mq, ...(rq ? [rq] : []), ...dq];
   }
 
   // ----- 🗣️ Nói -----
@@ -2088,7 +2132,7 @@
   // ---------------- Phần mở rộng (js/more.js) ----------------
   const ED = {
     get S() { return S; }, save, addXP, toast, speak, stopAll, sayBtns, esc, $, $$, shuffle, ymd, app, norm, sim,
-    runQuiz, qWidget, orderQ, buildReview, srsQuestion, srsAdd, srsForgot, srsDue, WORDS, TOPICS, byId, PATH, GRAMMAR,
+    runQuiz, qWidget, orderQ, buildReview, dialogueQuiz, srsQuestion, srsAdd, srsForgot, srsDue, WORDS, TOPICS, byId, PATH, GRAMMAR,
     topicPct, skillDone, wordsAt, knownAt, openWords, levelOpen, tp, recognize, recErr, scoreSpeech, scoreHTML, hasSR: !!SR,
     tapWords, route, renderHome, updateHeader, EXT, dayAfter, fmtDay, runTokenNow: () => runToken
   };
