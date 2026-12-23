@@ -823,7 +823,7 @@
       after.innerHTML = '<a class="btn primary" href="#/">🏠 Về trang chủ</a>';
     }, '🎯 Thử thách hôm nay');
   }
-  ED.EXT.home.unshift(() => {
+  (ED.EXT.practice || ED.EXT.home).unshift(() => {
     const done = dailyMap()[today()], st = dailyStreak();
     return `<a class="card srs-card daily-card${done != null ? ' done' : ''}" href="#/daily"><div class="srs-ic">🎯</div>
       <div class="srs-txt"><b>${done != null ? `Đã xong thử thách hôm nay: ${done}% ✅` : 'Thử thách hôm nay – 10 câu'}</b>

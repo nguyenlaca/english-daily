@@ -653,7 +653,7 @@
   // ======================================================================
   // 🧰 Trang chủ: thẻ chuyến đi + ô "Luyện thêm"
   // ======================================================================
-  ED.EXT.home.push(() => {
+  function toolParts() {
     ensure(); syncMine();
     const s = S(), n = BADGES.filter(earned).length;
     const mineN = MY.vocab.length;
@@ -674,8 +674,12 @@
     ];
     const grid = ts => `<div class="tool-grid">${ts.map(([h, i, t, d]) => `<a class="tool" href="${h}"><span class="tool-ic">${i}</span><b>${t}</b><small>${esc(d)}</small></a>`).join('')}</div>`;
     const sec = (t, ts) => ts.length ? `<h2 class="section-title">${t}</h2>${grid(ts)}` : '';
-    return tripCard() + sec('🎧 Luyện nghe & phát âm', grp('ear')) + sec('💬 Giao tiếp & đời thực', grp('life')) + sec('📖 Đọc, chơi & sửa lỗi', grp('fun')) + sec('📈 Tiến độ & công cụ', tiles);
-  });
+    return { sec, grp, tiles };
+  }
+  // 🏠 Hôm nay: thẻ chuyến đi (khi đã đặt ngày đi) · 🎯 Luyện tập: các ô luyện kỹ năng · 👤 Tôi: tiến độ & công cụ
+  ED.EXT.home.push(() => tripCard());
+  (ED.EXT.practiceMore || ED.EXT.home).push(() => { const p = toolParts(); return p.sec('🎧 Luyện nghe & phát âm', p.grp('ear')) + p.sec('💬 Giao tiếp & đời thực', p.grp('life')) + p.sec('📖 Đọc, chơi & sửa lỗi', p.grp('fun')); });
+  (ED.EXT.me || ED.EXT.home).push(() => { const p = toolParts(); return p.sec('📈 Tiến độ & công cụ', p.tiles); });
   ED.EXT.afterHome.push(() => setTimeout(checkBadges, 800));
 
   // ---------------- Đăng ký trang ----------------

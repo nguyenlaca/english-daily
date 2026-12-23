@@ -4,10 +4,16 @@
 
   const TOPICS = window.TOPICS || [];
   const byId = Object.fromEntries(TOPICS.map(t => [t.id, t]));
-  // Lộ trình gợi ý cho người học lại từ đầu
-  const PATH = ['greetings', 'numbers', 'family', 'daily', 'fooddrink', 'clarify', 'airport', 'hotel', 'directions', 'transport',
-    'restaurant', 'clothes', 'shopping', 'money', 'phone', 'sightseeing', 'home', 'work', 'hobbies', 'smalltalk', 'weather', 'emergency']
-    .filter(id => byId[id]);
+  // 🗺️ Lộ trình theo cấp: học lần lượt, đạt hết chủ đề của cấp thì mở cấp sau
+  const STAGES = [
+    { n: 1, icon: '🌱', name: 'Làm quen', desc: 'Chào hỏi, số & giờ, gia đình, sinh hoạt hằng ngày', topics: ['greetings', 'numbers', 'family', 'daily'] },
+    { n: 2, icon: '🧳', name: 'Lên đường', desc: 'Đồ ăn uống, nhờ nói lại, sân bay, khách sạn', topics: ['fooddrink', 'clarify', 'airport', 'hotel'] },
+    { n: 3, icon: '🚕', name: 'Đi lại & ăn uống', desc: 'Hỏi đường, phương tiện, nhà hàng, quần áo', topics: ['directions', 'transport', 'restaurant', 'clothes'] },
+    { n: 4, icon: '🛍️', name: 'Mua sắm & sự cố', desc: 'Mua sắm, tiền, điện thoại & SIM, tham quan, khẩn cấp', topics: ['shopping', 'money', 'phone', 'sightseeing', 'emergency'] },
+    { n: 5, icon: '💬', name: 'Trò chuyện tự tin', desc: 'Nhà cửa, công việc, sở thích, trò chuyện, thời tiết', topics: ['home', 'work', 'hobbies', 'smalltalk', 'weather'] }
+  ].map(s => Object.assign(s, { topics: s.topics.filter(id => byId[id]) }));
+  TOPICS.forEach(t => { if (!STAGES.some(s => s.topics.includes(t.id))) STAGES[STAGES.length - 1].topics.push(t.id); });
+  const PATH = STAGES.flatMap(s => s.topics);
   const SKILLS = [
     { id: 'vocab', icon: '📚', name: 'Từ vựng', short: 'Từ' },
     { id: 'listen', icon: '🎧', name: 'Nghe', short: 'Nghe' },
@@ -21,7 +27,7 @@
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const app = $('#app');
   // Phần mở rộng (js/more.js) đăng ký trang, thẻ trang chủ… vào đây
-  const EXT = { routes: {}, home: [], afterHome: [], merge: [], xp: [], topicLinks: [], answer: [], tools: [], tip: [], preXP: [], stats: [] };
+  const EXT = { routes: {}, home: [], practice: [], practiceMore: [], me: [], afterHome: [], merge: [], xp: [], topicLinks: [], answer: [], tools: [], tip: [], preXP: [], stats: [] };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const sample = (a, n) => shuffle(a).slice(0, n);
@@ -147,6 +153,7 @@
     // Từ "mang máng": giữ nếu máy nào có, trừ khi đã thuộc hẳn
     m.half = {};
     [a.half || {}, b.half || {}].forEach(h => Object.keys(h).forEach(w => { if (h[w] && !m.known[w]) m.half[w] = true; }));
+    m.stageOpen = Math.max(a.stageOpen || 0, b.stageOpen || 0) || undefined;
     m.gram = Object.assign({}, a.gram, b.gram); // bài ngữ pháp đã làm: máy nào xong cũng giữ
     m.lastBackup = [a.lastBackup, b.lastBackup].filter(Boolean).sort().pop() || null;
     m.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
@@ -334,11 +341,22 @@
   const sayBtns = text => `<button class="btn round big" data-say="${esc(text)}" title="Nghe">🔊</button><button class="btn round" data-say="${esc(text)}" data-slow="1" title="Nghe chậm">🐢</button>`;
 
   // ---------------- Router ----------------
+  const MAIN_TABS = { '': 'Hôm nay', path: 'Lộ trình', practice: 'Luyện tập', me: 'Tôi' };
+  let lastTab = (() => { try { const v = sessionStorage.getItem('ed.tab') || ''; return v in MAIN_TABS ? v : ''; } catch (e) { return ''; } })();
   function route() {
     stopAll();
     $$('.big-view').forEach(e => e.remove());
+    stageCheck();
     const h = location.hash.replace(/^#\/?/, '').split('/');
-    if (EXT.routes[h[0]]) EXT.routes[h[0]](h);
+    const known = EXT.routes[h[0]] || ['topic', 'review', 'alphabet', 'srs', 'phrasebook', 'grammar'].includes(h[0]) && (h[0] !== 'topic' || byId[h[1]]);
+    const tab = h[0] in MAIN_TABS && !EXT.routes[h[0]] ? h[0] : known ? null : '';
+    if (tab !== null) { lastTab = tab; try { sessionStorage.setItem('ed.tab', tab); } catch (e) { /* ignore */ } }
+    document.body.classList.toggle('tabbed', tab !== null);
+    $$('#tabbar a').forEach(x => x.classList.toggle('on', tab !== null && x.dataset.tab === tab));
+    if (tab === 'path') renderPath();
+    else if (tab === 'practice') renderPractice();
+    else if (tab === 'me') renderMe();
+    else if (EXT.routes[h[0]]) EXT.routes[h[0]](h);
     else if (h[0] === 'topic' && byId[h[1]]) renderTopic(byId[h[1]], h[2] || 'vocab');
     else if (h[0] === 'review') renderReview();
     else if (h[0] === 'alphabet') renderAlphabet();
@@ -347,7 +365,13 @@
     else if (h[0] === 'grammar' && gById[h[1]]) renderGrammar(gById[h[1]], h[2]);
     else if (h[0] === 'grammar') renderGrammarList();
     else renderHome();
+    if (tab === null) fixBack();
+    else if (tab) EXT.afterHome.forEach(f => { try { f(); } catch (e) { /* ignore */ } });
     window.scrollTo(0, 0);
+  }
+  // "← Trang chủ" ở các trang con → quay về đúng tab vừa mở (Lộ trình, Luyện tập, Tôi…)
+  function fixBack() {
+    $$('a.back', app).forEach(x => { if (x.getAttribute('href') === '#/' && lastTab) { x.setAttribute('href', '#/' + lastTab); x.textContent = '← ' + MAIN_TABS[lastTab]; } });
   }
   window.addEventListener('hashchange', route);
 
@@ -366,11 +390,43 @@
   const mistN = () => { try { return ED.mistakes ? ED.mistakes.load().length : 0; } catch (e) { return 0; } };
   const jWords = id => (String((S.journal || {})[id] || '').match(/[A-Za-z']+/g) || []).length;
   // Chủ đề đang học: chủ đề mở gần nhất nếu chưa xong, rồi tới chủ đề đã bắt đầu, rồi chủ đề tiếp theo trong lộ trình
+
+  // ---------------- 🗺️ Cấp độ & mở khóa ----------------
+  const PASS_SKILLS = 4; // chủ đề "đạt": xong 4/5 kỹ năng, hoặc bài kiểm tra chủ đề ≥ 80%
+  const stageOf = id => STAGES.find(s => s.topics.includes(id)) || STAGES[0];
+  const topicPassed = id => SKILLS.filter(s => skillDone(id, s.id)).length >= PASS_SKILLS || ((((S.tests || {})['topic:' + id]) || {}).best || 0) >= 80;
+  const stagePassedN = s => s.topics.filter(topicPassed).length;
+  const stageDone = s => stagePassedN(s) === s.topics.length;
+  const placementStage = () => { const lv = (S.placement && S.placement.level) || ''; return /^Khá/.test(lv) ? 3 : /^Sơ cấp/.test(lv) ? 2 : 1; };
+  // Số cấp đã mở: cấp đã mở thì giữ (S.stageOpen); bài kiểm tra trình độ có thể mở sẵn cấp 2–3
+  function stagesOpen() {
+    let n = Math.max(1, S.stageOpen || 1, placementStage());
+    while (n < STAGES.length && stageDone(STAGES[n - 1])) n++;
+    return Math.min(n, STAGES.length);
+  }
+  const stageIsOpen = s => s.n <= stagesOpen();
+  const topicOpen = id => stageIsOpen(stageOf(id)) || topicPct(id) > 0 || knownIn(byId[id]) >= 5; // chủ đề đã học dở (xong kỹ năng hoặc thuộc ≥ 5 từ) thì không khóa lại
+  const curStage = () => STAGES.find(s => stageIsOpen(s) && !stageDone(s)) || null;
+  function stageCheck() {
+    const n = stagesOpen();
+    if (!S.stageOpen) { S.stageOpen = n; save(); return; }
+    if (n > S.stageOpen) {
+      S.stageOpen = n; save();
+      const st = STAGES[n - 1];
+      setTimeout(() => addXP(30, `🔓 Mở khóa Cấp ${n}: ${st.name}!`), 500);
+    }
+  }
+
+  // Chủ đề đang học: chủ đề mở gần nhất (nếu đã mở khóa, chưa đạt) → chủ đề chưa đạt của cấp đang học → chủ đề còn thiếu kỹ năng
   function curTopicFor() {
-    const last = byId[S.lastTopic];
+    const last = byId[S.lastTopic], cs = curStage();
+    if (last && stageIsOpen(stageOf(last.id)) && !topicPassed(last.id)) return last;
+    if (cs) {
+      const pool = cs.topics.map(id => byId[id]).filter(t => !topicPassed(t.id));
+      return pool.find(t => topicPct(t.id) > 0) || pool[0];
+    }
     if (last && topicPct(last.id) < 1) return last;
-    const path = PATH.map(id => byId[id]);
-    return path.find(t => topicPct(t.id) > 0 && topicPct(t.id) < 1) || path.find(t => topicPct(t.id) < 1) || null;
+    return PATH.map(id => byId[id]).find(t => topicPct(t.id) < 1) || null;
   }
   const planKey = () => {
     const h = location.hash.replace(/^#\/?/, '').split('/');
@@ -409,19 +465,20 @@
         : (S.topics[cur.id] || {}).visited ? `Bạn đã mở chủ đề này – bắt đầu với phần ${sk.name}.` : 'Chủ đề tiếp theo trong lộ trình học của bạn.'));
     }
     // 3) Củng cố chỗ yếu
-    const weak = TOPICS.map(t => ({ t, r: testOf(t.id) })).filter(x => x.r && x.r.best < 80 && x.r.date !== today).sort((a, b) => a.r.best - b.r.best)[0];
+    const inOpen = t => stageIsOpen(stageOf(t.id)); // chỉ gợi ý chủ đề trong các cấp đã mở
+    const weak = TOPICS.filter(inOpen).map(t => ({ t, r: testOf(t.id) })).filter(x => x.r && x.r.best < 80 && x.r.date !== today).sort((a, b) => a.r.best - b.r.best)[0];
     if (weak) C.push({ k: 'test', grp: 2, t: weak.t.id, href: `#/test/${weak.t.id}`, icon: '📝', title: `Làm lại bài kiểm tra: ${weak.t.icon} ${weak.t.name}`,
       why: `Lần trước bạn đạt ${weak.r.last != null ? weak.r.last : weak.r.best}%${weak.r.last !== weak.r.best ? ` (cao nhất ${weak.r.best}%)` : ''} – cố đạt 80% để nhận 🏅.`, min: 5 });
-    const untested = PATH.map(id => byId[id]).find(t => topicPct(t.id) === 1 && !testOf(t.id));
+    const untested = PATH.map(id => byId[id]).find(t => inOpen(t) && topicPct(t.id) === 1 && !testOf(t.id));
     if (untested) C.push({ k: 'test', grp: 2, t: untested.id, href: `#/test/${untested.id}`, icon: '📝', title: `Kiểm tra chủ đề: ${untested.icon} ${untested.name}`,
       why: `Bạn đã xong cả ${SKILLS.length} kỹ năng nhưng chưa làm bài kiểm tra – kiểm tra để chắc là còn nhớ.`, min: 5 });
-    const studied = TOPICS.filter(t => topicPct(t.id) > 0);
+    const studied = TOPICS.filter(t => topicPct(t.id) > 0 && inOpen(t));
     if (studied.length) {
       const cnt = SKILLS.map(x => ({ s: x, n: studied.filter(t => skillDone(t.id, x.id)).length }));
       const mx = cnt.reduce((a, b) => (b.n > a.n ? b : a)), mn = cnt.reduce((a, b) => (b.n < a.n ? b : a));
       if (mx.n - mn.n >= 2) {
         const tt = [byId[S.lastTopic], ...studied.slice().sort((a, b) => skillsDone(b.id) - skillsDone(a.id))]
-          .find(t => t && !skillDone(t.id, mn.s.id) && !(cur && cur.id === t.id && SKILLS.find(x => !skillDone(cur.id, x.id)).id === mn.s.id));
+          .find(t => t && inOpen(t) && !skillDone(t.id, mn.s.id) && !(cur && cur.id === t.id && SKILLS.find(x => !skillDone(cur.id, x.id)).id === mn.s.id));
         if (tt) C.push(skillItem(tt, mn.s, 2, `${mn.s.name} là kỹ năng bạn ít luyện nhất (xong ở ${mn.n} chủ đề, còn ${mx.s.name}: ${mx.n} chủ đề).`));
       }
     }
@@ -433,7 +490,7 @@
       C.push({ k: 'gram', grp: 2, g: g.id, href: `#/grammar/${g.id}`, icon: '📐', title: `Ngữ pháp: ${g.title}`,
         why: `Cấu trúc này có trong bài của chủ đề ${gt.icon} ${gt.name} bạn đã học – học xong đọc và viết sẽ dễ hơn.`, min: 6 });
     }
-    const jt = [byId[S.lastTopic], ...PATH.map(id => byId[id])].find(t => t && skillsDone(t.id) >= 2 && jWords(t.id) < 15);
+    const jt = [byId[S.lastTopic], ...PATH.map(id => byId[id])].find(t => t && inOpen(t) && skillsDone(t.id) >= 2 && jWords(t.id) < 15);
     if (jt) C.push({ k: 'jr', grp: 2, t: jt.id, href: `#/topic/${jt.id}/write`, icon: '📔', title: `Viết nhật ký: ${jt.icon} ${jt.name}`,
       why: 'Viết 3–5 câu về chính bạn rồi bấm ✅ Chấm bài – tự viết giúp nhớ từ lâu hơn hẳn.', min: 6 });
     // 4) Thêm nếu còn chỗ
@@ -547,36 +604,29 @@
     const days = iso => iso ? (Date.now() - new Date(iso).getTime()) / 86400000 : Infinity;
     return days(S.lastBackup) > 7 && days(S.backupSnooze) > 3;
   }
+  const runParts = list => list.map(f => { try { return f() || ''; } catch (e) { return ''; } }).join('');
+  // 🏠 Hôm nay: chỉ những việc cần làm hôm nay
   function renderHome() {
-    const next = curTopicFor() || byId[PATH[0]];
-    const tip = dailyPhrase();
+    const plan = planCard();
+    const cur = curTopicFor(), cs = curStage(), tip = dailyPhrase();
+    const nextSk = cur ? (SKILLS.find(s => !skillDone(cur.id, s.id)) || SKILLS[0]) : null;
     const goalPct = Math.min(100, todayXP() / S.goal * 100);
     const learned = Object.values(S.known).filter(Boolean).length;
-    const doneTopics = TOPICS.filter(t => topicPct(t.id) === 1).length;
     app.innerHTML = `
     <section class="card hero">
       <h1>${todayXP() >= S.goal ? 'Hôm nay bạn làm rất tốt! 🎉' : 'Chào bạn, học chút nhé! 👋'}</h1>
-      <p class="muted">Đã thuộc ${learned} từ · Xong ${doneTopics}/${TOPICS.length} chủ đề · Chuỗi ${shownStreak()} ngày 🔥</p>
+      <p class="muted">🔥 Chuỗi ${shownStreak()} ngày · 📚 Đã thuộc ${learned} từ</p>
       <div class="goal">
         <div class="goal-top"><span>Mục tiêu hôm nay</span><b>${todayXP()}/${S.goal} XP</b></div>
         <div class="bar"><i style="width:${goalPct}%"></i></div>
       </div>
+      <a class="hero-stage" href="#/path"><span>${cs ? `${cs.icon} <b>Cấp ${cs.n}/${STAGES.length} · ${esc(cs.name)}</b> · đạt ${stagePassedN(cs)}/${cs.topics.length} chủ đề` : '🏆 <b>Bạn đã đạt hết các cấp!</b>'}</span><span>Lộ trình ›</span></a>
       <div class="hero-actions">
-        <a class="btn primary" href="#/topic/${next.id}">${next.icon} Học tiếp: ${esc(next.name)}</a>
-        <a class="btn" href="#/review">⚡ Ôn tập nhanh</a>
+        ${cur ? `<a class="btn primary" href="#/topic/${cur.id}/${nextSk.id}">▶️ Học tiếp: ${cur.icon} ${esc(cur.name)}</a>` : '<a class="btn primary" href="#/practice">🎯 Luyện tập thêm</a>'}
       </div>
     </section>
-
-    ${planCard()}
-    ${srsHomeCard()}
-    ${newWordsCard()}
-    ${EXT.home.map(f => { try { return f(); } catch (e) { return ''; } }).join('')}
-
-    <a class="card pb-entry" href="#/phrasebook">
-      <span class="pb-entry-ic">🔎</span>
-      <div><b>Sổ tay du lịch</b><div class="muted small">Gõ “đau bụng”, “hết pin”, “nói chậm”… ra ngay câu tiếng Anh để nói hoặc giơ màn hình cho người nước ngoài xem. Dùng được cả khi không có mạng.</div></div>
-    </a>
-
+    ${plan}
+    ${runParts(EXT.home)}
     <section class="card tip">
       <div>
         <div class="label">💬 Câu du lịch của ngày</div>
@@ -585,45 +635,113 @@
       </div>
       <button class="btn round" data-say="${esc(tip.en)}">🔊</button>
     </section>
-
     ${needBackup() ? `<section class="card backup-reminder">
       <div><b>💾 Đã ${S.lastBackup ? 'hơn 7 ngày' : 'lâu rồi'} bạn chưa sao lưu tiến độ</b>
       <div class="muted small">Sao lưu để không mất dữ liệu khi đổi máy, xóa lịch sử trình duyệt hoặc cập nhật web.</div></div>
       <div class="row" style="margin:0"><button class="btn small primary" id="bkNow">⬇️ Sao lưu ngay</button><button class="btn small" id="bkLater">Để sau</button></div>
-    </section>` : ''}
-
-    <h2 class="section-title">✈️ Tiếng Anh du lịch <span class="pill">Yêu thích</span></h2>
-    <div class="grid">${TOPICS.filter(t => t.group === 'travel').map(topicCard).join('')}</div>
-
-    <h2 class="section-title">🌱 Nền tảng – bắt đầu lại từ đầu</h2>
-    <div class="grid">
-      <a class="topic-card basic" href="#/alphabet"><div class="ic">🔤</div><div class="t">Bảng chữ cái</div><div class="s">The Alphabet</div>
-        <div class="dots"><span class="dot">A</span><span class="dot">B</span><span class="dot">C</span><span class="dot">…</span></div></a>
-      <a class="topic-card basic" href="#/grammar"><div class="ic">📐</div><div class="t">Ngữ pháp dễ hiểu</div><div class="s">Grammar</div>
-        <div class="dots"><span class="dot ${GRAMMAR.some(g => S.gram[g.id]) ? 'on' : ''}">${GRAMMAR.filter(g => S.gram[g.id]).length}/${GRAMMAR.length} bài</span></div></a>
-      ${TOPICS.filter(t => t.group === 'basic').map(topicCard).join('')}</div>
-
-    <section class="card howto" style="margin-top:22px">
-      <h3>🧭 Cách học mỗi ngày (15 phút)</h3>
-      <ol>
-        <li><b>📚 Từ vựng</b> – lật thẻ, nghe và đọc theo từng từ.</li>
-        <li><b>🎧 Nghe</b> – nghe hội thoại, rồi làm bài nghe 8 câu.</li>
-        <li><b>🗣️ Nói</b> – nói theo câu mẫu, máy sẽ chấm điểm phát âm. Thử <i>nhập vai</i> hội thoại!</li>
-        <li><b>📖 Đọc</b> – đọc bài ngắn, chạm vào từ để nghe, trả lời câu hỏi.</li>
-        <li><b>✍️ Viết</b> – dịch câu, sắp xếp câu và viết nhật ký ngắn.</li>
-      </ol>
-      <p class="muted small">Mới học lại? Đi theo thứ tự: Bảng chữ cái → Chào hỏi → Số & giờ → Gia đình → Sinh hoạt → Đồ ăn, rồi tới các chủ đề du lịch (xen kẽ các chủ đề nền tảng còn lại). Nút “Học tiếp” sẽ tự gợi ý cho bạn.</p>
-      <p class="muted small">🧠 Mỗi ngày mở “Ôn tập hôm nay” để ôn lại các từ sắp quên — chỉ vài phút mà nhớ rất lâu.</p>
-      <p class="muted small">🔎 Đi du lịch: dùng “Sổ tay” để tra nhanh câu cần nói, kể cả khi không có mạng.</p>
-      <p class="muted small">💾 Sao lưu / khôi phục tiến độ: bấm ⚙️ ở góc trên bên phải.</p>
-    </section>`;
-    $$('[data-lv4]').forEach(a => a.addEventListener('click', () => { tp(a.dataset.lv4).vocabLevel = 4; save(); }));
+    </section>` : ''}`;
     EXT.afterHome.forEach(f => { try { f(); } catch (e) { /* ignore */ } });
     const bn = $('#bkNow');
     if (bn) {
       bn.onclick = () => { window.EnglishDailyBackup.exportFile(); renderHome(); };
       $('#bkLater').onclick = () => { S.backupSnooze = new Date().toISOString(); save(); renderHome(); };
     }
+  }
+
+  // 🗺️ Lộ trình: 5 cấp, mở khóa dần
+  function topicRow(t, cur) {
+    const ok = topicOpen(t.id), pass = topicPassed(t.id), pct = topicPct(t.id), now = cur && cur.id === t.id;
+    const badge = pass ? '<span class="tr-b pass">✅ Đạt</span>' : !ok ? '<span class="tr-b lock">🔒</span>'
+      : now ? '<span class="tr-b now">▶ Học tiếp</span>' : pct > 0 ? `<span class="tr-b">${Math.round(pct * 100)}%</span>` : '<span class="tr-b new">Chưa học</span>';
+    const dots = SKILLS.map(s => `<span class="dot ${skillDone(t.id, s.id) ? 'on' : ''}" title="${s.name}">${s.short}</span>`).join('');
+    const inner = `<span class="tr-ic">${t.icon}</span><span class="tr-t"><b>${esc(t.name)}${ok && hasNewWords(t) ? ' <span class="new-badge">🆕 Từ mới</span>' : ''}</b><span class="dots">${dots}</span></span>${badge}`;
+    return ok ? `<a class="path-topic${pass ? ' pass' : ''}${now ? ' now' : ''}" href="#/topic/${t.id}">${inner}</a>`
+      : `<button type="button" class="path-topic locked" data-lock="${t.id}">${inner}</button>`;
+  }
+  function renderPath() {
+    const on = stagesOpen(), cs = curStage(), cur = curTopicFor();
+    const gDone = GRAMMAR.filter(g => S.gram[g.id]).length;
+    app.innerHTML = `
+      <div class="page-head"><h1>🗺️ Lộ trình học</h1>
+        <p class="muted small">Học lần lượt từng cấp cho khỏi rối. Một chủ đề <b>đạt</b> khi xong ${PASS_SKILLS}/5 kỹ năng hoặc làm bài kiểm tra chủ đề từ 80%. Đạt hết chủ đề trong cấp thì <b>mở khóa cấp sau</b>.</p></div>
+      ${STAGES.map(s => {
+        const open = s.n <= on, done = stageDone(s), n = stagePassedN(s), isCur = cs && cs.n === s.n, prev = STAGES[s.n - 2];
+        const st = done ? '✅ Đã đạt' : open ? `${n}/${s.topics.length} đạt` : '🔒 Chưa mở';
+        return `<details class="card stage ${done ? 'done' : open ? 'open' : 'locked'}${isCur ? ' cur' : ''}" data-stage="${s.n}"${isCur || (!cs && s.n === STAGES.length) ? ' open' : ''}>
+          <summary><span class="stage-ic">${open ? s.icon : '🔒'}</span>
+            <span class="stage-t"><b>Cấp ${s.n} · ${esc(s.name)}</b><span class="muted small">${esc(s.desc)}</span></span>
+            <span class="stage-st">${st}</span>
+            <span class="bar thin"><i style="width:${n / s.topics.length * 100}%"></i></span></summary>
+          ${!open && prev ? `<p class="muted small stage-need">🔒 Mở khi đạt hết ${prev.topics.length} chủ đề của Cấp ${prev.n} · ${esc(prev.name)} (đang đạt ${stagePassedN(prev)}/${prev.topics.length}).</p>` : ''}
+          <div class="stage-topics">${s.topics.map(id => topicRow(byId[id], cur)).join('')}</div>
+          ${isCur ? '<p class="muted small stage-tip">💡 Chủ đề nào bạn biết rồi: mở chủ đề đó, bấm <b>📝 Kiểm tra chủ đề</b> – đạt từ 80% là tính “đạt” luôn.</p>' : ''}
+        </details>`;
+      }).join('')}
+      ${newWordsCard()}
+      <h2 class="section-title">🧰 Nền tảng hỗ trợ</h2>
+      <div class="path-extra">
+        <a class="card path-x" href="#/alphabet"><span class="px-ic">🔤</span><span><b>Bảng chữ cái</b><span class="muted small">Đánh vần tên, số phòng, mã đặt chỗ</span></span></a>
+        <a class="card path-x" href="#/grammar"><span class="px-ic">📐</span><span><b>Ngữ pháp dễ hiểu</b><span class="muted small">Đã làm ${gDone}/${GRAMMAR.length} bài</span></span></a>
+      </div>
+      <dialog class="lock-dlg" id="lockDlg"></dialog>`;
+    $$('[data-lv4]').forEach(x => x.addEventListener('click', () => { tp(x.dataset.lv4).vocabLevel = 4; save(); }));
+    $$('[data-lock]', app).forEach(b => b.onclick = () => {
+      const t = byId[b.dataset.lock], s = stageOf(t.id), prev = STAGES[s.n - 2], d = $('#lockDlg');
+      const curOpen = STAGES.slice(0, stagesOpen()).filter(x => !stageDone(x)).pop() || prev;
+      d.innerHTML = `<div class="sheet-body">
+        <h3>🔒 ${t.icon} ${esc(t.name)}</h3>
+        <p>Chủ đề này thuộc <b>Cấp ${s.n} · ${esc(s.name)}</b>, chưa mở khóa.</p>
+        <p class="muted small">Học xong <b>Cấp ${curOpen.n} · ${esc(curOpen.name)}</b> trước (còn ${curOpen.topics.length - stagePassedN(curOpen)} chủ đề chưa đạt) để học có thứ tự, không bị rối.</p>
+        <div class="row">${cur ? `<a class="btn primary" href="#/topic/${cur.id}">▶️ Học tiếp: ${cur.icon} ${esc(cur.name)}</a>` : ''}
+          <a class="btn" href="#/topic/${t.id}" id="lockPeek">👀 Vẫn xem thử</a><button class="btn" id="lockClose">Đóng</button></div></div>`;
+      d.showModal();
+      $('#lockClose', d).onclick = () => d.close();
+      $$('a', d).forEach(x => x.addEventListener('click', () => d.close()));
+    });
+  }
+
+  // 🎯 Luyện tập: ôn & luyện kỹ năng riêng
+  function renderPractice() {
+    app.innerHTML = `
+      <div class="page-head"><h1>🎯 Luyện tập thêm</h1>
+        <p class="muted small">Ôn lại và luyện riêng từng kỹ năng – làm khi đã xong việc hôm nay hoặc khi muốn luyện thêm.</p></div>
+      ${runParts(EXT.practice)}
+      ${srsHomeCard()}
+      <a class="card srs-card" href="#/review"><div class="srs-ic">⚡</div><div class="srs-txt"><b>Ôn tập nhanh</b><div class="muted small">Trộn câu hỏi từ các chủ đề đã học, nhiều dạng bài.</div></div><span class="btn small">Bắt đầu →</span></a>
+      <a class="card pb-entry" href="#/phrasebook">
+        <span class="pb-entry-ic">🔎</span>
+        <div><b>Sổ tay du lịch</b><div class="muted small">Gõ “đau bụng”, “hết pin”, “nói chậm”… ra ngay câu tiếng Anh để nói hoặc giơ màn hình cho người nước ngoài xem. Dùng được cả khi không có mạng.</div></div>
+      </a>
+      ${runParts(EXT.practiceMore)}`;
+  }
+
+  // 👤 Tôi: tiến độ, sổ, cài đặt
+  function renderMe() {
+    const learned = Object.values(S.known).filter(Boolean).length, passN = TOPICS.filter(t => topicPassed(t.id)).length, cs = curStage();
+    app.innerHTML = `
+      <div class="page-head"><h1>👤 Của tôi</h1></div>
+      <section class="card me-sum">
+        <div class="me-grid">
+          <div><b>${S.xp}</b><span>⭐ điểm XP</span></div>
+          <div><b>${shownStreak()}</b><span>🔥 ngày liên tiếp</span></div>
+          <div><b>${learned}</b><span>📚 từ đã thuộc</span></div>
+          <div><b>${passN}/${TOPICS.length}</b><span>✅ chủ đề đạt</span></div>
+        </div>
+        <a class="hero-stage me-stage" href="#/path"><span>${cs ? `${cs.icon} Đang ở <b>Cấp ${cs.n} · ${esc(cs.name)}</b>` : '🏆 Đã đạt hết các cấp'}</span><span>Lộ trình ›</span></a>
+      </section>
+      ${runParts(EXT.me)}
+      <button class="card me-set" id="meSettings"><span class="px-ic">⚙️</span><span><b>Cài đặt, sao lưu & tài khoản</b><span class="muted small">Giao diện, cỡ chữ, giọng đọc, mục tiêu mỗi ngày, đồng bộ</span></span></button>
+      <details class="card howto">
+        <summary>🧭 Cách học mỗi ngày (15 phút)</summary>
+        <ol>
+          <li>Mở tab <b>🏠 Hôm nay</b>, làm lần lượt các việc trong <b>📅 Hôm nay học gì?</b> – web tự chọn theo những gì bạn đã học.</li>
+          <li>Mỗi chủ đề có 5 kỹ năng: <b>📚 Từ vựng → 🎧 Nghe → 🗣️ Nói → 📖 Đọc → ✍️ Viết</b>. Xong 4/5 kỹ năng là chủ đề “đạt”.</li>
+          <li>Tab <b>🗺️ Lộ trình</b>: học hết cấp này mới mở cấp sau, nên không bị học lung tung.</li>
+          <li>Còn thời gian thì vào <b>🎯 Luyện tập</b>: thử thách 10 câu, nghe số, phát âm, truyện, trò chơi…</li>
+        </ol>
+        <p class="muted small">🔎 Đi du lịch: bấm 🔎 trên cùng để tra nhanh câu cần nói, kể cả khi không có mạng.</p>
+      </details>`;
+    $('#meSettings').onclick = () => $('#openSettings').click();
   }
 
   // ---------------- Trang chủ đề ----------------
@@ -638,9 +756,11 @@
   function renderTopic(t, tab) {
     if (!SKILLS.some(s => s.id === tab)) tab = 'vocab';
     curTopic = { t, tab };
-    tp(t.id).visited = true; S.lastTopic = t.id; save();
+    const peek = !topicOpen(t.id), st = stageOf(t.id);
+    if (!peek) { tp(t.id).visited = true; S.lastTopic = t.id; save(); }
     app.innerHTML = `
       <a class="back" href="#/">← Trang chủ</a>
+      ${peek ? `<div class="peek-note">🔒 Chủ đề này thuộc <b>Cấp ${st.n} · ${esc(st.name)}</b> – bạn đang xem thử. Nên học xong Cấp ${st.n - 1} trước cho khỏi rối. <a href="#/path">🗺️ Xem lộ trình</a></div>` : `<div class="topic-stage muted small">${st.icon} Cấp ${st.n} · ${esc(st.name)}${topicPassed(t.id) ? ' · ✅ Đã đạt' : ''}</div>`}
       <div class="topic-title"><span class="big-icon">${t.icon}</span><div><h1>${esc(t.name)}</h1><div class="muted">${esc(t.en)}</div></div></div>
       ${EXT.topicLinks.length ? `<div class="topic-links">${EXT.topicLinks.map(f => f(t)).join('')}</div>` : ''}
       <nav class="tabs" id="tabs">${tabsHTML(t, tab)}</nav>
@@ -2425,7 +2545,7 @@
     get S() { return S; }, save, addXP, toast, speak, stopAll, sayBtns, esc, $, $$, shuffle, ymd, app, norm, sim,
     runQuiz, qWidget, orderQ, buildReview, dialogueQuiz, srsQuestion, srsAdd, srsForgot, srsDue, WORDS, TOPICS, byId, PATH, GRAMMAR,
     topicPct, skillDone, wordsAt, knownAt, openWords, levelOpen, tp, recognize, recErr, scoreSpeech, scoreHTML, hasSR: !!SR,
-    tapWords, route, renderHome, updateHeader, EXT, dayAfter, fmtDay, runTokenNow: () => runToken
+    tapWords, route, renderHome, updateHeader, EXT, STAGES, stagesOpen, topicPassed, topicOpen, curStage, dayAfter, fmtDay, runTokenNow: () => runToken
   };
   (window.EDX || []).forEach(f => { try { f(ED); } catch (e) { console.error(e); } });
 
