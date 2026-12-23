@@ -1030,11 +1030,11 @@
     const r = t.reading;
     const splitS = txt => txt.match(/[^.!?]+[.!?]+["”']?\s*/g) || [txt];
     const sentences = splitS(r.text);
-    // nghĩa tiếng Việt đặt ngay dưới từng câu (nếu số câu khớp), không thì hiện cả đoạn dịch như cũ
+    // bản dịch vẫn là 1 đoạn liền ở dưới; nếu số câu khớp thì chạm/đọc câu nào sẽ tô sáng câu dịch tương ứng
     const viS = r.vi ? splitS(r.vi).map(x => x.trim()) : [];
     const aligned = viS.length === sentences.length;
-    const passageHTML = sentences.map((s, k) => `<span class="sent" data-s="${k}">${s.split(/(\s+)/).map(tok => /^\s+$/.test(tok) || !tok ? tok : `<span class="w">${esc(tok)}</span>`).join('')}</span>`
-      + (aligned ? `<span class="sent-vi" data-s="${k}"><button class="mini" data-say="${esc(s.trim())}" aria-label="Nghe câu này">🔊</button>${esc(viS[k])}</span>` : '')).join('');
+    const passageHTML = sentences.map((s, k) => `<span class="sent" data-s="${k}">${s.split(/(\s+)/).map(tok => /^\s+$/.test(tok) || !tok ? tok : `<span class="w">${esc(tok)}</span>`).join('')}</span>`).join('');
+    const trHTML = aligned ? viS.map((v, k) => `<span class="sent-vi" data-s="${k}">${esc(v)}</span>`).join(' ') : esc(r.vi);
     const trOn = !!(S.settings || {}).readTr;
     pane.innerHTML = `
       <div class="card">
@@ -1044,9 +1044,9 @@
             <button class="btn small" id="stopR">⏹ Dừng</button>
             <label class="switch"><input type="checkbox" id="showTr"${trOn ? ' checked' : ''}> Bản dịch</label>
           </div></div>
-        <div class="passage${aligned && trOn ? ' bi' : ''}" id="passage">${passageHTML}</div>
+        <div class="passage" id="passage">${passageHTML}</div>
         <div class="word-info" id="winfo"><span class="muted">👆 Chạm vào một từ để nghe phát âm, xem <b>nghĩa</b>, <b>loại từ</b> (danh từ, động từ, tính từ…) và <b>họ từ</b>.</span></div>
-        ${aligned ? '' : `<div class="translation${trOn ? ' show' : ''}" id="tr">${esc(r.vi)}</div>`}
+        <div class="translation${trOn ? ' show' : ''}" id="tr">${trHTML}</div>
       </div>
       ${keysHTML(t)}
       <div class="card" id="rq">
@@ -1058,8 +1058,22 @@
     $('#showTr').onchange = e => {
       const on = e.target.checked;
       S.settings.readTr = on; save();
-      if (aligned) $('#passage').classList.toggle('bi', on); else $('#tr').classList.toggle('show', on);
+      $('#tr').classList.toggle('show', on);
     };
+    // tô sáng cặp câu Anh – Việt cùng số thứ tự
+    const mark = (k, cls) => $$('.sent, .sent-vi', pane).forEach(x => x.classList.toggle(cls, k != null && x.dataset.s === String(k)));
+    let pinned = null; // câu vừa chạm: giữ tô sáng; rê chuột qua câu khác chỉ tô tạm
+    const pin = k => { pinned = k; mark(k, 'link'); };
+    if (aligned) {
+      $('#passage').addEventListener('mouseover', e => { const st = e.target.closest('.sent'); if (st) mark(st.dataset.s, 'link'); });
+      $('#passage').addEventListener('mouseleave', () => mark(pinned, 'link'));
+      $('#tr').onmouseover = e => { const v = e.target.closest('.sent-vi'); if (v) mark(v.dataset.s, 'link'); };
+      $('#tr').onmouseleave = () => mark(pinned, 'link');
+      $('#tr').onclick = e => {
+        const v = e.target.closest('.sent-vi'); if (!v) return;
+        pin(v.dataset.s); speak(sentences[+v.dataset.s].trim());
+      };
+    }
     $('#passage').onclick = e => {
       const w = e.target.closest('.w'); if (!w) return;
       const clean = w.textContent.replace(/[^A-Za-z'’-]/g, '').replace(/’/g, "'");
@@ -1067,19 +1081,19 @@
       speak(clean);
       $$('.w.on', pane).forEach(x => x.classList.remove('on')); w.classList.add('on');
       const sent = w.closest('.sent');
+      if (sent && aligned) pin(sent.dataset.s);
       $('#winfo').innerHTML = wordInfoHTML(clean, sent ? sent.textContent : '');
     };
     $('#readAll').onclick = async () => {
       const my = ++runToken;
-      const els = $$('.sent', pane);
       for (let k = 0; k < sentences.length; k++) {
         if (my !== runToken) break;
-        els.forEach(x => x.classList.remove('reading')); els[k].classList.add('reading');
+        mark(k, 'reading');
         await speak(sentences[k].trim());
       }
-      els.forEach(x => x.classList.remove('reading'));
+      mark(null, 'reading');
     };
-    $('#stopR').onclick = () => { stopAll(); $$('.sent', pane).forEach(x => x.classList.remove('reading')); };
+    $('#stopR').onclick = () => { stopAll(); mark(null, 'reading'); };
     $('#startR').onclick = () => runQuiz($('#rq'), () => r.questions.map(q => ({
       type: 'mcq', prompt: esc(q.q), options: shuffle(q.options), correct: q.options[q.a]
     })), (pct, after) => {
