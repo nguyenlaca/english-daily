@@ -1182,3 +1182,35 @@ html[data-theme='dark'] .btn.super:hover { background: #2c3060; }
 .opt .opt-vi::before { content: '· '; }
 .opt.right .opt-vi, .opt.wrong .opt-vi { color: inherit; opacity: .8; }
 html[data-theme='dark'] .q-help { color: #f6d3ad; }
+
+/* 📔 Nhật ký: khung câu gợi ý + ✅ Chấm bài */
+.jr-frames { margin: 4px 0 8px; }
+.jr-frames .chips { min-height: 0; padding: 6px 0 0; gap: 6px; }
+.chip.jr-frame { font-weight: 500; font-size: .9rem; padding: 6px 10px; }
+.jr-res { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+.jr-res[hidden], .jr-model[hidden] { display: none; }
+.jr-verdict { font-weight: 700; line-height: 1.5; }
+.jr-verdict .small { font-weight: 500; }
+.jr-text { margin: 10px 0; padding: 10px 12px; background: var(--card); border-radius: 10px; line-height: 1.9; white-space: pre-wrap; word-break: break-word; }
+.jr-text mark { color: inherit; border-radius: 3px; cursor: pointer; padding: 0 1px; }
+.jr-text mark.err { background: var(--bad-soft); border-bottom: 2px solid var(--bad); }
+.jr-text mark.warn, .jr-text mark.spell { background: #fff4cc; border-bottom: 2px dashed #d4a017; }
+.jr-text mark.ins { display: inline-block; min-width: .7em; }
+.jr-items { margin: 10px 0 4px; }
+.jr-item { padding: 3px 0; line-height: 1.5; }
+.jr-item .mini { margin-left: 4px; font-size: .82rem; }
+.jr-issue { padding: 9px 4px; border-top: 1px dashed var(--line); line-height: 1.55; transition: background .3s; border-radius: 8px; }
+.jr-issue.flash { background: #fff1d6; }
+.jr-issue s { color: var(--bad); text-decoration-thickness: 2px; }
+.jr-issue b { color: #146c35; }
+.jr-issue.warn s, .jr-issue.spell s { color: #9a6b00; }
+.jr-issue .small { color: var(--muted); margin-top: 2px; }
+.jr-issue .small b { color: inherit; }
+.jr-kind { font-size: .85rem; }
+.jr-model { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); }
+.jr-model-en { white-space: pre-line; line-height: 1.7; font-weight: 500; }
+.jr-model-vi { white-space: pre-line; margin: 8px 0 6px; color: #5c2b06; line-height: 1.6; }
+html[data-theme='dark'] .jr-text mark.warn, html[data-theme='dark'] .jr-text mark.spell { background: #4a3c12; }
+html[data-theme='dark'] .jr-issue b { color: #86efac; }
+html[data-theme='dark'] .jr-issue.flash { background: #4d3d1a; }
+html[data-theme='dark'] .jr-model-vi { color: #f6d3ad; }

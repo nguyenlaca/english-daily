@@ -1131,6 +1131,7 @@
   // ----- ✍️ Viết -----
   function paneWrite(t, pane) {
     const saved = (S.journal && S.journal[t.id]) || '';
+    const J = window.JOURNAL, jh = J && J.HELP[t.id];
     pane.innerHTML = `
       <div class="card" id="wq">
         <h3>✍️ Luyện viết câu</h3>
@@ -1140,20 +1141,98 @@
       <div class="card">
         <h3>📔 Nhật ký tiếng Anh</h3>
         <p><b>Đề bài:</b> ${esc(t.journal || 'Viết vài câu về chủ đề này.')}</p>
+        ${jh ? `<div class="jr-frames"><div class="muted small">✏️ Chưa biết viết sao? Chạm vào khung câu để chèn, rồi điền vào chỗ ___:</div>
+          <div class="chips">${jh.items.map(x => `<button class="chip jr-frame" data-f="${esc(x.frame)}">${esc(x.frame)}</button>`).join('')}</div></div>` : ''}
         <textarea class="text-in" id="jr" placeholder="Viết bằng tiếng Anh, đừng sợ sai nhé…">${esc(saved)}</textarea>
         <div class="row between">
           <span class="muted small" id="wc"></span>
           <div class="row" style="margin:0">
-            <button class="btn" id="jrListen">🔊 Nghe lại bài viết</button>
-            <button class="btn primary" id="jrSave">💾 Lưu</button>
+            <button class="btn" id="jrListen">🔊 Nghe lại</button>
+            <button class="btn" id="jrSave">💾 Lưu</button>
+            ${J ? '<button class="btn primary" id="jrCheck">✅ Chấm bài</button>' : ''}
           </div>
         </div>
-        <p class="muted small">Mẹo: dán bài viết vào Claude hoặc ChatGPT và nhờ “sửa lỗi ngữ pháp và giải thích bằng tiếng Việt” để học nhanh hơn.</p>
+        <div class="jr-res" id="jrRes" hidden></div>
+        <div class="row" style="margin-top:10px">
+          ${jh ? '<button class="btn small" id="jrModelB">📖 Xem bài mẫu</button>' : ''}
+          <button class="btn small" id="jrCopy">📋 Chép bài để hỏi AI</button>
+        </div>
+        ${jh ? `<div class="jr-model" id="jrModel" hidden>
+          <div class="jr-model-en">${esc(jh.model.en)} <button class="mini" data-say="${esc(jh.model.en)}">🔊</button></div>
+          <div class="jr-model-vi">${esc(jh.model.vi)}</div>
+          <div class="muted small">Bài mẫu chỉ để tham khảo – hãy viết về chính bạn nhé.</div></div>` : ''}
+        <p class="muted small">✅ <b>Chấm bài</b> bắt được các lỗi hay gặp (giờ giấc, I'm/I, thêm -s, a/an, viết hoa, chính tả…) và xem bài đã đủ ý đề bài chưa. Muốn sửa kỹ hơn: bấm 📋 rồi dán vào Claude hoặc ChatGPT.</p>
       </div>`;
     const jr = $('#jr'), wc = $('#wc');
     const count = () => { const n = (jr.value.match(/[A-Za-z']+/g) || []).length; wc.textContent = `${n} từ`; return n; };
     count(); jr.oninput = count;
     $('#jrListen').onclick = () => jr.value.trim() && speak(jr.value.trim());
+    // ✏️ chèn khung câu, chọn sẵn chỗ ___ để gõ đè
+    const insertFrame = f => {
+      const v = jr.value, sep = !v.trim() ? '' : /\s$/.test(v) ? '' : (/[.!?]$/.test(v.trim()) ? ' ' : '. ');
+      jr.value = v + sep + f; count();
+      const k = jr.value.lastIndexOf('___');
+      jr.focus();
+      if (k >= 0) jr.setSelectionRange(k, k + 3);
+      if (!$('#jrRes').hidden) runCheck();
+    };
+    $$('.jr-frame', pane).forEach(c => c.onclick = () => insertFrame(c.dataset.f));
+    // ✅ chấm bài
+    const resBox = $('#jrRes');
+    const LEVEL = {
+      empty: '✏️ Hãy viết vài câu rồi bấm Chấm bài nhé.',
+      good: '🟢 Rất tốt! Máy không thấy lỗi hay gặp và bài đã đủ ý đề bài.',
+      ok: '🟢 Đúng rồi! Không thấy lỗi chắc chắn.',
+      near: '🟡 Gần đúng! Sửa vài chỗ bên dưới là ổn.',
+      bad: '🟠 Bài đã có ý, nhưng còn khá nhiều lỗi – sửa từng chỗ bên dưới (bấm ✨ Sửa) hoặc xem bài mẫu.'
+    };
+    const KIND = { err: '❌', warn: '⚠️ Có thể', spell: '❓ Chính tả' };
+    function runCheck() {
+      if (!J) return;
+      const text = jr.value.replace(/[’‘]/g, "'");
+      const r = J.check(text, t.id);
+      let marked = '', at = 0;
+      r.issues.forEach((x, k) => {
+        marked += esc(text.slice(at, x.i));
+        marked += x.len ? `<mark class="${x.kind}" data-k="${k}">${esc(text.slice(x.i, x.i + x.len))}</mark>` : `<mark class="${x.kind} ins" data-k="${k}">&nbsp;</mark>`;
+        at = x.i + x.len;
+      });
+      marked += esc(text.slice(at));
+      const verdict = LEVEL[r.level]
+        + (r.level === 'ok' && r.soft ? ` Xem thêm ${r.soft} gợi ý bên dưới.` : '')
+        + ((r.level === 'near' || r.level === 'bad') && r.errs ? ` <span class="small">(${r.errs} lỗi${r.soft ? `, ${r.soft} gợi ý` : ''})</span>` : '')
+        + (r.words && r.cover < 1 ? '<div class="small">📋 Đề bài còn thiếu ý – xem danh sách bên dưới.</div>' : '')
+        + (r.words && r.words < 15 ? `<div class="small">✏️ Bài có ${r.words} từ – viết thêm (từ 15 từ trở lên) để luyện nhiều hơn.</div>` : '');
+      resBox.innerHTML = `<div class="jr-verdict">${verdict}</div>
+        ${r.words && r.issues.length ? `<div class="jr-text">${marked}</div>` : ''}
+        ${r.items.length && r.words ? `<div class="jr-items"><b class="small">📋 Đề bài cần:</b>${r.items.map(x => `<div class="jr-item ${x.ok ? 'ok' : ''}">${x.ok ? '✅' : '⬜'} ${esc(x.vi)}${x.ok ? '' : ` <button class="mini jr-add" data-f="${esc(x.frame)}">➕ ${esc(x.frame)}</button>`}</div>`).join('')}</div>` : ''}
+        ${r.issues.length ? `<div class="jr-issues">${r.issues.map((x, k) => `<div class="jr-issue ${x.kind}" data-k="${k}">
+            <div><span class="jr-kind">${KIND[x.kind]}</span> ${x.len ? `<s>${esc(x.bad)}</s>` : '<span class="muted">(cuối bài)</span>'}${x.fix != null ? ` → <b>${esc(x.fix)}</b> <button class="mini jr-fix" data-k="${k}">✨ Sửa</button>` : ''}</div>
+            <div class="small">${x.msg}</div></div>`).join('')}</div>` : ''}
+        ${r.errs >= 2 ? `<div class="row"><button class="btn small" id="jrFixAll">✨ Sửa hết ${r.errs} lỗi ❌</button></div>` : ''}`;
+      resBox.hidden = false;
+      $$('.jr-fix', resBox).forEach(bt => bt.onclick = () => { jr.value = J.apply(jr.value, [r.issues[+bt.dataset.k]]); count(); runCheck(); });
+      $$('.jr-add', resBox).forEach(bt => bt.onclick = () => insertFrame(bt.dataset.f));
+      $$('mark[data-k]', resBox).forEach(mk => mk.onclick = () => {
+        const it = $(`.jr-issue[data-k="${mk.dataset.k}"]`, resBox);
+        if (it) { it.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); it.classList.add('flash'); setTimeout(() => it.classList.remove('flash'), 900); }
+      });
+      const fa = $('#jrFixAll', resBox);
+      if (fa) fa.onclick = () => { jr.value = J.apply(jr.value, r.issues.filter(x => x.kind === 'err')); count(); runCheck(); toast('✨ Đã sửa – đọc lại từng câu để nhớ nhé', 2200); };
+      return r;
+    }
+    const ck = $('#jrCheck');
+    if (ck) ck.onclick = () => { const r = runCheck(); if (r && r.level === 'good') toast('🎉 Bài viết rất tốt!', 1800); resBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    const mb = $('#jrModelB');
+    if (mb) mb.onclick = () => { const m = $('#jrModel'); m.hidden = !m.hidden; mb.textContent = m.hidden ? '📖 Xem bài mẫu' : '📖 Ẩn bài mẫu'; };
+    $('#jrCopy').onclick = async () => {
+      const text = jr.value.trim();
+      if (!text) { toast('✏️ Hãy viết bài trước nhé', 1600); return; }
+      const msg = `Hãy sửa lỗi ngữ pháp và chính tả trong đoạn tiếng Anh sau. Giải thích ngắn gọn từng lỗi bằng tiếng Việt, rồi viết lại bản đúng.\n\nĐề bài: ${t.journal || ''}\n\nBài của tôi:\n${text}`;
+      try { await navigator.clipboard.writeText(msg); }
+      catch (e) { const ta = document.createElement('textarea'); ta.value = msg; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) { /* ignore */ } ta.remove(); }
+      toast('📋 Đã chép bài kèm lời nhờ sửa – mở Claude hoặc ChatGPT rồi dán vào.', 2800);
+    };
     $('#jrSave').onclick = () => {
       const n = count();
       const first = !S.journal[t.id] && n >= 15;
